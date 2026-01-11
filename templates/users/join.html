@@ -30,7 +30,7 @@
                     <span class="bg-roots-red text-white w-10 h-10 border-4 border-black flex items-center justify-center mr-4 text-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">1</span> 
                     Personal Information
                 </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
                         <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Surname *</label>
                         <input type="text" name="surname" required class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400" placeholder="KAMAU">
@@ -39,8 +39,10 @@
                         <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Other Names *</label>
                         <input type="text" name="other_names" required class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400" placeholder="JOHN PETER">
                     </div>
+                    <div>
                         <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Date of Birth *</label>
                         <input type="date" name="date_of_birth" required class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase">
+                    </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">ID / Passport Number *</label>
                         <input type="text" name="id_number" required 
@@ -193,6 +195,7 @@
     }
 
     async function fetchConstituencies(countyId) {
+        console.log("fetchConstituencies called for ID:", countyId);
         const constituencySelect = document.getElementById('field-constituency');
         const wardSelect = document.getElementById('field-ward');
         const loader = document.getElementById('loader-constituency');
@@ -203,25 +206,43 @@
         wardSelect.innerHTML = '<option value="">Select Ward</option>';
         wardSelect.disabled = true;
 
-        if (!countyId) return;
+        if (!countyId) {
+            console.log("No county ID selected");
+            return;
+        }
 
         // Get county name from select option data attribute
         const countySelect = document.getElementById('field-county');
-        const countyNameRaw = countySelect.options[countySelect.selectedIndex].getAttribute('data-name');
+        const selectedOption = countySelect.options[countySelect.selectedIndex];
+        
+        if (!selectedOption) {
+             console.error("Selected option not found");
+             return;
+        }
+
+        const countyNameRaw = selectedOption.getAttribute('data-name');
+        console.log("Raw county name:", countyNameRaw);
 
         if (!countyNameRaw) return;
 
         const countyName = getMappedCountyName(countyNameRaw);
-        
-        console.log(`Fetching data for: ${countyName}`); // Debug log
+        console.log(`Fetching data for mapped name: ${countyName}`);
 
         try {
             loader.classList.remove('hidden');
-            constituencySelect.classList.add('hidden'); // Hide select while loading for swap effect
+            constituencySelect.classList.add('hidden'); 
             
-            // Encode the name to handle special chars like apostrophes
-            const response = await fetch(`${API_BASE}?apiKey=${API_KEY}&county=${encodeURIComponent(countyName)}`);
+            const url = `${API_BASE}?apiKey=${API_KEY}&county=${encodeURIComponent(countyName)}`;
+            console.log("Fetching URL:", url);
+
+            const response = await fetch(url);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
             const data = await response.json();
+            console.log("Data received:", data);
             
             if (data && data[countyName]) {
                 const constituencies = Object.keys(data[countyName]);
@@ -234,20 +255,23 @@
                     constituencySelect.appendChild(option);
                 });
                 constituencySelect.disabled = false;
+                console.log("Constituencies populated");
             } else {
-                console.error("No data found for county:", countyName);
+                console.error("No data found for county in response:", countyName);
+                if (data) console.log("Available keys:", Object.keys(data));
             }
 
         } catch (error) {
             console.error('Error fetching constituencies:', error);
-            alert("Failed to load location data. Please try again.");
+            alert("Failed to load location data. Please check your connection and try again.");
         } finally {
             loader.classList.add('hidden');
-            constituencySelect.classList.remove('hidden'); // Show select again
+            constituencySelect.classList.remove('hidden'); 
         }
     }
 
     async function fetchWards(constituencyName) {
+        console.log("fetchWards called for:", constituencyName);
         const wardSelect = document.getElementById('field-ward');
         const loader = document.getElementById('loader-ward');
         
@@ -267,7 +291,9 @@
             loader.classList.remove('hidden');
             wardSelect.classList.add('hidden'); // Hide select
 
-            const response = await fetch(`${API_BASE}?apiKey=${API_KEY}&county=${encodeURIComponent(countyName)}&constituency=${encodeURIComponent(constituencyName)}`);
+            const url = `${API_BASE}?apiKey=${API_KEY}&county=${encodeURIComponent(countyName)}&constituency=${encodeURIComponent(constituencyName)}`;
+            
+            const response = await fetch(url);
             const data = await response.json();
 
             let wards = [];
@@ -275,11 +301,13 @@
             if (data && data[countyName] && data[countyName][constituencyName]) {
                  wards = data[countyName][constituencyName];
             } else if (data && data[constituencyName]) {
-                 // Fallback if structure is different
                  wards = data[constituencyName];
+            } else {
+                 // Try looking in top level just in case structure flattened
+                 if (data && Array.isArray(data)) wards = data;
             }
 
-            if (wards.length > 0) {
+            if (wards && wards.length > 0) {
                 wards.sort();
                 wards.forEach(ward => {
                     const option = document.createElement('option');
