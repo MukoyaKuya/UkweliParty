@@ -95,6 +95,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     
     # Third-party
+    'csp',  # registers django-csp system checks (catches outdated CSP_* settings)
     'django_htmx',
     'django_ratelimit',
     'easy_thumbnails',
@@ -245,24 +246,63 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
 # Content Security Policy (CSP) Configuration
-if not DEBUG:
-    # Strict CSP for production
-    CSP_DEFAULT_SRC = ("'self'",)
-    CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://unpkg.com")
-    CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.tailwindcss.com", "https://unpkg.com")
-    CSP_FONT_SRC = ("'self'", "https://fonts.gstatic.com")
-    CSP_IMG_SRC = ("'self'", "data:", "https://storage.googleapis.com")
-    CSP_CONNECT_SRC = ("'self'",)
-    CSP_FRAME_ANCESTORS = ("'self'",)
-    CSP_BASE_URI = ("'self'",)
-    CSP_FORM_ACTION = ("'self'",)
-else:
-    # Relaxed CSP for development
-    CSP_DEFAULT_SRC = ("'self'", "'unsafe-inline'", "'unsafe-eval'")
-    CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.tailwindcss.com")
-    CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.tailwindcss.com")
-    CSP_FONT_SRC = ("'self'", "https://fonts.gstatic.com")
-    CSP_IMG_SRC = ("'self'", "data:", "https://storage.googleapis.com")
+# django-csp >= 4.0 only reads CONTENT_SECURITY_POLICY; the old CSP_* settings are ignored.
+# Every external host below is referenced by a template — add new hosts here when
+# introducing a third-party script, embed, or API, or the browser will block it.
+from csp.constants import NONE, SELF, UNSAFE_EVAL, UNSAFE_INLINE
+
+_csp_script_src = [
+    SELF, UNSAFE_INLINE,
+    "https://unpkg.com",                      # htmx, leaflet
+    "https://maps.googleapis.com",            # Places autocomplete (join forms)
+    "https://maps.gstatic.com",
+    "https://www.google.com",                 # reCAPTCHA
+    "https://www.gstatic.com",
+]
+if DEBUG:
+    _csp_script_src.append(UNSAFE_EVAL)
+
+CONTENT_SECURITY_POLICY = {
+    "DIRECTIVES": {
+        "default-src": [SELF],
+        "script-src": _csp_script_src,
+        "style-src": [
+            SELF, UNSAFE_INLINE,
+            "https://fonts.googleapis.com",
+            "https://unpkg.com",              # leaflet.css
+            "https://cdnjs.cloudflare.com",   # cropper.css (aspirant registration)
+        ],
+        "font-src": [SELF, "data:", "https://fonts.gstatic.com"],
+        "img-src": [
+            SELF, "data:", "blob:",           # blob: for photo upload/crop previews
+            "https://storage.googleapis.com",
+            "https://flagcdn.com",
+            "https://unpkg.com",              # leaflet marker icons
+            "https://maps.googleapis.com",
+            "https://maps.gstatic.com",
+            "https://*.ggpht.com",
+            "https://i.ytimg.com",
+        ],
+        "connect-src": [
+            SELF,
+            "https://kenyaareadata.vercel.app",       # county/constituency/ward lookups
+            "https://nominatim.openstreetmap.org",    # reverse geocoding
+            "https://maps.googleapis.com",
+        ],
+        "frame-src": [
+            SELF,
+            "https://www.youtube.com",
+            "https://www.youtube-nocookie.com",
+            "https://www.google.com",         # reCAPTCHA widget
+        ],
+        "media-src": [SELF, "https://storage.googleapis.com"],
+        "worker-src": [SELF],
+        "object-src": [NONE],
+        "frame-ancestors": [SELF],
+        "base-uri": [SELF],
+        "form-action": [SELF],
+    },
+}
 
 
 
