@@ -159,7 +159,9 @@
 
             <!-- My Farm Calculator Section -->
             <div id="calculator-section" class="mt-16 bg-white text-roots-black border-4 border-roots-black p-8 rounded-xl shadow-[3px_3px_0px_0px_#1a1a1a] relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 text-9xl opacity-5">🌱</div>
+                <div class="absolute -right-8 -top-8 opacity-5 pointer-events-none">
+                    {% include 'partials/core/manifesto_icon.html' with slug='marijuana' svg_class='w-44 h-44 text-roots-black' %}
+                </div>
                 
                 <h3 class="text-3xl md:text-4xl font-black uppercase text-center mb-8">
                     The "My Farm" Calculator

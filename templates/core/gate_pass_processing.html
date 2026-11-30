@@ -8,7 +8,7 @@
         </h1>
         
         <div id="status-container" 
-             hx-get="{% url 'check_gate_pass_status' gate_pass.id %}" 
+             hx-get="{% url 'check_gate_pass_status' gate_pass.uuid %}" 
              hx-trigger="load, every 2s" 
              hx-swap="innerHTML">
             <div class="status-content">

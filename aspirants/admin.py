@@ -68,6 +68,7 @@ class AspirantAdmin(ImageCroppingMixin, ModelAdmin):
 @admin.register(AspirantRegistration)
 class AspirantRegistrationAdmin(ModelAdmin):
     list_display = ('surname', 'other_names', 'position', 'county', 'is_verified', 'membership_status', 'created_at', 'admin_photo_thumbnail', 'download_pdf_link')
+    list_select_related = ('county',)
     list_filter = ('position', 'county', 'is_verified', 'membership_status', 'created_at')
     search_fields = ('surname', 'other_names', 'id_number', 'phone_number', 'county__name', 'constituency', 'ward')
     list_editable = ('is_verified',)
@@ -126,13 +127,13 @@ class AspirantRegistrationAdmin(ModelAdmin):
     admin_photo.short_description = 'Passport Photo Preview'
 
     def download_pdf_link(self, obj):
-        url = reverse('aspirants:download_aspirant_pdf', args=[obj.id])
+        url = reverse('aspirants:download_aspirant_pdf', args=[obj.uuid])
         return mark_safe(f'<a href="{url}" target="_blank" style="color:#d32f2f; font-weight:bold;">PDF</a>')
     download_pdf_link.short_description = 'PDF'
 
     def download_pdf_button(self, obj):
-        if obj.id:
-            url = reverse('aspirants:download_aspirant_pdf', args=[obj.id])
+        if obj.uuid:
+            url = reverse('aspirants:download_aspirant_pdf', args=[obj.uuid])
             return mark_safe(f'''
                 <a href="{url}" target="_blank" class="button" style="background-color:#d32f2f; color:white; padding:10px 15px; text-decoration:none; border-radius:4px; font-weight:bold;">
                     Download Official Profile (PDF)

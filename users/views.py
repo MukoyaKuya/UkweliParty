@@ -38,7 +38,7 @@ def get_client_ip(group, request):
 from django.conf import settings
 # ... (imports)
 
-@ratelimit(key=get_client_ip, rate='5/m', block=True)
+@ratelimit(key=get_client_ip, rate='5/m', method='POST', block=True)
 def join(request):
     if request.method == "POST":
         form = JoinForm(request.POST)
@@ -68,7 +68,7 @@ def join(request):
         'google_maps_api_key': getattr(settings, 'GOOGLE_MAPS_API_KEY', '')
     })
 
-@ratelimit(key=get_client_ip, rate='5/m', block=True)
+@ratelimit(key=get_client_ip, rate='5/m', method='POST', block=True)
 def join_coordinator(request):
     if request.method == "POST":
         form = CoordinatorApplicationForm(request.POST)
@@ -143,7 +143,7 @@ def download_card(request, uuid):
         
     # Trigger the task
     from users.tasks import generate_member_card_task
-    generate_member_card_task.delay(member.uuid)
+    generate_member_card_task.delay(str(member.uuid))
     
     return render(request, 'users/card_processing.html', {'member': member})
 

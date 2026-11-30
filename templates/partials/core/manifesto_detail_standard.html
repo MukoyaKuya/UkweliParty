@@ -13,8 +13,8 @@
             </div>
             {% else %}
             <div
-                class="inline-flex items-center justify-center w-48 h-48 md:w-64 md:h-64 bg-roots-black text-white text-8xl md:text-9xl rounded-full border-8 border-roots-red shadow-[16px_16px_0px_0px_#E60000] mb-8 animate-bounce-slow">
-                {{ item.icon }}
+                class="inline-flex items-center justify-center w-48 h-48 md:w-64 md:h-64 bg-roots-black text-white rounded-full border-8 border-roots-red shadow-[16px_16px_0px_0px_#E60000] mb-8 animate-bounce-slow">
+                {% include 'partials/core/manifesto_icon.html' with slug=item.slug svg_class='w-24 h-24 md:w-32 md:h-32 text-white' %}
             </div>
             {% endif %}
 
@@ -44,7 +44,7 @@
                 {% if item.slug == 'snake-farming' %}
                 <img src="{% static 'images/snake-farming.png' %}" class="w-96 grayscale contrast-150">
                 {% else %}
-                <span class="text-[200px]">{{ item.icon }}</span>
+                {% include 'partials/core/manifesto_icon.html' with slug=item.slug svg_class='w-56 h-56 text-roots-black' %}
                 {% endif %}
             </div>
             <h2 class="text-3xl font-black uppercase mb-6 border-b-4 border-roots-black inline-block">The Vision</h2>
