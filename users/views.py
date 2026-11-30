@@ -4,6 +4,7 @@ import logging
 from datetime import datetime
 
 # Django imports
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.db import IntegrityError, transaction
@@ -11,6 +12,7 @@ from django.http import HttpResponse, FileResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
 from django_ratelimit.decorators import ratelimit
+from core.utils.request import ratelimit_client_ip
 
 # Local imports
 from .forms import JoinForm, CoordinatorRecaptchaForm, CoordinatorApplicationForm
@@ -19,26 +21,7 @@ from core.models import County
 
 logger = logging.getLogger(__name__)
 
-def get_client_ip(group, request):
-    """
-    Client IP address usually in X-Forwarded-For because of Cloud Run proxy.
-    Format: 'client, proxy1, proxy2' -> We want 'client'
-    
-    Args:
-        group: Rate limit group (required by django-ratelimit, not used here)
-        request: Django request object
-    """
-    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-    if x_forwarded_for:
-        ip = x_forwarded_for.split(',')[0].strip()
-    else:
-        ip = request.META.get('REMOTE_ADDR')
-    return ip
-
-from django.conf import settings
-# ... (imports)
-
-@ratelimit(key=get_client_ip, rate='5/m', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='5/m', method='POST', block=True)
 def join(request):
     if request.method == "POST":
         form = JoinForm(request.POST)
@@ -68,7 +51,7 @@ def join(request):
         'google_maps_api_key': getattr(settings, 'GOOGLE_MAPS_API_KEY', '')
     })
 
-@ratelimit(key=get_client_ip, rate='5/m', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='5/m', method='POST', block=True)
 def join_coordinator(request):
     if request.method == "POST":
         form = CoordinatorApplicationForm(request.POST)
@@ -98,7 +81,7 @@ def join_coordinator(request):
         'google_maps_api_key': getattr(settings, 'GOOGLE_MAPS_API_KEY', '')
     })
 
-@ratelimit(key=get_client_ip, rate='30/m', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='30/m', block=True)
 def check_id_number(request):
     """
     Check if ID is already registered. Returns same empty response for all cases
