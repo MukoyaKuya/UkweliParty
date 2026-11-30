@@ -9,6 +9,7 @@ from django.core.cache import cache
 from django.db.models import F
 from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
+from django_ratelimit.decorators import ratelimit
 from ..cache_utils import cache_page_unless_debug
 
 from ..models import (
@@ -125,6 +126,7 @@ def events(request):
     return render(request, 'core/events.html', {'upcoming_events': upcoming_events, 'past_events': past_events})
 
 
+@ratelimit(key='ip', rate='5/m', block=True)
 def download_gate_pass(request, uuid):
     event = get_object_or_404(Event, uuid=uuid)
     
@@ -146,8 +148,8 @@ def download_gate_pass(request, uuid):
         'gate_pass': gate_pass
     })
 
-def check_gate_pass_status(request, gate_pass_id):
-    gate_pass = get_object_or_404(GatePass, id=gate_pass_id)
+def check_gate_pass_status(request, gate_pass_uuid):
+    gate_pass = get_object_or_404(GatePass, uuid=gate_pass_uuid)
     if gate_pass.pdf_file:
         return render(request, 'core/partials/gate_pass_ready.html', {'gate_pass': gate_pass})
     return render(request, 'core/partials/gate_pass_status.html', {
@@ -164,7 +166,7 @@ def resources(request):
 
 
 def cannabis_country_detail(request, country_slug):
-    evidence = get_object_or_404(ManifestoEvidence, slug=country_slug)
+    evidence = get_object_or_404(ManifestoEvidence, item__slug='marijuana', slug=country_slug)
     other_countries = ManifestoEvidence.objects.filter(item__slug='marijuana').exclude(slug=country_slug)[:6]
     return render(request, 'core/cannabis_country_detail.html', {
         'evidence': evidence,

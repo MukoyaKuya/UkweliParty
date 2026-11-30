@@ -1,8 +1,10 @@
+import hmac
 import json
 import logging
 import uuid
 
 from django.conf import settings
+from django.core.cache import cache
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -24,7 +26,7 @@ def _get_client_ip(group, request):
     return request.META.get('REMOTE_ADDR', '127.0.0.1')
 
 
-@ratelimit(key=_get_client_ip, rate='10/m', block=True)
+@ratelimit(key=_get_client_ip, rate='10/m', method='POST', block=True)
 def donate(request):
     if request.method == "POST":
         phone_raw = request.POST.get('phone')
@@ -77,7 +79,8 @@ def mpesa_callback(request):
     if not configured_token:
         return JsonResponse({'status': 'error', 'message': 'Callback token not configured.'}, status=503)
 
-    if request.headers.get('X-Roots-Callback-Token') != configured_token:
+    provided_token = request.headers.get('X-Roots-Callback-Token') or ''
+    if not hmac.compare_digest(provided_token, configured_token):
         return JsonResponse({'status': 'error', 'message': 'Unauthorized callback.'}, status=403)
 
     try:
@@ -90,8 +93,15 @@ def mpesa_callback(request):
     if status not in {'COMPLETED', 'FAILED'}:
         return JsonResponse({'status': 'error', 'message': 'Invalid donation status.'}, status=400)
 
-    updated = Donation.objects.filter(transaction_reference=reference).update(status=status)
-    if not updated:
+    donation = Donation.objects.filter(transaction_reference=reference).first()
+    if not donation:
         return JsonResponse({'status': 'error', 'message': 'Donation not found.'}, status=404)
+
+    if donation.status != 'PENDING':
+        return JsonResponse({'status': 'success', 'message': 'Already processed.'})
+
+    updated = Donation.objects.filter(pk=donation.pk, status='PENDING').update(status=status)
+    if updated and status == 'COMPLETED':
+        cache.delete('dashboard:stats:v1')
 
     return JsonResponse({'status': 'success'})

@@ -71,3 +71,63 @@ class DonationViewTest(TestCase):
         donation = Donation.objects.last()
         self.assertEqual(donation.amount, Decimal('2500'))
 
+
+class MpesaCallbackTest(TestCase):
+    """Security and idempotency tests for M-PESA callback endpoint."""
+
+    def setUp(self):
+        self.client = Client()
+        self.callback_url = reverse('mpesa_callback')
+        self.donation = Donation.objects.create(
+            phone_number='0712345678',
+            amount=Decimal('1000'),
+            transaction_reference='ROOTS-CALLBACK-001',
+            status='PENDING',
+        )
+
+    def test_callback_unconfigured_token_returns_503(self):
+        with self.settings(MPESA_CALLBACK_TOKEN=''):
+            resp = self.client.post(
+                self.callback_url,
+                data='{"reference": "ROOTS-CALLBACK-001", "status": "COMPLETED"}',
+                content_type='application/json',
+            )
+            self.assertEqual(resp.status_code, 503)
+
+    def test_callback_invalid_token_returns_403(self):
+        with self.settings(MPESA_CALLBACK_TOKEN='secret-token-123'):
+            resp = self.client.post(
+                self.callback_url,
+                data='{"reference": "ROOTS-CALLBACK-001", "status": "COMPLETED"}',
+                content_type='application/json',
+                HTTP_X_ROOTS_CALLBACK_TOKEN='wrong-token',
+            )
+            self.assertEqual(resp.status_code, 403)
+
+    def test_callback_completes_pending_and_is_idempotent(self):
+        from django.core.cache import cache
+
+        cache.set('dashboard:stats:v1', {'total_donations': 0}, 300)
+        with self.settings(MPESA_CALLBACK_TOKEN='secret-token-123'):
+            resp = self.client.post(
+                self.callback_url,
+                data='{"reference": "ROOTS-CALLBACK-001", "status": "COMPLETED"}',
+                content_type='application/json',
+                HTTP_X_ROOTS_CALLBACK_TOKEN='secret-token-123',
+            )
+            self.assertEqual(resp.status_code, 200)
+            self.donation.refresh_from_db()
+            self.assertEqual(self.donation.status, 'COMPLETED')
+            self.assertIsNone(cache.get('dashboard:stats:v1'))
+
+            # Replaying FAILED against an already COMPLETED donation must not flip it
+            replay = self.client.post(
+                self.callback_url,
+                data='{"reference": "ROOTS-CALLBACK-001", "status": "FAILED"}',
+                content_type='application/json',
+                HTTP_X_ROOTS_CALLBACK_TOKEN='secret-token-123',
+            )
+            self.assertEqual(replay.status_code, 200)
+            self.donation.refresh_from_db()
+            self.assertEqual(self.donation.status, 'COMPLETED')
+

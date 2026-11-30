@@ -124,5 +124,55 @@ class AspirantPDFTest(TestCase):
         self.assertEqual(response.status_code, 302)
 
     def test_view_status_redirects(self):
-        """Placeholder for status verification."""
-        pass
+        """Anonymous users cannot access staff-only PDF status endpoints."""
+        from core.models import PartyReport
+
+        profile_status_url = reverse('aspirants:check_aspirant_profile_status', args=[self.registration.uuid])
+        resp = self.client.get(profile_status_url)
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(resp.url.startswith('/admin/login/'))
+
+        report = PartyReport.objects.create(report_type='aspirants')
+        report_status_url = reverse('aspirants:check_aspirant_report_status', args=[report.id])
+        resp = self.client.get(report_status_url)
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(resp.url.startswith('/admin/login/'))
+
+    def test_admin_pdf_links_use_uuid(self):
+        """Admin PDF helpers reverse cleanly using registration UUID."""
+        from django.contrib.admin.sites import AdminSite
+        from .admin import AspirantRegistrationAdmin
+
+        admin_obj = AspirantRegistrationAdmin(AspirantRegistration, AdminSite())
+        expected = reverse('aspirants:download_aspirant_pdf', args=[self.registration.uuid])
+        self.assertIn(expected, admin_obj.download_pdf_link(self.registration))
+        self.assertIn(expected, admin_obj.download_pdf_button(self.registration))
+
+    def test_invalid_draft_token_redirects(self):
+        """Resuming a nonexistent draft token redirects to registration page."""
+        url = reverse('aspirants:aspirant_registration_draft', args=['nonexistent-token'])
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(resp.url, reverse('aspirants:aspirant_registration'))
+
+    def test_save_draft_blocks_mass_assignment(self):
+        """Draft save ignores non-allowlisted fields and arbitrary file uploads."""
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        resp = self.client.post(
+            reverse('aspirants:aspirant_registration'),
+            {
+                'id_number': '62345678',
+                'surname': 'Njoroge',
+                'is_verified': 'True',
+                'payment_status': 'paid',
+                'date_of_birth': 'not-a-date',
+                'profile_pdf': SimpleUploadedFile('evil.pdf', b'%PDF-1.4', content_type='application/pdf'),
+                'save_draft': 'Save draft',
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        reg = AspirantRegistration.objects.get(id_number='62345678')
+        self.assertFalse(reg.is_verified)
+        self.assertEqual(reg.payment_status, 'pending')
+        self.assertFalse(bool(reg.profile_pdf))

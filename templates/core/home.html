@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load cropping thumbnail %}
+{% load cropping thumbnail cropping_extras %}
 
 
 
@@ -22,29 +22,68 @@
 
         <!-- Image/Video Carousel -->
         {% if carousel_images %}
-        <div class="relative bg-gray-100 border-b-4 border-roots-black overflow-hidden">
-            <div class="carousel-container relative h-64 md:h-[500px]">
+        <div id="belief-carousel"
+            class="roots-carousel relative bg-roots-black border-b-4 border-roots-black overflow-hidden select-none"
+            role="region" aria-roledescription="carousel" aria-label="Roots Party movement highlights" tabindex="0">
+            <div class="carousel-container relative w-full overflow-hidden">
                 <!-- Carousel Slides -->
                 {% for image in carousel_images %}
-                <div class="carousel-slide absolute inset-0 transition-opacity duration-300 overflow-hidden {% if forloop.first %}opacity-100 is-active{% else %}opacity-0{% endif %}"
+                <div class="carousel-slide absolute inset-0 overflow-hidden {% if forloop.first %}is-active{% endif %}"
                     data-slide="{{ forloop.counter0 }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
                     {% if image.image %}
-                    <img src="{% thumbnail image.image 1200x520 crop %}" alt="{{ image.title }}" class="w-full h-full object-cover" loading="eager" decoding="async" {% if forloop.first %}fetchpriority="high"{% endif %}
-                        onerror="this.src='{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}/static/images/logo.png{% endif %}'; this.classList.add('object-contain', 'p-8');">
+                    <img src="{% if image.cropping %}{% safe_cropped_thumbnail image 'cropping' scale=1 %}{% else %}{% thumbnail image.image 1200x520 crop %}{% endif %}"
+                        alt="{{ image.title }}" class="carousel-img w-full h-full object-cover" loading="eager" decoding="async"
+                        {% if forloop.first %}fetchpriority="high"{% endif %}
+                        onerror="this.src='{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}/static/images/logo-192.png{% endif %}'; this.classList.add('object-contain', 'p-8');">
                     {% endif %}
                 </div>
                 {% endfor %}
 
+                {% if carousel_images|length > 1 %}
+                <!-- Prev / Next Controls -->
+                <button type="button" onclick="changeSlide(-1)" aria-label="Previous slide"
+                    class="carousel-nav-btn carousel-nav-prev">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3"
+                        stroke="currentColor" class="w-5 h-5 md:w-6 md:h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                    </svg>
+                </button>
+                <button type="button" onclick="changeSlide(1)" aria-label="Next slide"
+                    class="carousel-nav-btn carousel-nav-next">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3"
+                        stroke="currentColor" class="w-5 h-5 md:w-6 md:h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                </button>
+
+                <!-- Auto-advance Progress Bar -->
+                <div class="carousel-progress-track" aria-hidden="true">
+                    <div id="carousel-progress-bar" class="carousel-progress-bar"></div>
+                </div>
+                {% endif %}
             </div>
 
-            <!-- Carousel Dots -->
+            <!-- Carousel Controls Bar (Dots + Pause/Play) -->
             {% if carousel_images|length > 1 %}
-            <div class="flex justify-center gap-3 py-4 bg-white border-t-4 border-roots-black">
-                {% for image in carousel_images %}
-                <button onclick="goToSlide({{ forloop.counter0 }})"
-                    class="carousel-dot w-4 h-4 border-2 border-roots-black bg-white transition-all rounded-full shadow-[1px_1px_0px_0px_#1a1a1a]"
-                    data-dot="{{ forloop.counter0 }}"></button>
-                {% endfor %}
+            <div class="flex items-center justify-center gap-3 px-4 py-3 bg-white border-t-4 border-roots-black">
+                <div class="flex items-center justify-center gap-2.5 flex-wrap">
+                    {% for image in carousel_images %}
+                    <button type="button" onclick="goToSlide({{ forloop.counter0 }})"
+                        aria-label="Go to slide {{ forloop.counter }}"
+                        class="carousel-dot {% if forloop.first %}is-active{% endif %}"
+                        data-dot="{{ forloop.counter0 }}"></button>
+                    {% endfor %}
+                </div>
+                <button type="button" id="carousel-toggle-btn" onclick="toggleCarouselAutoplay()"
+                    aria-label="Pause slideshow" title="Pause slideshow"
+                    class="carousel-toggle-btn">
+                    <svg id="carousel-icon-pause" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5">
+                        <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+                    </svg>
+                    <svg id="carousel-icon-play" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5 hidden">
+                        <path d="M8 5v14l11-7L8 5z" />
+                    </svg>
+                </button>
             </div>
             {% endif %}
         </div>
@@ -487,33 +526,196 @@
         animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
     }
 
+    /* Responsive Roots Carousel */
+    .roots-carousel .carousel-container {
+        height: clamp(220px, 46vw, 520px);
+        background-color: #111111;
+    }
+
+    @media (max-width: 640px) {
+        .roots-carousel .carousel-container {
+            height: clamp(210px, 58vw, 320px);
+        }
+    }
+
     @keyframes carouselKenBurns {
         0% {
-            transform: scale(1) translate3d(0, 0, 0);
+            transform: scale(1);
         }
 
         100% {
-            transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+            transform: scale(1.035);
+        }
+    }
+
+    @keyframes carouselProgress {
+        0% {
+            transform: scaleX(0);
+        }
+
+        100% {
+            transform: scaleX(1);
         }
     }
 
     .carousel-slide {
+        opacity: 0;
         z-index: 1;
+        pointer-events: none;
+        transition: opacity 850ms ease-in-out;
         will-change: opacity;
     }
 
-    .carousel-slide img {
-        transform: scale(1);
-        transform-origin: center center;
+    .carousel-slide.is-leaving {
+        opacity: 0;
+        z-index: 5;
     }
 
-    .carousel-slide.is-active img {
-        animation: carouselKenBurns var(--carousel-duration, 3000ms) linear both;
+    .carousel-slide.is-active {
+        opacity: 1;
+        z-index: 10;
+        pointer-events: auto;
+    }
+
+    .carousel-img {
+        object-position: 50% 22%;
+        transform: scale(1);
+        transform-origin: 50% 25%;
+    }
+
+    .carousel-slide.is-active .carousel-img {
+        animation: carouselKenBurns var(--carousel-duration, 4000ms) linear forwards;
         will-change: transform;
     }
 
+    .carousel-slide.is-leaving .carousel-img {
+        animation: carouselKenBurns var(--carousel-duration, 4000ms) linear forwards;
+        animation-play-state: paused;
+    }
+
+    .roots-carousel.is-paused .carousel-slide.is-active .carousel-img,
+    .roots-carousel.is-paused .carousel-progress-bar.is-running {
+        animation-play-state: paused;
+    }
+
+    .carousel-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 20;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.9);
+        color: #1a1a1a;
+        border: 3px solid #1a1a1a;
+        border-radius: 9999px;
+        box-shadow: 2px 2px 0px 0px #1a1a1a;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+
+    .carousel-nav-btn:hover {
+        background: #E60000;
+        color: #ffffff;
+    }
+
+    .carousel-nav-btn:active {
+        transform: translateY(-50%) scale(0.94);
+    }
+
+    .carousel-nav-prev {
+        left: 12px;
+    }
+
+    .carousel-nav-next {
+        right: 12px;
+    }
+
+    @media (min-width: 768px) {
+        .carousel-nav-btn {
+            width: 46px;
+            height: 46px;
+        }
+
+        .carousel-nav-prev {
+            left: 20px;
+        }
+
+        .carousel-nav-next {
+            right: 20px;
+        }
+    }
+
+    .carousel-progress-track {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.25);
+        z-index: 20;
+        pointer-events: none;
+    }
+
+    .carousel-progress-bar {
+        width: 100%;
+        height: 100%;
+        background: #E60000;
+        transform-origin: left center;
+        transform: scaleX(0);
+    }
+
+    .carousel-progress-bar.is-running {
+        animation: carouselProgress var(--carousel-duration, 4000ms) linear forwards;
+    }
+
+    .carousel-dot {
+        width: 12px;
+        height: 12px;
+        border: 2px solid #1a1a1a;
+        background: #ffffff;
+        border-radius: 9999px;
+        box-shadow: 1px 1px 0px 0px #1a1a1a;
+        cursor: pointer;
+        transition: width 220ms ease, background-color 220ms ease;
+    }
+
+    .carousel-dot.is-active {
+        width: 28px;
+        background: #E60000;
+    }
+
+    .carousel-toggle-btn {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #1a1a1a;
+        border-radius: 9999px;
+        background: #ffffff;
+        color: #1a1a1a;
+        box-shadow: 1px 1px 0px 0px #1a1a1a;
+        cursor: pointer;
+        margin-left: 6px;
+        transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .carousel-toggle-btn:hover {
+        background: #1a1a1a;
+        color: #ffffff;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .carousel-slide.is-active img {
+        .carousel-slide {
+            transition: none;
+        }
+
+        .carousel-slide.is-active .carousel-img,
+        .carousel-slide.is-leaving .carousel-img {
             animation: none;
         }
     }
@@ -535,7 +737,7 @@
                 {% if site_settings.logo %}
                 <img src="{{ site_settings.logo.url }}" alt="Logo" class="w-full h-full object-contain">
                 {% else %}
-                <img src="/static/images/logo.png" alt="Logo" class="w-full h-full object-contain">
+                <img src="/static/images/logo-192.png" alt="Logo" class="w-full h-full object-contain">
                 {% endif %}
             </div>
             <h2
@@ -608,44 +810,62 @@
         }
 
         // Carousel functionality
+        const carouselRoot = document.getElementById('belief-carousel');
+        const progressBar = document.getElementById('carousel-progress-bar');
+        const toggleBtn = document.getElementById('carousel-toggle-btn');
+        const pauseIcon = document.getElementById('carousel-icon-pause');
+        const playIcon = document.getElementById('carousel-icon-play');
+
         let currentSlide = 0;
         let slides = [];
         let dots = [];
-        let activeSlide = null;
-        let autoRotateInterval;
-        
-        // Get carousel duration from site settings (default to 3000ms if not set)
-        const carouselDuration = {{ site_settings.carousel_duration|default:3000 }};
-        // Ensure minimum duration of 2000ms (2 seconds)
-        const duration = Math.max(carouselDuration, 2000);
+        let autoRotateTimer = null;
+        let leaveCleanupTimer = null;
+        let isUserPaused = false;
+        let isTouchPaused = false;
+
+        // Get carousel duration from site settings (default to 5500ms, minimum 2000ms)
+        const carouselDuration = {{ site_settings.carousel_duration|default:5500 }};
+        const duration = Math.max(Number(carouselDuration) || 5500, 2000);
+        const TRANSITION_MS = 850;
 
         document.documentElement.style.setProperty('--carousel-duration', duration + 'ms');
-        
-        // Initialize carousel elements
-        function initCarousel() {
-            slides = Array.from(document.querySelectorAll('.carousel-slide'));
-            dots = Array.from(document.querySelectorAll('.carousel-dot'));
-            
-            // Filter out slides without images
-            slides = slides.filter(slide => slide.querySelector('img') !== null);
-            
-            console.log('Carousel initialized with', slides.length, 'slides');
-            
-            if (slides.length > 0) {
-                preloadSlideImages();
-                showSlide(0);
-                
-                // Only auto-rotate if there are multiple slides
-                if (slides.length > 1) {
-                    startAutoRotate();
 
-                    // Pause on hover
-                    const carouselContainer = document.querySelector('.carousel-container');
-                    if (carouselContainer) {
-                        carouselContainer.addEventListener('mouseenter', stopAutoRotate);
-                        carouselContainer.addEventListener('mouseleave', startAutoRotate);
-                    }
-                }
+        function clearAutoRotate() {
+            if (autoRotateTimer) {
+                clearTimeout(autoRotateTimer);
+                autoRotateTimer = null;
+            }
+        }
+
+        function resetProgressBar() {
+            if (!progressBar) return;
+            progressBar.classList.remove('is-running');
+            void progressBar.offsetWidth;
+            if (!isUserPaused && !isTouchPaused && !document.hidden && slides.length > 1) {
+                progressBar.classList.add('is-running');
+            }
+        }
+
+        function scheduleNext() {
+            clearAutoRotate();
+            if (slides.length <= 1 || isUserPaused || isTouchPaused || document.hidden) {
+                return;
+            }
+            autoRotateTimer = setTimeout(() => {
+                showSlide(currentSlide + 1);
+            }, duration);
+        }
+
+        function updatePauseUI() {
+            if (!carouselRoot) return;
+            const paused = isUserPaused || isTouchPaused || document.hidden;
+            carouselRoot.classList.toggle('is-paused', paused);
+            if (pauseIcon && playIcon && toggleBtn) {
+                pauseIcon.classList.toggle('hidden', isUserPaused);
+                playIcon.classList.toggle('hidden', !isUserPaused);
+                toggleBtn.setAttribute('aria-label', isUserPaused ? 'Play slideshow' : 'Pause slideshow');
+                toggleBtn.setAttribute('title', isUserPaused ? 'Play slideshow' : 'Pause slideshow');
             }
         }
 
@@ -653,98 +873,147 @@
             slides.forEach(slide => {
                 const img = slide.querySelector('img');
                 if (!img || img.dataset.preloaded === 'true') return;
-
-                const preload = new Image();
-                preload.decoding = 'async';
-                preload.src = img.currentSrc || img.src;
-
                 if (img.decode) {
                     img.decode().catch(() => {});
                 }
-
                 img.dataset.preloaded = 'true';
             });
         }
 
-        function showSlide(index) {
-            // Ensure index is within bounds
+        function showSlide(index, isInit = false) {
             if (slides.length === 0) return;
-            
+
             const safeIndex = ((index % slides.length) + slides.length) % slides.length;
+            const prevSlide = slides[currentSlide];
             const nextSlide = slides[safeIndex];
             if (!nextSlide) return;
-            
-            if (activeSlide && activeSlide !== nextSlide) {
-                activeSlide.style.opacity = '0';
-                activeSlide.style.zIndex = '5';
-                activeSlide.setAttribute('aria-hidden', 'true');
-                activeSlide.classList.remove('is-active');
+
+            if (leaveCleanupTimer) {
+                clearTimeout(leaveCleanupTimer);
+                leaveCleanupTimer = null;
             }
 
-            // Remove active state from all dots
-            dots.forEach(dot => {
-                dot.classList.remove('bg-roots-red');
-                dot.classList.add('bg-white');
+            slides.forEach(s => {
+                if (s !== nextSlide && s !== prevSlide) {
+                    s.classList.remove('is-active', 'is-leaving');
+                    s.setAttribute('aria-hidden', 'true');
+                }
             });
 
-            // Show current slide
-            nextSlide.style.opacity = '1';
-            nextSlide.style.zIndex = '10';
+            if (!isInit && prevSlide && prevSlide !== nextSlide) {
+                prevSlide.classList.remove('is-active');
+                prevSlide.classList.add('is-leaving');
+                prevSlide.setAttribute('aria-hidden', 'true');
+                leaveCleanupTimer = setTimeout(() => {
+                    prevSlide.classList.remove('is-leaving');
+                }, TRANSITION_MS + 50);
+            }
+
+            // Restart Ken Burns cleanly on the incoming slide
+            nextSlide.classList.remove('is-leaving', 'is-active');
+            void nextSlide.offsetWidth;
+            nextSlide.classList.add('is-active');
             nextSlide.setAttribute('aria-hidden', 'false');
-            nextSlide.classList.remove('is-active');
-            requestAnimationFrame(() => {
-                nextSlide.classList.add('is-active');
+
+            dots.forEach((dot, i) => {
+                const active = i === safeIndex;
+                dot.classList.toggle('is-active', active);
+                dot.setAttribute('aria-current', active ? 'true' : 'false');
             });
 
-            // Highlight current dot
-            if (dots[safeIndex]) {
-                dots[safeIndex].classList.remove('bg-white');
-                dots[safeIndex].classList.add('bg-roots-red');
-            }
-            
-            activeSlide = nextSlide;
             currentSlide = safeIndex;
+            resetProgressBar();
+            scheduleNext();
         }
 
-        function nextSlide() {
+        function initCarousel() {
+            if (!carouselRoot) return;
+            slides = Array.from(carouselRoot.querySelectorAll('.carousel-slide')).filter(
+                slide => slide.querySelector('img') !== null
+            );
+            dots = Array.from(carouselRoot.querySelectorAll('.carousel-dot'));
+
             if (slides.length === 0) return;
-            const nextIndex = (currentSlide + 1) % slides.length;
-            showSlide(nextIndex);
-        }
 
-        function startAutoRotate() {
+            preloadSlideImages();
+            updatePauseUI();
+            showSlide(0, true);
+
             if (slides.length <= 1) return;
-            stopAutoRotate(); // Clear any existing interval
-            autoRotateInterval = setInterval(nextSlide, duration);
+
+            // Pause when browser tab is hidden; resume reliably when visible again
+            document.addEventListener('visibilitychange', () => {
+                updatePauseUI();
+                if (document.hidden) {
+                    clearAutoRotate();
+                } else if (!isUserPaused) {
+                    resetProgressBar();
+                    scheduleNext();
+                }
+            });
+
+            // Touch swipe support (mobile/tablet)
+            let touchStartX = 0;
+            let touchStartY = 0;
+            carouselRoot.addEventListener('touchstart', (e) => {
+                if (!e.touches || e.touches.length !== 1) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                isTouchPaused = true;
+                clearAutoRotate();
+                updatePauseUI();
+            }, { passive: true });
+
+            carouselRoot.addEventListener('touchend', (e) => {
+                isTouchPaused = false;
+                updatePauseUI();
+                if (!e.changedTouches || e.changedTouches.length === 0) {
+                    scheduleNext();
+                    return;
+                }
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                    showSlide(currentSlide + (dx < 0 ? 1 : -1));
+                } else {
+                    resetProgressBar();
+                    scheduleNext();
+                }
+            }, { passive: true });
+
+            // Keyboard Left/Right navigation when carousel is focused
+            carouselRoot.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    showSlide(currentSlide - 1);
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    showSlide(currentSlide + 1);
+                }
+            });
         }
 
-        function stopAutoRotate() {
-            if (autoRotateInterval) {
-                clearInterval(autoRotateInterval);
-                autoRotateInterval = null;
-            }
-        }
-
-        // Initialize carousel after DOM is ready
         initCarousel();
 
-        // Make functions globally accessible
+        // Global controls
         window.changeSlide = function (direction) {
             if (slides.length === 0) return;
-            stopAutoRotate();
-            const nextIndex = (currentSlide + direction + slides.length) % slides.length;
-            showSlide(nextIndex);
-            if (slides.length > 1) {
-                startAutoRotate();
-            }
+            showSlide(currentSlide + direction);
         };
 
         window.goToSlide = function (index) {
             if (slides.length === 0) return;
-            stopAutoRotate();
             showSlide(index);
-            if (slides.length > 1) {
-                startAutoRotate();
+        };
+
+        window.toggleCarouselAutoplay = function () {
+            isUserPaused = !isUserPaused;
+            updatePauseUI();
+            if (isUserPaused) {
+                clearAutoRotate();
+            } else {
+                resetProgressBar();
+                scheduleNext();
             }
         };
     });

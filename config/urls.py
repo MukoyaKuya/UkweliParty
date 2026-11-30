@@ -68,7 +68,7 @@ urlpatterns += [
     path('events/', core_views.events, name='events'),
     path('roles/<slug:slug>/', aspirants_views.role_detail, name='role_detail'),
     path('events/<uuid:uuid>/gate-pass/', core_views.download_gate_pass, name='download_gate_pass'),
-    path('gate-pass/<int:gate_pass_id>/status/', core_views.check_gate_pass_status, name='check_gate_pass_status'),
+    path('gate-pass/<uuid:gate_pass_uuid>/status/', core_views.check_gate_pass_status, name='check_gate_pass_status'),
     path('shop/', include('commerce.urls')),
     path('resources/', core_views.resources, name='resources'),
     path('analytics/', core_views.dashboard, name='dashboard'),

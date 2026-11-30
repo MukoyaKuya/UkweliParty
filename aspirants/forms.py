@@ -65,7 +65,7 @@ class AspirantRegistrationForm(forms.ModelForm):
                 'pattern': '[0-9]{7,8}',
                 'title': 'Enter a valid 7-8 digit ID number',
                 'autocomplete': 'off',
-                'hx-get': '/check-aspirant-id/',
+                'hx-get': '/aspirants/check-id/',
                 'hx-trigger': 'keyup changed delay:500ms',
                 'hx-target': '#id-error-ajax',
                 'hx-swap': 'innerHTML'
