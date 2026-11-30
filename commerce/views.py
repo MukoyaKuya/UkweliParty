@@ -1,37 +1,43 @@
 from django.conf import settings
-from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.db.models import Prefetch
+from django.shortcuts import render, get_object_or_404, redirect
 from django_ratelimit.decorators import ratelimit
+
+from core.models import County
 from .models import Vendor, Product, VendorApplication
 from .forms import VendorReportForm, VendorApplicationForm
 
 
 def shop(request):
-    vendors = Vendor.objects.filter(is_active=True).prefetch_related('products')
+    available_products = Product.objects.filter(is_available=True).order_by('id')
+    vendors = Vendor.objects.filter(is_active=True).prefetch_related(
+        Prefetch('products', queryset=available_products)
+    )
     return render(request, 'core/shop_list.html', {'vendors': vendors})
+
 
 def vendor_detail(request, vendor_slug):
     vendor = get_object_or_404(Vendor, slug=vendor_slug, is_active=True)
-    products = vendor.products.all()
+    products = vendor.products.filter(is_available=True).order_by('id')
     return render(request, 'core/vendor_detail.html', {'vendor': vendor, 'products': products})
+
 
 def product_detail(request, vendor_slug, product_slug):
     vendor = get_object_or_404(Vendor, slug=vendor_slug, is_active=True)
-    product = get_object_or_404(Product, slug=product_slug, vendor=vendor)
-    
-    # Get next and previous products from the same vendor
-    all_products = list(vendor.products.all().order_by('id'))
-    current_index = all_products.index(product)
-    
-    prev_product = all_products[current_index - 1] if current_index > 0 else None
-    next_product = all_products[current_index + 1] if current_index < len(all_products) - 1 else None
-    
+    product = get_object_or_404(Product, slug=product_slug, vendor=vendor, is_available=True)
+
+    available = vendor.products.filter(is_available=True)
+    prev_product = available.filter(id__lt=product.id).order_by('-id').first()
+    next_product = available.filter(id__gt=product.id).order_by('id').first()
+
     return render(request, 'core/product_detail.html', {
-        'vendor': vendor, 
+        'vendor': vendor,
         'product': product,
         'prev_product': prev_product,
-        'next_product': next_product
+        'next_product': next_product,
     })
+
 
 @ratelimit(key='ip', rate='5/m', method='POST', block=True)
 def report_vendor(request, vendor_slug):
@@ -47,13 +53,12 @@ def report_vendor(request, vendor_slug):
         messages.error(request, "Please correct the highlighted report fields.")
     else:
         form = VendorReportForm()
-    
+
     return render(request, 'core/report_vendor.html', {
         'vendor': vendor,
-        'form': form
+        'form': form,
     })
 
-from core.models import County
 
 @ratelimit(key='ip', rate='5/m', method='POST', block=True)
 def vendor_application(request):
@@ -67,10 +72,10 @@ def vendor_application(request):
         messages.error(request, "Please correct the highlighted application fields.")
     else:
         form = VendorApplicationForm()
-    
+
     counties = County.objects.all().order_by('name')
     return render(request, 'core/vendor_application.html', {
         'form': form,
         'counties': counties,
-        'google_maps_api_key': getattr(settings, 'GOOGLE_MAPS_API_KEY', '')
+        'google_maps_api_key': getattr(settings, 'GOOGLE_MAPS_API_KEY', ''),
     })

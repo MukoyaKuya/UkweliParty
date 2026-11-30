@@ -20,6 +20,7 @@ class VendorAdmin(ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
     list_display = ('name', 'vendor', 'price', 'is_available')
+    list_select_related = ('vendor',)
     list_filter = ('is_available', 'vendor')
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
@@ -27,6 +28,7 @@ class ProductAdmin(ModelAdmin):
 @admin.register(VendorReport)
 class VendorReportAdmin(ModelAdmin):
     list_display = ('vendor', 'issue_type', 'email', 'created_at', 'is_resolved')
+    list_select_related = ('vendor',)
     list_filter = ('issue_type', 'is_resolved', 'created_at')
     search_fields = ('vendor__name', 'description', 'email')
     list_editable = ('is_resolved',)
@@ -42,7 +44,7 @@ class VendorApplicationAdmin(ModelAdmin):
     readonly_fields = ('created_at',)
     fieldsets = (
         ('Contact Information', {
-            'fields': ('full_name', 'business_name', 'email', 'phone_number', 'location')
+            'fields': ('full_name', 'business_name', 'email', 'phone_number', 'county', 'constituency', 'ward', 'location')
         }),
         ('Business Details', {
             'fields': ('product_categories', 'business_description', 'social_links')

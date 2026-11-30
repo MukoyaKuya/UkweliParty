@@ -12,7 +12,11 @@
 <style>
     .leaflet-container {
         font-family: 'Oswald', sans-serif !important;
-        background-color: #f3f4f6;
+        background-color: #f8fafc;
+        background-image:
+            linear-gradient(to right, rgba(26, 26, 26, 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(26, 26, 26, 0.06) 1px, transparent 1px);
+        background-size: 32px 32px;
     }
     #map { 
         height: 80vh; 
@@ -167,11 +171,11 @@
             map.invalidateSize();
         }, 200);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            subdomains: 'abcd',
-            maxZoom: 19
-        }).addTo(map);
+        // Clean self-contained cartographic grid canvas (no external tile server required)
+
+
+
+
 
         // Color definitions
         function getColor(status) {
@@ -252,7 +256,7 @@
             window.location.href = '/counties/' + county.slug + '/';
         } else {
              map.fitBounds(e.target.getBounds());
-             alert("Detailed data coming soon for " + name);
+             alert("Detailed data coming soon for " + countyName);
         }
     }
 
@@ -304,7 +308,7 @@
         const status = county ? county.presence_status.toUpperCase() : 'UNKNOWN';
         const members = county ? county.members_count : 0;
         
-        this._div.innerHTML = '<h4>' + name + '</h4>' + 
+        this._div.innerHTML = '<h4>' + countyName + '</h4>' + 
             '<b>Status:</b> ' + status + '<br />' + 
             '<b>Members:</b> ' + members;
     };
@@ -334,7 +338,7 @@
 
     // Load GeoJSON
     // Reliable source for Kenya Counties
-    const geoJsonUrl = 'https://raw.githubusercontent.com/mikelmaron/kenya-election-data/master/data/counties.geojson';
+    const geoJsonUrl = '/static/geojson/counties.json';
     
     console.log("Fetching GeoJSON from:", geoJsonUrl);
 
@@ -349,6 +353,7 @@
                 style: style,
                 onEachFeature: onEachFeature
             }).addTo(map);
+    
             
             map.fitBounds(geojson.getBounds());
         })
