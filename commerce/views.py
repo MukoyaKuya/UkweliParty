@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.db.models import Prefetch
 from django.shortcuts import render, get_object_or_404, redirect
 from django_ratelimit.decorators import ratelimit
+from core.utils.request import ratelimit_client_ip
 
 from core.models import County
 from .models import Vendor, Product, VendorApplication
@@ -39,7 +40,7 @@ def product_detail(request, vendor_slug, product_slug):
     })
 
 
-@ratelimit(key='ip', rate='5/m', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='5/m', method='POST', block=True)
 def report_vendor(request, vendor_slug):
     vendor = get_object_or_404(Vendor, slug=vendor_slug, is_active=True)
     if request.method == 'POST':
@@ -60,7 +61,7 @@ def report_vendor(request, vendor_slug):
     })
 
 
-@ratelimit(key='ip', rate='5/m', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='5/m', method='POST', block=True)
 def vendor_application(request):
     """View for handling new vendor registration applications."""
     if request.method == 'POST':

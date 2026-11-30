@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_http_methods
 from django_ratelimit.decorators import ratelimit
+from core.utils.request import ratelimit_client_ip
 
 from .models import Aspirant, AspirantRegistration, LeadershipRole
 from .forms import AspirantRegistrationForm
@@ -23,7 +24,7 @@ ALLOWED_PHOTO_TYPES = {'image/jpeg', 'image/png', 'image/jpg'}
 MAX_PHOTO_SIZE = 2 * 1024 * 1024
 
 
-@ratelimit(key='ip', rate='5/h', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='5/h', method='POST', block=True)
 def aspirant_registration(request, draft_token=None):
     """View for aspirant registration with rate limiting and draft support"""
 
@@ -118,7 +119,7 @@ def aspirant_registration(request, draft_token=None):
     })
 
 
-@ratelimit(key='ip', rate='10/m', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='10/m', method='POST', block=True)
 def aspirant_status(request):
     """View for checking application status"""
     aspirant = None
@@ -139,7 +140,7 @@ def aspirant_status(request):
 
 
 @require_http_methods(["GET"])
-@ratelimit(key='ip', rate='30/m', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='30/m', block=True)
 def check_aspirant_id(request):
     """Avoid ID enumeration; duplicate validation happens on final submit."""
     return HttpResponse('')

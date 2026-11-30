@@ -161,6 +161,11 @@ SILENCED_SYSTEM_CHECKS = [
     'django_ratelimit.W001',
 ]
 
+# Number of reverse proxies in front of Django that append to X-Forwarded-For.
+# Used by core.utils.request.get_client_ip (rate limiting, request logging).
+# Cloud Run / nginx = 1; external HTTPS load balancer + Cloud Run = 2; none = 0.
+TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT', '1'))
+
 # Ratelimit Settings
 RATELIMIT_USE_CACHE = 'default'
 RATELIMIT_ENABLE = True
@@ -226,7 +231,14 @@ CELERY_TIMEZONE = 'Africa/Nairobi'
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60  # 30 minutes
 import sys
-CELERY_TASK_ALWAYS_EAGER = 'test' in sys.argv or DEBUG  # For testing/dev convenience
+# Run tasks inline unless a Celery worker is actually deployed. No worker runs on
+# Cloud Run today, so queued tasks (member cards, gate passes, PDFs) would never
+# execute. Set CELERY_TASK_ALWAYS_EAGER=False only once a worker consumes the queue.
+CELERY_TASK_ALWAYS_EAGER = (
+    'test' in sys.argv
+    or DEBUG
+    or os.environ.get('CELERY_TASK_ALWAYS_EAGER', 'True') == 'True'
+)
 
 # Proxy & Security Settings (Critical for Cloud Run + Nginx)
 
