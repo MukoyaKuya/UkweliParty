@@ -16,8 +16,6 @@ RUN apt-get update && apt-get install -y \
     build-essential \
     libjpeg-dev \
     zlib1g-dev \
-    libcairo2-dev \
-    pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
 # Install python dependencies

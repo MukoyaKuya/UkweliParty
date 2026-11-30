@@ -95,6 +95,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     
     # Third-party
+    'csp',  # registers django-csp system checks (catches outdated CSP_* settings)
     'django_htmx',
     'django_ratelimit',
     'easy_thumbnails',
@@ -159,6 +160,11 @@ SILENCED_SYSTEM_CHECKS = [
     'django_ratelimit.E003',
     'django_ratelimit.W001',
 ]
+
+# Number of reverse proxies in front of Django that append to X-Forwarded-For.
+# Used by core.utils.request.get_client_ip (rate limiting, request logging).
+# Cloud Run / nginx = 1; external HTTPS load balancer + Cloud Run = 2; none = 0.
+TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT', '1'))
 
 # Ratelimit Settings
 RATELIMIT_USE_CACHE = 'default'
@@ -225,7 +231,14 @@ CELERY_TIMEZONE = 'Africa/Nairobi'
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60  # 30 minutes
 import sys
-CELERY_TASK_ALWAYS_EAGER = 'test' in sys.argv or DEBUG  # For testing/dev convenience
+# Run tasks inline unless a Celery worker is actually deployed. No worker runs on
+# Cloud Run today, so queued tasks (member cards, gate passes, PDFs) would never
+# execute. Set CELERY_TASK_ALWAYS_EAGER=False only once a worker consumes the queue.
+CELERY_TASK_ALWAYS_EAGER = (
+    'test' in sys.argv
+    or DEBUG
+    or os.environ.get('CELERY_TASK_ALWAYS_EAGER', 'True') == 'True'
+)
 
 # Proxy & Security Settings (Critical for Cloud Run + Nginx)
 
@@ -245,24 +258,63 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
 # Content Security Policy (CSP) Configuration
-if not DEBUG:
-    # Strict CSP for production
-    CSP_DEFAULT_SRC = ("'self'",)
-    CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://unpkg.com")
-    CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.tailwindcss.com", "https://unpkg.com")
-    CSP_FONT_SRC = ("'self'", "https://fonts.gstatic.com")
-    CSP_IMG_SRC = ("'self'", "data:", "https://storage.googleapis.com")
-    CSP_CONNECT_SRC = ("'self'",)
-    CSP_FRAME_ANCESTORS = ("'self'",)
-    CSP_BASE_URI = ("'self'",)
-    CSP_FORM_ACTION = ("'self'",)
-else:
-    # Relaxed CSP for development
-    CSP_DEFAULT_SRC = ("'self'", "'unsafe-inline'", "'unsafe-eval'")
-    CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.tailwindcss.com")
-    CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.tailwindcss.com")
-    CSP_FONT_SRC = ("'self'", "https://fonts.gstatic.com")
-    CSP_IMG_SRC = ("'self'", "data:", "https://storage.googleapis.com")
+# django-csp >= 4.0 only reads CONTENT_SECURITY_POLICY; the old CSP_* settings are ignored.
+# Every external host below is referenced by a template — add new hosts here when
+# introducing a third-party script, embed, or API, or the browser will block it.
+from csp.constants import NONE, SELF, UNSAFE_EVAL, UNSAFE_INLINE
+
+_csp_script_src = [
+    SELF, UNSAFE_INLINE,
+    "https://unpkg.com",                      # htmx, leaflet
+    "https://maps.googleapis.com",            # Places autocomplete (join forms)
+    "https://maps.gstatic.com",
+    "https://www.google.com",                 # reCAPTCHA
+    "https://www.gstatic.com",
+]
+if DEBUG:
+    _csp_script_src.append(UNSAFE_EVAL)
+
+CONTENT_SECURITY_POLICY = {
+    "DIRECTIVES": {
+        "default-src": [SELF],
+        "script-src": _csp_script_src,
+        "style-src": [
+            SELF, UNSAFE_INLINE,
+            "https://fonts.googleapis.com",
+            "https://unpkg.com",              # leaflet.css
+            "https://cdnjs.cloudflare.com",   # cropper.css (aspirant registration)
+        ],
+        "font-src": [SELF, "data:", "https://fonts.gstatic.com"],
+        "img-src": [
+            SELF, "data:", "blob:",           # blob: for photo upload/crop previews
+            "https://storage.googleapis.com",
+            "https://flagcdn.com",
+            "https://unpkg.com",              # leaflet marker icons
+            "https://maps.googleapis.com",
+            "https://maps.gstatic.com",
+            "https://*.ggpht.com",
+            "https://i.ytimg.com",
+        ],
+        "connect-src": [
+            SELF,
+            "https://kenyaareadata.vercel.app",       # county/constituency/ward lookups
+            "https://nominatim.openstreetmap.org",    # reverse geocoding
+            "https://maps.googleapis.com",
+        ],
+        "frame-src": [
+            SELF,
+            "https://www.youtube.com",
+            "https://www.youtube-nocookie.com",
+            "https://www.google.com",         # reCAPTCHA widget
+        ],
+        "media-src": [SELF, "https://storage.googleapis.com"],
+        "worker-src": [SELF],
+        "object-src": [NONE],
+        "frame-ancestors": [SELF],
+        "base-uri": [SELF],
+        "form-action": [SELF],
+    },
+}
 
 
 
