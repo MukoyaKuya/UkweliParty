@@ -60,11 +60,8 @@ def log_request(view_func):
         logger = get_logger('requests')
         
         # Get client IP
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-        if x_forwarded_for:
-            ip = x_forwarded_for.split(',')[0].strip()
-        else:
-            ip = request.META.get('REMOTE_ADDR', 'unknown')
+        from core.utils.request import get_client_ip
+        ip = get_client_ip(request)
         
         # Log request
         logger.info(

@@ -10,6 +10,7 @@ from django.http import HttpResponseNotAllowed
 from django.shortcuts import render
 from django.utils import timezone
 from django_ratelimit.decorators import ratelimit
+from core.utils.request import ratelimit_client_ip
 
 from ..forms import ContactForm, NewsletterForm
 from ..models import ContactMessage, NewsletterSubscriber
@@ -17,7 +18,7 @@ from ..models import ContactMessage, NewsletterSubscriber
 logger = logging.getLogger(__name__)
 
 
-@ratelimit(key='ip', rate='5/m', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='5/m', method='POST', block=True)
 def contact(request):
     """Contact form view."""
     success = False
@@ -85,7 +86,7 @@ View all messages at: /admin/core/contactmessage/
     return render(request, 'core/contact.html', {'form': form, 'success': success})
 
 
-@ratelimit(key='ip', rate='5/m', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='5/m', method='POST', block=True)
 def subscribe(request):
     """Newsletter subscription view (HTMX)."""
     if request.method == 'POST':

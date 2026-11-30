@@ -10,6 +10,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
+from core.utils.request import ratelimit_client_ip
 
 from .services import MpesaService
 from .models import Donation
@@ -18,15 +19,7 @@ from core.utils.validators import validate_kenyan_phone_number
 logger = logging.getLogger(__name__)
 
 
-def _get_client_ip(group, request):
-    """Extract client IP (Cloud Run uses X-Forwarded-For)."""
-    xff = request.META.get('HTTP_X_FORWARDED_FOR')
-    if xff:
-        return xff.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR', '127.0.0.1')
-
-
-@ratelimit(key=_get_client_ip, rate='10/m', method='POST', block=True)
+@ratelimit(key=ratelimit_client_ip, rate='10/m', method='POST', block=True)
 def donate(request):
     if request.method == "POST":
         phone_raw = request.POST.get('phone')

@@ -1,1 +1,10 @@
 -r requirements.txt
+
+# Local debugging
+django-debug-toolbar==4.4.6
+
+# Security / quality tooling
+bandit==1.9.2
+pip-audit==2.10.0
+detect-secrets==1.5.0
+pre-commit==4.5.1
