@@ -248,8 +248,8 @@ if not DEBUG:
 if not DEBUG:
     # Strict CSP for production
     CSP_DEFAULT_SRC = ("'self'",)
-    CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com")
-    CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.tailwindcss.com")
+    CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://unpkg.com")
+    CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.tailwindcss.com", "https://unpkg.com")
     CSP_FONT_SRC = ("'self'", "https://fonts.gstatic.com")
     CSP_IMG_SRC = ("'self'", "data:", "https://storage.googleapis.com")
     CSP_CONNECT_SRC = ("'self'",)
@@ -349,7 +349,7 @@ else:
 
 # Persistent connections (e.g., 60s) to reuse DB connections between requests
 # This is crucial for high-concurrency environments to reduce overhead.
-DATABASES['default']['CONN_MAX_AGE'] = 60
+DATABASES['default'].setdefault('CONN_MAX_AGE', 60)
 
 
 # Password validation

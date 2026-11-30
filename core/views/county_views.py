@@ -1,14 +1,72 @@
 """
 County-related views: counties list, map, and county detail.
 """
+import re
+
 from django.core.cache import cache
 from django.db.models import Case, When, Value, IntegerField
 from django.shortcuts import render, get_object_or_404
+from django.utils.text import slugify
 
 from users.models import Member
 
 from ..cache_utils import cache_page_unless_debug
 from ..models import County, PageContent
+
+
+def _parse_county_plan(notes):
+    """Parse plain-text county notes into structured sections and policy pillar blocks."""
+    if not notes or not notes.strip():
+        return []
+
+    sections = []
+    current = {
+        'id': 'plan-overview',
+        'title': 'Strategic Overview',
+        'blocks': [],
+    }
+
+    for raw_line in notes.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        # Standalone section headings (e.g. "Economic Plan", "Social Plan")
+        is_heading = (
+            len(line) <= 60
+            and ':' not in line
+            and not line.endswith(('.', '!', '?'))
+            and len(line.split()) <= 6
+        )
+        if is_heading:
+            if current['blocks']:
+                sections.append(current)
+            sec_id = slugify(line) or f'section-{len(sections) + 1}'
+            current = {'id': sec_id, 'title': line, 'blocks': []}
+            continue
+
+        # "Pillar Title: Description" lines
+        if ':' in line:
+            head, body = line.split(':', 1)
+            head_clean = head.strip()
+            body_clean = body.strip()
+            if 3 <= len(head_clean) <= 65 and len(body_clean) > 10 and '.' not in head_clean:
+                current['blocks'].append({
+                    'type': 'pillar',
+                    'title': head_clean,
+                    'body': body_clean,
+                })
+                continue
+
+        current['blocks'].append({
+            'type': 'paragraph',
+            'text': line,
+        })
+
+    if current['blocks']:
+        sections.append(current)
+
+    return sections
 
 
 @cache_page_unless_debug(60 * 30)
@@ -55,4 +113,20 @@ def county_map(request):
 
 def county_detail(request, slug):
     county = get_object_or_404(County, slug=slug)
-    return render(request, 'core/county_detail.html', {'county': county})
+    county_short_name = re.sub(r'\s+county$', '', county.name.strip(), flags=re.IGNORECASE)
+    constituencies = county.constituencies.all().order_by('name')
+    constituencies_data = list(constituencies.values('name', 'slug'))
+    aspirants = county.aspirant_profiles.filter(is_active=True).select_related('constituency').order_by('role', 'name')
+    all_counties = County.objects.only('name', 'slug', 'code').order_by('name')
+    plan_sections = _parse_county_plan(county.notes)
+
+    return render(request, 'core/county_detail.html', {
+        'county': county,
+        'county_short_name': county_short_name,
+        'members_count_formatted': f"{county.members_count:,}",
+        'constituencies': constituencies,
+        'constituencies_json': constituencies_data,
+        'aspirants': aspirants,
+        'all_counties': all_counties,
+        'plan_sections': plan_sections,
+    })

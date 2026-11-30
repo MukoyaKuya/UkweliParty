@@ -2,7 +2,10 @@
 Splash screen management model for Roots Party platform.
 Allows admins to manage the splash screen image directly.
 """
+import logging
 from django.db import models
+
+logger = logging.getLogger(__name__)
 
 class Splash(models.Model):
     """
@@ -38,35 +41,38 @@ class Splash(models.Model):
         return f"{self.title} ({'Active' if self.is_active else 'Inactive'})"
 
     def save(self, *args, **kwargs):
-        # Process image before saving
-        if self.image:
+        # Only optimize when image is newly uploaded or changed
+        should_optimize = bool(self.image)
+        if should_optimize and self.pk:
+            old_image = Splash.objects.filter(pk=self.pk).values_list('image', flat=True).first()
+            if old_image == self.image.name:
+                should_optimize = False
+
+        if should_optimize and not self.image.name.endswith('_optimized.webp'):
             try:
                 from PIL import Image
                 import io
                 from django.core.files.base import ContentFile
-                
+
                 img = Image.open(self.image)
-                
+
                 # Only resize if larger than target width
                 if img.width > self.logo_width:
                     output_width = self.logo_width
                     ratio = output_width / float(img.width)
                     new_height = int(float(img.height) * ratio)
                     img = img.resize((output_width, new_height), Image.Resampling.LANCZOS)
-                
+
                 # Convert to WebP for maximum performance
                 output = io.BytesIO()
                 img.save(output, format='WEBP', quality=85, method=6, lossless=False)
-                extension = 'webp'
-                
                 output.seek(0)
-                
-                # Replace the image with the optimized version
-                name = self.image.name.split('.')[0]
-                self.image.save(f"{name}_optimized.{extension}", ContentFile(output.read()), save=False)
-                
+
+                base_name = self.image.name.rsplit('.', 1)[0]
+                self.image.save(f"{base_name}_optimized.webp", ContentFile(output.read()), save=False)
+
             except Exception as e:
-                print(f"Image optimization failed: {e}")
+                logger.warning("Splash image optimization failed: %s", e)
 
         # Always ensure is_active uniqueness (latest stays active)
         if self.is_active:

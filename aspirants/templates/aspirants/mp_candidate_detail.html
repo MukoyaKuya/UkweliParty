@@ -1,130 +1,902 @@
+{% extends 'base.html' %}
 {% load thumbnail cropping sanitize_extras %}
 
-{% block content %}
-<div class="border-b-4 border-roots-black bg-zinc-50 dark:bg-zinc-900 border-t-4">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <nav class="flex items-center text-sm font-bold uppercase tracking-wider">
-            <a href="{% url 'aspirants:mp_list' %}" class="hover:text-roots-red transition-colors">Counties</a>
-            <span class="mx-3 text-roots-red">/</span>
-            <a href="{% url 'aspirants:mp_county_detail' constituency.county.slug %}" class="hover:text-roots-red transition-colors">{{ constituency.county.name }}</a>
-            <span class="mx-3 text-roots-red">/</span>
-            <span class="text-gray-500">{{ constituency.name }}</span>
-        </nav>
-    </div>
-</div>
+{% block title %}{{ constituency.name }} Constituency - Roots Party{% endblock %}
 
-<div class="py-12 bg-white dark:bg-zinc-950 min-h-screen">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {% if candidate %}
-            <!-- Hero Section -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16">
-                <!-- Image Column -->
-                <div class="lg:col-span-4">
-                    <div class="sticky top-8">
-                        <div class="border-4 border-roots-black bg-gray-200 shadow-[8px_8px_0px_0px_#1a1a1a] mb-6 relative group">
-                            {% if candidate.profile_image %}
-                                <img src="{% cropped_thumbnail candidate 'cropping' %}" alt="{{ candidate.name }}" class="w-full h-auto object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
-                                <div class="absolute bottom-0 left-0 w-full bg-roots-red text-white py-2 text-center font-black uppercase text-xl leading-none">
-                                    Vote Roots
-                                </div>
-                            {% else %}
-                                <div class="w-full aspect-[4/5] flex items-center justify-center bg-zinc-100">
-                                    <span class="text-8xl text-gray-300">👤</span>
-                                </div>
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<style>
+    .const-page {
+        margin: 8px auto 72px;
+        max-width: 1280px;
+        padding: 0 16px;
+    }
+    .const-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+    .const-topbar-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .const-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 12px;
+        background: #ffffff;
+        color: #1a1a1a;
+        border: 2px solid #1a1a1a;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        box-shadow: 2px 2px 0 #1a1a1a;
+        white-space: nowrap;
+        transition: all 150ms ease;
+    }
+    .const-pill:hover {
+        background: #1a1a1a;
+        color: #ffffff;
+    }
+    .const-select {
+        height: 36px;
+        padding: 0 12px;
+        background: #ffffff;
+        color: #1a1a1a;
+        border: 2px solid #1a1a1a;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        box-shadow: 2px 2px 0 #1a1a1a;
+        cursor: pointer;
+    }
+    .const-select:focus {
+        outline: none;
+        border-color: #E60000;
+    }
+    .const-drawer-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        background: #E60000;
+        color: #ffffff;
+        border: 2px solid #1a1a1a;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        box-shadow: 2px 2px 0 #1a1a1a;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 150ms ease;
+    }
+    .const-drawer-btn:hover {
+        background: #1a1a1a;
+    }
+    .const-drawer-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        transition: transform 200ms ease;
+    }
+    .const-drawer {
+        margin-bottom: 16px;
+        background: #ffffff;
+        border: 4px solid #1a1a1a;
+        padding: 20px;
+        box-shadow: 6px 6px 0 #1a1a1a;
+    }
+    .const-drawer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    @media (min-width: 900px) {
+        .const-drawer-grid {
+            grid-template-columns: 1fr 1.4fr 1fr;
+            gap: 24px;
+        }
+    }
+    .const-hero {
+        background: #1a1a1a;
+        color: #ffffff;
+        border: 4px solid #E60000;
+        box-shadow: 6px 6px 0 #E60000;
+        padding: 18px 22px;
+        margin-bottom: 24px;
+    }
+    .const-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+    .const-spotlight {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: stretch;
+    }
+    @media (min-width: 960px) {
+        .const-spotlight {
+            grid-template-columns: 1.25fr 1fr;
+        }
+    }
+    .const-card {
+        background: #ffffff;
+        border: 4px solid #1a1a1a;
+        box-shadow: 8px 8px 0 #1a1a1a;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+    }
+    .const-card.red-shadow {
+        box-shadow: 8px 8px 0 #E60000;
+    }
+    .const-card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        border-bottom: 4px solid #1a1a1a;
+    }
+    .const-nom-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+    }
+    .const-cand-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+    }
+    @media (min-width: 600px) {
+        .const-cand-layout {
+            flex-direction: row;
+        }
+    }
+    .const-cand-photo {
+        width: 148px;
+        height: 182px;
+        border: 3px solid #1a1a1a;
+        box-shadow: 4px 4px 0 #E60000;
+        background: #f3f4f6;
+        overflow: hidden;
+        flex-shrink: 0;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .const-cand-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+    }
+    .const-cand-ribbon {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #E60000;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        text-align: center;
+        padding: 3px 4px;
+    }
+    .const-cand-bio {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: #374151;
+    }
+    .const-cand-bio p + p {
+        margin-top: 8px;
+    }
+    .const-cand-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 18px;
+        border-top: 2px solid #f3f4f6;
+    }
+    .const-nom-icon {
+        width: 56px;
+        height: 56px;
+        background: #E60000;
+        color: #ffffff;
+        border: 3px solid #1a1a1a;
+        box-shadow: 3px 3px 0 #1a1a1a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .const-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 20px;
+    }
+    .const-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 20px;
+        font-size: 13px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border: 2px solid #1a1a1a;
+        box-shadow: 3px 3px 0 #1a1a1a;
+        transition: all 150ms ease;
+        white-space: nowrap;
+    }
+    .const-btn.primary {
+        background: #E60000;
+        color: #ffffff;
+    }
+    .const-btn.primary:hover {
+        background: #1a1a1a;
+    }
+    .const-btn.secondary {
+        background: #ffffff;
+        color: #1a1a1a;
+    }
+    .const-btn.secondary:hover {
+        background: #1a1a1a;
+        color: #ffffff;
+    }
+    #single-constituency-map {
+        width: 100%;
+        min-height: 290px;
+        flex: 1;
+        border: 2px solid #1a1a1a;
+        background-color: #f8fafc;
+        background-image:
+            linear-gradient(to right, rgba(26, 26, 26, 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(26, 26, 26, 0.06) 1px, transparent 1px);
+        background-size: 24px 24px;
+        font-family: 'Oswald', sans-serif !important;
+    }
+    .const-map-label {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        font-family: 'Oswald', sans-serif;
+        font-weight: 900;
+        font-size: 10px;
+        text-transform: uppercase;
+        color: #1a1a1a;
+        text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+    }
+    .const-priorities-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    @media (min-width: 768px) {
+        .const-priorities-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    .const-focus-box {
+        background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+        color: #ffffff;
+        border: 3px solid #1a1a1a;
+        border-left: 8px solid #E60000;
+        padding: 20px 24px;
+        margin-bottom: 28px;
+        box-shadow: 4px 4px 0 #E60000;
+    }
+    .const-focus-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #fca5a5;
+        margin-bottom: 8px;
+    }
+    .const-focus-text {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        color: #f4f4f5;
+        font-weight: 500;
+    }
+    .const-priority-card {
+        background: #ffffff;
+        border: 3px solid #1a1a1a;
+        box-shadow: 5px 5px 0 #1a1a1a;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    .const-priority-card:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 7px 7px 0 #E60000;
+    }
+    .const-priority-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: #f9fafb;
+        border-bottom: 2px solid #1a1a1a;
+    }
+    .const-priority-num {
+        width: 32px;
+        height: 32px;
+        background: #1a1a1a;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 2px solid #1a1a1a;
+    }
+    .const-priority-card:hover .const-priority-num {
+        background: #E60000;
+        border-color: #E60000;
+    }
+    .const-priority-title {
+        font-size: 18px;
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 1.15;
+        color: #1a1a1a;
+        letter-spacing: 0.01em;
+    }
+    .const-priority-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+    }
+    .const-block-issue,
+    .const-block-solution {
+        padding: 12px 14px;
+        border-left: 4px solid;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .const-block-issue {
+        background: #fef2f2;
+        border-left-color: #dc2626;
+        color: #374151;
+    }
+    .const-block-solution {
+        background: #f0fdf4;
+        border-left-color: #16a34a;
+        color: #14532d;
+        flex: 1;
+    }
+    .const-block-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: 'Oswald', sans-serif;
+        font-size: 11px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 4px;
+    }
+    .const-block-issue .const-block-label {
+        color: #b91c1c;
+    }
+    .const-block-solution .const-block-label {
+        color: #15803d;
+    }
+    .const-plain-body {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: #374151;
+    }
+    .const-agenda-footer {
+        margin-top: 28px;
+        padding-top: 18px;
+        border-top: 2px solid #e5e7eb;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .const-sibling-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .const-sibling-chip {
+        padding: 6px 11px;
+        background: #f9fafb;
+        border: 2px solid #1a1a1a;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #1a1a1a;
+        transition: all 150ms ease;
+    }
+    .const-sibling-chip:hover {
+        background: #E60000;
+        color: #ffffff;
+    }
+</style>
+
+<div class="const-page">
+
+    <!-- Top Toolbar -->
+    <div class="const-topbar">
+        <div class="const-topbar-group">
+            <a href="{% url 'county_detail' constituency.county.slug %}" class="const-pill">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                {{ constituency.county.name }}
+            </a>
+            <a href="{% url 'county_map' %}" class="const-pill">
+                Kenya Map
+            </a>
+        </div>
+
+        <div class="const-topbar-group">
+            {% if sibling_constituencies %}
+            <select aria-label="Switch Constituency" class="const-select"
+                onchange="if (this.value) window.location.href = this.value;">
+                <option value="" selected>{{ constituency.name }} (Current)</option>
+                {% for sib in sibling_constituencies %}
+                <option value="{% url 'aspirants:mp_candidate_detail' sib.slug %}">{{ sib.name }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <button type="button" id="const-drawer-toggle" aria-expanded="false" aria-controls="const-info-drawer"
+                onclick="toggleConstDrawer()" class="const-drawer-btn">
+                <span>County &amp; Join</span>
+                <svg id="const-drawer-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Collapsible County & Organize Drawer (Hidden by default) -->
+    <div id="const-info-drawer" class="hidden const-drawer">
+        <div class="const-drawer-grid">
+            <div>
+                <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;color:#6b7280;margin-bottom:8px;">Parent County</div>
+                <div class="text-2xl font-black uppercase mb-1">{{ constituency.county.name }}</div>
+                {% if constituency.county.coordinator_name %}
+                <p class="font-sans text-sm text-gray-600 mb-3">
+                    Coordinator: <strong class="text-roots-black">{{ constituency.county.coordinator_name }}</strong>
+                </p>
+                {% endif %}
+                <a href="{% url 'county_detail' constituency.county.slug %}" class="const-btn secondary" style="width:100%;">
+                    View County Plan &rarr;
+                </a>
+            </div>
+
+            <div>
+                <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;color:#6b7280;margin-bottom:10px;">
+                    Other Constituencies in {{ constituency.county.name }}
+                </div>
+                {% if sibling_constituencies %}
+                <div class="const-sibling-wrap">
+                    {% for sib in sibling_constituencies %}
+                    <a href="{% url 'aspirants:mp_candidate_detail' sib.slug %}" class="const-sibling-chip">
+                        {{ sib.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="font-sans text-sm text-gray-500">Single-constituency county.</p>
+                {% endif %}
+            </div>
+
+            <div style="background:#E60000;color:#ffffff;border:3px solid #1a1a1a;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                <div>
+                    <h3 class="font-black uppercase text-xl leading-none mb-1">Organize Locally</h3>
+                    <p class="font-sans text-xs text-white/95 leading-snug">
+                        Join comrades in {{ constituency.name }} to build grassroots power from the ward up.
+                    </p>
+                </div>
+                <a href="{% url 'join' %}?county={{ constituency.county.id }}" class="const-btn secondary" style="width:100%;">
+                    Register as Member
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact Constituency Hero -->
+    <div class="const-hero">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2 py-0.5 bg-roots-red text-white font-black text-[11px] uppercase tracking-wider">
+                {{ constituency.county.name }}
+            </span>
+            <span class="px-2 py-0.5 bg-white text-roots-black font-black text-[11px] uppercase tracking-wider">
+                {% if candidate %}MP Candidate Profiled{% else %}MP Nominations Open{% endif %}
+            </span>
+        </div>
+
+        <h1 class="text-3xl md:text-5xl font-black uppercase tracking-tight leading-none mb-2">
+            {{ constituency.name }} <span class="text-roots-red">Constituency</span>
+        </h1>
+
+        {% if constituency.description %}
+        <p class="font-sans text-sm md:text-base text-gray-200 max-w-4xl leading-relaxed border-l-4 border-roots-red pl-3">
+            {{ constituency.description }}
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- Main Full-Width Content Stack -->
+    <div class="const-stack">
+
+        <!-- Top Spotlight: Candidate / Nominations + Highlighted Constituency Map -->
+        <div class="const-spotlight">
+            <!-- Left: Candidate or Nominations Open -->
+            {% if candidate %}
+            <div class="const-card red-shadow">
+                <div class="const-card-header" style="margin-bottom:16px;padding-bottom:12px;">
+                    <span style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;color:#E60000;">
+                        Member of Parliament Aspirant
+                    </span>
+                    <span style="padding:3px 10px;background:#1a1a1a;color:#ffffff;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;">
+                        2027 Flagbearer
+                    </span>
+                </div>
+
+                <div class="const-cand-layout">
+                    <div class="const-cand-photo">
+                        {% if candidate.profile_image %}
+                        <img src="{% cropped_thumbnail candidate 'cropping' %}" alt="{{ candidate.name }}">
+                        <div class="const-cand-ribbon">Vote Roots</div>
+                        {% else %}
+                        <span class="font-black text-4xl text-roots-black">{{ candidate.name|slice:":1" }}</span>
+                        <div class="const-cand-ribbon">Vote Roots</div>
+                        {% endif %}
+                    </div>
+
+                    <div style="min-width:0;flex:1;">
+                        <h2 style="font-size:30px;font-weight:900;text-transform:uppercase;line-height:1.05;margin-bottom:4px;color:#1a1a1a;">
+                            {{ candidate.name }}
+                        </h2>
+                        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#6b7280;margin-bottom:10px;">
+                            {{ constituency.name }} Constituency &bull; {{ constituency.county.name }}
+                        </div>
+
+                        {% if candidate.description %}
+                        <div class="const-cand-bio">
+                            {{ candidate.description|linebreaks }}
+                        </div>
+                        {% endif %}
+
+                        {% if candidate.social_handle_twitter or candidate.social_handle_facebook %}
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                            {% if candidate.social_handle_twitter %}
+                            <a href="https://twitter.com/{{ candidate.social_handle_twitter }}" target="_blank" rel="noopener noreferrer"
+                                style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#1a1a1a;color:#ffffff;font-size:11px;font-weight:800;text-transform:uppercase;">
+                                @{{ candidate.social_handle_twitter }}
+                            </a>
+                            {% endif %}
+                            {% if candidate.social_handle_facebook %}
+                            <a href="https://facebook.com/{{ candidate.social_handle_facebook }}" target="_blank" rel="noopener noreferrer"
+                                style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#1d4ed8;color:#ffffff;font-size:11px;font-weight:800;text-transform:uppercase;">
+                                Facebook
+                            </a>
                             {% endif %}
                         </div>
-
-                        <!-- Connect Box -->
-                        <div class="border-4 border-roots-black bg-white p-6 shadow-[8px_8px_0px_0px_#E60000]">
-                            <h3 class="font-black uppercase text-xl mb-4 flex items-center gap-2">
-                                <span class="w-3 h-3 bg-roots-red block"></span>
-                                Connect
-                            </h3>
-                            <div class="space-y-4">
-                                {% if candidate.social_handle_twitter %}
-                                <a href="https://twitter.com/{{ candidate.social_handle_twitter }}" target="_blank" class="flex items-center gap-3 font-bold hover:text-roots-red transition-colors group">
-                                    <div class="w-8 h-8 bg-black text-white flex items-center justify-center group-hover:bg-roots-red transition-colors">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z"/></svg>
-                                    </div>
-                                    @{{ candidate.social_handle_twitter }}
-                                </a>
-                                {% endif %}
-                                {% if candidate.social_handle_facebook %}
-                                <a href="https://facebook.com/{{ candidate.social_handle_facebook }}" target="_blank" class="flex items-center gap-3 font-bold hover:text-roots-red transition-colors group">
-                                    <div class="w-8 h-8 bg-blue-800 text-white flex items-center justify-center group-hover:bg-roots-red transition-colors">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"/></svg>
-                                    </div>
-                                    Facebook
-                                </a>
-                                {% endif %}
-                            </div>
-                        </div>
+                        {% endif %}
                     </div>
                 </div>
 
-                <!-- Info Column -->
-                <div class="lg:col-span-8 space-y-8">
-                    <!-- Header -->
-                    <div class="border-4 border-roots-black bg-white p-8 shadow-[12px_12px_0px_0px_#1a1a1a] relative overflow-hidden">
-                        <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-32 h-32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <h2 class="text-roots-red font-black uppercase tracking-widest text-sm mb-2">Member of Parliament Aspirant</h2>
-                        <h1 class="text-5xl md:text-6xl font-black uppercase leading-none mb-4">{{ candidate.name }}</h1>
-                        <div class="inline-block bg-roots-black text-white px-4 py-1 font-bold uppercase tracking-widest text-sm">
-                            {{ constituency.name }} Constituency
-                        </div>
-                    </div>
-
-                    <!-- Bio -->
-                    <div class="prose prose-xl dark:prose-invert max-w-none font-medium leading-relaxed text-gray-800 dark:text-gray-200">
-                        {{ candidate.description|linebreaks }}
-                    </div>
-
-                    <!-- Video -->
-                    {% if candidate.video_url %}
-                    <div class="border-4 border-roots-black bg-roots-black p-2 shadow-[8px_8px_0px_0px_#E60000]">
-                        <div class="aspect-video">
-                             <iframe class="w-full h-full" src="{{ candidate.get_embed_url }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <!-- Manifesto -->
+                <div class="const-cand-footer">
                     {% if candidate.manifesto %}
-                    <div class="border-4 border-roots-black bg-white p-8 shadow-[8px_8px_0px_0px_#1a1a1a]">
-                        <div class="flex items-center gap-4 mb-8 border-b-4 border-roots-black pb-4">
-                            <div class="w-12 h-12 bg-roots-red flex items-center justify-center text-white border-2 border-roots-black">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
-                            </div>
-                            <h3 class="text-3xl font-black uppercase">The Manifesto</h3>
-                        </div>
-                        <div class="prose prose-lg dark:prose-invert max-w-none prose-headings:font-black prose-headings:uppercase prose-strong:text-roots-red prose-strong:font-black">
-                            {{ candidate.manifesto|sanitize_html }}
-                        </div>
-                    </div>
+                    <a href="#candidate-manifesto" class="const-btn primary">
+                        Read Manifesto &darr;
+                    </a>
                     {% endif %}
-                </div>
-            </div>
-        {% else %}
-            <!-- Empty State -->
-            <div class="max-w-2xl mx-auto text-center py-24">
-                <div class="border-4 border-roots-black bg-white p-12 shadow-[12px_12px_0px_0px_#E60000]">
-                    <div class="text-6xl mb-6">🚧</div>
-                    <h2 class="text-4xl font-black uppercase mb-4">Profile Pending</h2>
-                    <p class="text-xl text-gray-600 mb-8">
-                        The Roots Party candidate for <span class="font-bold text-roots-black">{{ constituency.name }}</span> has not been profiled yet.
-                    </p>
-                    <a href="{% url 'aspirants:mp_county_detail' constituency.county.slug %}" class="inline-block bg-roots-black text-white px-8 py-3 font-black uppercase hover:bg-roots-red transition-colors border-2 border-roots-black">
-                        &larr; Back to {{ constituency.county.name }}
+                    <a href="{% url 'donate' %}" class="const-btn secondary">
+                        Support Campaign
+                    </a>
+                    <a href="{% url 'aspirants:aspirant_detail' candidate.uuid %}" class="const-btn secondary">
+                        Full Profile &rarr;
                     </a>
                 </div>
             </div>
+            {% else %}
+            <div class="const-card red-shadow">
+                <div class="const-nom-row">
+                    <div class="const-nom-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                        </svg>
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;color:#E60000;margin-bottom:4px;">
+                            2027 Parliamentary Ticket
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-black uppercase leading-tight mb-2">
+                            MP Nominations Open in {{ constituency.name }}
+                        </h2>
+                        <p class="font-sans text-sm md:text-base text-gray-600 leading-relaxed">
+                            The Roots Party parliamentary flagbearer for <strong class="text-roots-black">{{ constituency.name }}</strong> has not been profiled yet. Step forward to champion economic liberation and accountable leadership for your constituency.
+                        </p>
+                    </div>
+                </div>
+                <div class="const-btn-row">
+                    <a href="{% url 'aspirants:aspirant_registration' %}" class="const-btn primary">
+                        Register as MP Aspirant
+                    </a>
+                    <a href="{% url 'join' %}?county={{ constituency.county.id }}" class="const-btn secondary">
+                        Join Roots Party
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Right: Highlighted Constituency Map -->
+            <div class="const-card">
+                <div class="const-card-header" style="margin-bottom:14px;padding-bottom:10px;">
+                    <h3 class="text-xl font-black uppercase leading-none">Boundary Map</h3>
+                    <span id="single-const-hover" style="font-size:11px;font-weight:800;text-transform:uppercase;padding:3px 8px;background:#f3f4f6;border:2px solid #1a1a1a;">
+                        {{ constituency.name }}
+                    </span>
+                </div>
+                <div id="single-constituency-map"></div>
+            </div>
+        </div>
+
+        {% if candidate and candidate.video_url %}
+        <div class="const-card red-shadow" style="padding:10px;background:#1a1a1a;">
+            <div class="aspect-video">
+                <iframe class="w-full h-full" src="{{ candidate.get_embed_url }}" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
         {% endif %}
+
+        {% if candidate and candidate.manifesto %}
+        <div id="candidate-manifesto" class="const-card scroll-mt-24">
+            <div class="const-card-header">
+                <h2 class="text-2xl md:text-3xl font-black uppercase leading-none">Candidate Manifesto</h2>
+            </div>
+            <div class="prose prose-lg max-w-none font-sans text-gray-800">
+                {{ candidate.manifesto|sanitize_html }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Local Economic Agenda & Key Priorities -->
+        {% if constituency.economic_focus or priorities %}
+        <div class="const-card">
+            <div class="const-card-header">
+                <h2 class="text-2xl md:text-3xl font-black uppercase flex items-center gap-3 leading-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="#E60000">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
+                    </svg>
+                    Local Economic Agenda
+                </h2>
+                <span style="font-size:11px;font-weight:900;text-transform:uppercase;padding:4px 10px;background:#f3f4f6;border:2px solid #1a1a1a;">
+                    {{ constituency.name }} Blueprint
+                </span>
+            </div>
+
+            {% if constituency.economic_focus %}
+            <div class="const-focus-box">
+                <div class="const-focus-eyebrow">
+                    <span style="width:8px;height:8px;background:#E60000;display:inline-block;"></span>
+                    Core Economic Focus
+                </div>
+                <p class="const-focus-text">
+                    {{ constituency.economic_focus }}
+                </p>
+            </div>
+            {% endif %}
+
+            {% if priorities %}
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+                <h3 class="text-xl font-black uppercase tracking-tight">Key Constituency Priorities</h3>
+                <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#6b7280;letter-spacing:0.06em;">
+                    {{ priorities|length }} Action Pillars
+                </span>
+            </div>
+            <div class="const-priorities-grid">
+                {% for item in priorities %}
+                <div class="const-priority-card">
+                    <div class="const-priority-head">
+                        <span class="const-priority-num">0{{ forloop.counter }}</span>
+                        {% if item.title %}
+                        <h4 class="const-priority-title">{{ item.title }}</h4>
+                        {% endif %}
+                    </div>
+                    <div class="const-priority-body">
+                        {% if item.issue and item.solution %}
+                        <div class="const-block-issue">
+                            <div class="const-block-label">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                </svg>
+                                The Challenge
+                            </div>
+                            <div>{{ item.issue }}</div>
+                        </div>
+                        <div class="const-block-solution">
+                            <div class="const-block-label">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                                Roots Solution
+                            </div>
+                            <div>{{ item.solution }}</div>
+                        </div>
+                        {% else %}
+                        <p class="const-plain-body">{{ item.body }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="const-agenda-footer">
+                <div>
+                    <div class="font-black uppercase text-base text-roots-black">Have a Local Issue in {{ constituency.name }}?</div>
+                    <p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#4b5563;">
+                        Tell us the ward challenges you want prioritized in the {{ constituency.name }} blueprint.
+                    </p>
+                </div>
+                <a href="{% url 'contact' %}?subject=policy" class="const-btn secondary">
+                    Report Local Issue &rarr;
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+function toggleConstDrawer(forceState) {
+    const drawer = document.getElementById('const-info-drawer');
+    const btn = document.getElementById('const-drawer-toggle');
+    const chevron = document.getElementById('const-drawer-chevron');
+    if (!drawer || !btn) return;
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden', !shouldOpen);
+    btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    if (chevron) {
+        chevron.style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+}
+
+(function () {
+    const COUNTY_CODE = parseInt("{{ constituency.county.code|default:'0' }}", 10) || 0;
+    const CURRENT_NAME = "{{ constituency.name|escapejs }}";
+    const SIBLINGS = [
+        {% for sib in sibling_constituencies %}
+        { name: "{{ sib.name|escapejs }}", slug: "{{ sib.slug|escapejs }}" }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    function normalize(str) {
+        return (str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    const sibLookup = {};
+    SIBLINGS.forEach(s => { sibLookup[normalize(s.name)] = s; });
+
+    function initSingleMap() {
+        if (typeof L === 'undefined') {
+            setTimeout(initSingleMap, 60);
+            return;
+        }
+        const el = document.getElementById('single-constituency-map');
+        if (!el || !COUNTY_CODE) return;
+
+        const map = L.map('single-constituency-map', {
+            zoomControl: true,
+            scrollWheelZoom: true,
+            attributionControl: false
+        }).setView([0.0236, 37.9062], 8);
+
+        const hoverEl = document.getElementById('single-const-hover');
+        const currentNorm = normalize(CURRENT_NAME);
+
+        fetch('/static/geojson/constituencies/' + COUNTY_CODE + '.json')
+            .then(r => r.ok ? r.json() : Promise.reject())
+            .then(data => {
+                const feats = data.features || [];
+                if (!feats.length) return;
+
+                let activeLayer = null;
+                const layer = L.geoJson({ type: 'FeatureCollection', features: feats }, {
+                    style: function (feature) {
+                        const name = (feature.properties && feature.properties.CONSTITUEN) || '';
+                        const isCurrent = normalize(name) === currentNorm;
+                        return {
+                            fillColor: isCurrent ? '#E60000' : '#e5e7eb',
+                            weight: isCurrent ? 3 : 1.5,
+                            opacity: 1,
+                            color: '#1a1a1a',
+                            fillOpacity: isCurrent ? 0.85 : 0.75
+                        };
+                    },
+                    onEachFeature: function (feature, featureLayer) {
+                        const name = (feature.properties && feature.properties.CONSTITUEN) || '';
+                        const isCurrent = normalize(name) === currentNorm;
+                        const sib = sibLookup[normalize(name)];
+                        if (isCurrent) {
+                            activeLayer = featureLayer;
+                        }
+                        featureLayer.bindTooltip(name, {
+                            permanent: feats.length <= 20,
+                            direction: 'center',
+                            className: 'const-map-label'
+                        });
+                        if (!isCurrent && sib) {
+                            featureLayer.on({
+                                mouseover: function (e) {
+                                    e.target.setStyle({ fillColor: '#1a1a1a', fillOpacity: 0.75 });
+                                    if (hoverEl) hoverEl.textContent = name + ' → Click';
+                                },
+                                mouseout: function (e) {
+                                    layer.resetStyle(e.target);
+                                    if (hoverEl) hoverEl.textContent = CURRENT_NAME;
+                                },
+                                click: function () {
+                                    window.location.href = '/aspirants/mps/candidate/' + sib.slug + '/';
+                                }
+                            });
+                        }
+                    }
+                }).addTo(map);
+
+                if (activeLayer) {
+                    activeLayer.bringToFront();
+                }
+                map.fitBounds(layer.getBounds(), { padding: [14, 14] });
+                setTimeout(() => map.invalidateSize(), 150);
+            })
+            .catch(() => {
+                el.innerHTML = '<div class="flex items-center justify-center h-full font-bold text-gray-500 uppercase text-xs">Boundary map unavailable.</div>';
+            });
+    }
+
+    initSingleMap();
+})();
+</script>
 {% endblock %}

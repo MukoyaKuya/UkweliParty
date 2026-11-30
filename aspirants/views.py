@@ -221,14 +221,40 @@ def mp_county_detail(request, slug):
 
 
 def mp_candidate_detail(request, constituency_slug):
-    """Detail view for MP Candidate (Now Aspirant type MP)"""
-    constituency = get_object_or_404(Constituency, slug=constituency_slug)
-    # Get the active MP aspirant
+    """Detail view for a Constituency and its MP Candidate."""
+    constituency = get_object_or_404(Constituency.objects.select_related('county'), slug=constituency_slug)
     candidate = Aspirant.objects.filter(constituency=constituency, role='mp', is_active=True).first()
+    sibling_constituencies = constituency.county.constituencies.exclude(id=constituency.id).order_by('name')
+
+    priorities = []
+    for raw_line in (constituency.key_priorities or '').splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if ':' in line:
+            title, body = line.split(':', 1)
+            title, body = title.strip(), body.strip()
+        else:
+            title, body = '', line
+
+        issue, solution = '', ''
+        if 'Issue —' in body and 'Solution —' in body:
+            parts = body.split('Solution —', 1)
+            issue = parts[0].replace('Issue —', '', 1).strip()
+            solution = parts[1].strip()
+
+        priorities.append({
+            'title': title,
+            'body': body,
+            'issue': issue,
+            'solution': solution,
+        })
 
     return render(request, 'aspirants/mp_candidate_detail.html', {
         'constituency': constituency,
-        'candidate': candidate
+        'candidate': candidate,
+        'priorities': priorities,
+        'sibling_constituencies': sibling_constituencies,
     })
 
 

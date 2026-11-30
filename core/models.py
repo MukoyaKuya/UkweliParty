@@ -322,6 +322,9 @@ class Constituency(models.Model):
     name = models.CharField(max_length=200)
     slug = models.SlugField(unique=True, blank=True)
     county = models.ForeignKey(County, on_delete=models.CASCADE, related_name='constituencies')
+    description = models.TextField(blank=True, help_text="Overview of the constituency")
+    economic_focus = models.TextField(blank=True, help_text="Local economic priorities and Roots Party agenda")
+    key_priorities = models.TextField(blank=True, help_text="Line-separated constituency priorities")
 
     class Meta:
         ordering = ['name']
