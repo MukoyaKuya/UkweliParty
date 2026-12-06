@@ -1,5 +1,8 @@
 import os
+import sys
 from pathlib import Path
+
+import dj_database_url
 from dotenv import load_dotenv
 
 # Load .env file
@@ -154,8 +157,6 @@ THUMBNAIL_PROCESSORS = (
     'image_cropping.thumbnail_processors.crop_corners',
 ) + thumbnail_settings.THUMBNAIL_PROCESSORS
 
-# ... (omitted middleware) ...
-
 SILENCED_SYSTEM_CHECKS = [
     'django_ratelimit.E003',
     'django_ratelimit.W001',
@@ -230,7 +231,6 @@ CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'Africa/Nairobi'
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60  # 30 minutes
-import sys
 # Run tasks inline unless a Celery worker is actually deployed. No worker runs on
 # Cloud Run today, so queued tasks (member cards, gate passes, PDFs) would never
 # execute. Set CELERY_TASK_ALWAYS_EAGER=False only once a worker consumes the queue.
@@ -239,8 +239,6 @@ CELERY_TASK_ALWAYS_EAGER = (
     or DEBUG
     or os.environ.get('CELERY_TASK_ALWAYS_EAGER', 'True') == 'True'
 )
-
-# Proxy & Security Settings (Critical for Cloud Run + Nginx)
 
 # Proxy & Security Settings (Critical for Cloud Run + Nginx)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -297,6 +295,8 @@ CONTENT_SECURITY_POLICY = {
         ],
         "connect-src": [
             SELF,
+            "https://fonts.googleapis.com",           # Google Fonts CSS
+            "https://fonts.gstatic.com",              # Google Fonts woff2
             "https://kenyaareadata.vercel.app",       # county/constituency/ward lookups
             "https://nominatim.openstreetmap.org",    # reverse geocoding
             "https://maps.googleapis.com",
@@ -355,13 +355,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-
-# Database
-# https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-
-import dj_database_url
-
-# ... existing code ...
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases

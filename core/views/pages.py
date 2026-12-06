@@ -9,6 +9,7 @@ from django.core.cache import cache
 from django.db.models import F
 from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
 from core.utils.request import ratelimit_client_ip
 from ..cache_utils import cache_page_unless_debug
@@ -127,16 +128,16 @@ def events(request):
     return render(request, 'core/events.html', {'upcoming_events': upcoming_events, 'past_events': past_events})
 
 
-@ratelimit(key=ratelimit_client_ip, rate='5/m', block=True)
+@require_POST
+@ratelimit(key=ratelimit_client_ip, rate='5/m', method='POST', block=True)
 def download_gate_pass(request, uuid):
+    """Issue a gate pass for an event and start PDF generation.
+
+    POST-only: this view writes a GatePass row and bumps event stats, so a
+    plain GET (link prefetch, crawler, browser prerender) must not trigger it.
+    """
     event = get_object_or_404(Event, uuid=uuid)
-    
-    # Check if there's a recent gate pass with a PDF for this event
-    # (Just an example of how we might reuse, but original logic was new for each)
-    # Let's stick to the refactored logic but check if the specific gate_pass we just created has it (unlikely)
-    # or just proceed. 
-    
-    # Actually, the original view created a NEW GatePass every time.
+
     code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=10))
     gate_pass = GatePass.objects.create(event=event, code=code)
     

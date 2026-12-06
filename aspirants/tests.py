@@ -68,10 +68,29 @@ class AspirantRegistrationFlowTest(TestCase):
             phone_number='0742345678',
             status='submitted',
         )
-        response = self.client.post(self.status_url, {'id_number': '42345678'})
+        response = self.client.post(self.status_url, {
+            'id_number': '42345678',
+            'phone_number': '0742345678',
+        })
         self.assertEqual(response.status_code, 200)
         self.assertIn('aspirant', response.context)
         self.assertEqual(response.context['aspirant'].id_number, '42345678')
+
+    def test_status_lookup_requires_matching_phone(self):
+        """An ID number alone must not disclose another applicant's data."""
+        AspirantRegistration.objects.create(
+            id_number='42345679',
+            surname='Mugo',
+            other_names='Alice',
+            phone_number='0742345678',
+            status='submitted',
+        )
+        response = self.client.post(self.status_url, {
+            'id_number': '42345679',
+            'phone_number': '0700000000',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context['aspirant'])
 
 
 class AspirantPDFTest(TestCase):

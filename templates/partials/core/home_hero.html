@@ -1,12 +1,12 @@
 {% load cropping thumbnail %}
 <!-- Hero Header -->
-<header class="relative bg-gradient-to-br from-white via-gray-50 to-gray-100">
+<header class="rp-hero-header relative bg-gradient-to-br from-white via-gray-50 to-gray-100">
     <div class="absolute inset-0 opacity-[0.02]"
         style="background-image: linear-gradient(#1a1a1a 1px, transparent 1px), linear-gradient(90deg, #1a1a1a 1px, transparent 1px); background-size: 40px 40px;">
     </div>
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 md:pt-20 md:pb-16">
+    <div class="rp-hero-container relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 md:pt-20 md:pb-16">
         <div class="grid xl:grid-cols-2 gap-8 md:gap-12 items-start">
-            <div class="text-center xl:text-left order-1 md:order-1">
+            <div class="rp-hero-intro text-center xl:text-left order-1 md:order-1">
                 <style>
 
                     /* Slow Palpate Animation */
@@ -171,9 +171,163 @@
                     @keyframes circle-10 { 33% { transform: translate(68px, 20px) translateZ(0); } 66% { transform: translate(100px, 28px) translateZ(0); } }
                     @keyframes circle-11 { 33% { transform: translate(4px, 4px) translateZ(0); } 66% { transform: translate(68px, 20px) translateZ(0); } }
                     @keyframes circle-12 { 33% { transform: translate(56px, 0px) translateZ(0); } 66% { transform: translate(60px, -32px) translateZ(0); } }
+
+                    .rp-hero-header {
+                        overflow-x: clip;
+                    }
+
+                    @property --rp-border-angle {
+                        syntax: "<angle>";
+                        inherits: false;
+                        initial-value: 0deg;
+                    }
+
+                    .rp-hero-badge {
+                        border: 3px solid transparent !important;
+                        background:
+                            linear-gradient(#111111, #111111) padding-box,
+                            conic-gradient(
+                                from var(--rp-border-angle),
+                                #E60000 0deg,
+                                #facc15 120deg,
+                                #16a34a 240deg,
+                                #E60000 360deg
+                            ) border-box !important;
+                        animation: rpBorderSpin 3s linear infinite, rpBorderGlow 2.6s ease-in-out infinite !important;
+                    }
+
+                    @keyframes rpBorderSpin {
+                        to { --rp-border-angle: 360deg; }
+                    }
+
+                    @keyframes rpBorderGlow {
+                        0%, 100% { box-shadow: 0 0 10px rgba(230, 0, 0, 0.45), 3px 3px 0px 0px #E60000; }
+                        50% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.55), 3px 3px 0px 0px #16a34a; }
+                    }
+
+                    /* Clicked Rasta Flag State */
+                    .rp-hero-badge.is-rasta-flag {
+                        border: 3px solid #111111 !important;
+                        background: linear-gradient(
+                            180deg,
+                            #16a34a 0%, #16a34a 33.33%,
+                            #facc15 33.33%, #facc15 66.66%,
+                            #E60000 66.66%, #E60000 100%
+                        ) !important;
+                        box-shadow: 0 0 24px rgba(250, 204, 21, 0.75), 4px 4px 0px 0px #111111 !important;
+                        animation: rpFlagWave 0.45s ease-in-out forwards !important;
+                    }
+
+                    .rp-hero-badge.is-rasta-flag p:first-child {
+                        color: #ffffff !important;
+                        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+                    }
+
+                    .rp-hero-badge.is-rasta-flag p:last-child {
+                        color: #111111 !important;
+                        background: rgba(255, 255, 255, 0.88);
+                        display: inline-block;
+                        padding: 1px 6px;
+                        border-radius: 4px;
+                    }
+
+                    @keyframes rpFlagWave {
+                        0% { transform: scale(1) skewX(0deg) rotate(-2deg); }
+                        30% { transform: scale(1.09) skewX(-5deg) rotate(1deg); }
+                        65% { transform: scale(1.06) skewX(4deg) rotate(-1deg); }
+                        100% { transform: scale(1.04) skewX(0deg) rotate(0deg); }
+                    }
+
+                    @media (min-width: 768px) {
+                        .rp-hero-badge {
+                            left: auto !important;
+                            right: 16px !important;
+                            bottom: 32px !important;
+                        }
+                    }
+
+                    @media (max-width: 767px) {
+                        .rp-hero-container {
+                            padding-top: 16px !important;
+                            padding-bottom: 0 !important;
+                        }
+                        .rp-hero-intro {
+                            min-width: 0;
+                            min-height: calc(100svh - 140px);
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: center;
+                            padding-bottom: 16px;
+                        }
+                        .rp-hero-logo-box {
+                            width: 168px !important;
+                            height: 168px !important;
+                        }
+                        .rp-hero-figure-wrap {
+                            min-width: 0;
+                            margin-top: -28px !important;
+                            padding-bottom: 36px !important;
+                            min-height: 0 !important;
+                            width: 100%;
+                            display: flex !important;
+                            align-items: flex-end !important;
+                            justify-content: center !important;
+                            overflow: visible !important;
+                        }
+                        .rp-hero-figure-inner {
+                            width: 100%;
+                        }
+                        .rp-hero-figure-box {
+                            width: calc(100% + 128px) !important;
+                            max-width: none !important;
+                            margin-left: -64px !important;
+                            margin-right: -64px !important;
+                            height: auto !important;
+                            padding-top: 0;
+                            padding-bottom: 0;
+                            display: flex;
+                            align-items: flex-end;
+                            justify-content: center;
+                        }
+                        .rp-hero-figure-box img {
+                            width: 100% !important;
+                            height: auto !important;
+                            object-fit: contain;
+                            object-position: bottom center;
+                            display: block;
+                        }
+                        .rp-hero-badge {
+                            bottom: -14px !important;
+                            left: 50% !important;
+                            transform: translateX(-50%) rotate(-1.5deg) !important;
+                            width: 88% !important;
+                            max-width: 300px !important;
+                            padding: 14px 18px !important;
+                            text-align: center;
+                        }
+                        .rp-hero-badge p:first-child {
+                            font-size: 17px !important;
+                            line-height: 1.25 !important;
+                        }
+                        .rp-hero-badge p:last-child {
+                            font-size: 12px !important;
+                            margin-top: 6px !important;
+                            letter-spacing: 0.04em !important;
+                        }
+                        .rp-hero-badge.is-rasta-flag {
+                            animation: rpFlagWaveMobile 0.45s ease-in-out forwards !important;
+                        }
+                    }
+
+                    @keyframes rpFlagWaveMobile {
+                        0% { transform: translateX(-50%) scale(1) skewX(0deg) rotate(-1.5deg); }
+                        30% { transform: translateX(-50%) scale(1.07) skewX(-4deg) rotate(1deg); }
+                        65% { transform: translateX(-50%) scale(1.04) skewX(3deg) rotate(-1deg); }
+                        100% { transform: translateX(-50%) scale(1.02) skewX(0deg) rotate(0deg); }
+                    }
                 </style>
                 <div class="flex items-center justify-center xl:justify-start gap-4 mb-6">
-                    <div class="w-32 h-32 md:w-44 md:h-44">
+                    <div class="rp-hero-logo-box w-32 h-32 md:w-44 md:h-44">
                         {% if site_settings.logo %}
                         <img src="{{ site_settings.logo.url }}" alt="Roots Party Logo"
                             class="w-full h-full object-contain drop-shadow-lg animate-palpate-slow">
@@ -223,22 +377,40 @@
                     </a>
                 </div>
             </div>
-            <div class="relative order-2 md:order-2 flex justify-center xl:justify-end md:-mt-6">
+            <div class="rp-hero-figure-wrap relative order-2 md:order-2 flex justify-center xl:justify-end md:-mt-6">
                 {% if floating_image %}
-                <div class="relative">
-                    <div class="relative w-[80vw] max-w-[320px] h-[400px] xl:max-w-none xl:w-[550px] xl:h-[650px] md:-mt-10 animate-float">
+                <div class="rp-hero-figure-inner relative">
+                    <div class="rp-hero-figure-box relative w-[80vw] max-w-[320px] h-[400px] xl:max-w-none xl:w-[550px] xl:h-[650px] md:-mt-10 animate-float">
                         {% if floating_image.image %}
                         <img src="{% thumbnail floating_image.image 600x700 %}" alt="{{ floating_image.name }}"
                             class="w-full h-full object-contain drop-shadow-2xl">
                         {% endif %}
                     </div>
-                    <a href="{% url 'tribes' %}"
-                        class="absolute bottom-16 left-8 bg-roots-black text-white p-3 max-w-[220px] border-2 border-roots-red rounded-lg shadow-[2px_2px_0px_0px_#E60000] transform -rotate-2 hover:scale-105 hover:rotate-0 hover:shadow-[4px_4px_0px_0px_#E60000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer block group">
+                    <a id="rp-tribes-badge" href="{% url 'tribes' %}"
+                        class="rp-hero-badge absolute bottom-16 left-8 bg-roots-black text-white p-3 max-w-[220px] border-2 border-roots-red rounded-lg shadow-[2px_2px_0px_0px_#E60000] transform -rotate-2 hover:scale-105 hover:rotate-0 hover:shadow-[4px_4px_0px_0px_#E60000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer block group">
                         <p class="text-xs font-bold italic leading-snug group-hover:text-roots-red transition-colors">
                             "Letters to your tribe"
                         </p>
                         <p class="text-[10px] font-black uppercase mt-1 text-roots-red group-hover:text-white transition-colors">— From Prof. George Wajackoyah</p>
                     </a>
+                    <script>
+                        (function () {
+                            const badge = document.getElementById('rp-tribes-badge');
+                            if (!badge) return;
+                            badge.addEventListener('click', function (e) {
+                                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                                e.preventDefault();
+                                const targetUrl = badge.getAttribute('href');
+                                badge.classList.add('is-rasta-flag');
+                                setTimeout(function () {
+                                    window.location.href = targetUrl;
+                                }, 450);
+                            });
+                            window.addEventListener('pageshow', function () {
+                                badge.classList.remove('is-rasta-flag');
+                            });
+                        })();
+                    </script>
                 </div>
                 {% else %}
                 <div

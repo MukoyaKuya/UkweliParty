@@ -121,16 +121,23 @@ def aspirant_registration(request, draft_token=None):
 
 @ratelimit(key=ratelimit_client_ip, rate='10/m', method='POST', block=True)
 def aspirant_status(request):
-    """View for checking application status"""
+    """View for checking application status.
+
+    The ID number alone is not a secret (it is printed on the card), so a
+    second factor from the application — the registered phone number — must
+    match before any applicant data is shown.
+    """
     aspirant = None
     searched = False
 
     if request.method == 'POST':
         id_number = request.POST.get('id_number', '').strip()
+        phone_number = request.POST.get('phone_number', '').strip()
         searched = True
-        if id_number:
+        if id_number and phone_number:
             aspirant = AspirantRegistration.objects.filter(
-                id_number=id_number
+                id_number=id_number,
+                phone_number=phone_number,
             ).exclude(status='draft').first()
 
     return render(request, 'aspirants/aspirant_status.html', {

@@ -1,0 +1,427 @@
+    <!-- Mobile Floating Pill Bottom Navigation & More Sheet (Visible on < xl / 1280px) -->
+    <div id="mobile-more-backdrop" class="rp-more-backdrop" onclick="closeMobileMoreMenu()" aria-hidden="true"></div>
+
+    <div id="mobile-more-sheet" class="rp-more-sheet" role="dialog" aria-modal="true" aria-label="More Navigation" aria-hidden="true">
+        <div class="rp-more-sheet__header">
+            <span class="rp-more-sheet__title">Explore Roots Party</span>
+            <button type="button" class="rp-more-sheet__close" onclick="closeMobileMoreMenu()" aria-label="Close menu">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" width="18" height="18">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="rp-more-sheet__grid">
+            <a href="/events/" class="rp-more-tile{% if '/events' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0h18M5.25 12h13.5" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">Rallies</span>
+            </a>
+            <a href="/donate/" class="rp-more-tile{% if '/donate' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">Support</span>
+            </a>
+            <a href="/shop/" class="rp-more-tile{% if '/shop' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">Shop</span>
+            </a>
+            <a href="/resources/" class="rp-more-tile{% if '/resources' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">Resources</span>
+            </a>
+            <a href="/counties/" class="rp-more-tile{% if '/counties' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">Counties</span>
+            </a>
+            <a href="/aspirants/list/" class="rp-more-tile{% if '/aspirants' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">Aspirants</span>
+            </a>
+            <a href="/news/" class="rp-more-tile{% if '/news' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">News</span>
+            </a>
+            <a href="/gallery/" class="rp-more-tile{% if '/gallery' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">Gallery</span>
+            </a>
+            <a href="/contact/" class="rp-more-tile{% if '/contact' in request.path %} is-active{% endif %}" onclick="closeMobileMoreMenu()">
+                <span class="rp-more-tile__icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="22" height="22">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                    </svg>
+                </span>
+                <span class="rp-more-tile__label">Contact</span>
+            </a>
+        </div>
+    </div>
+
+    <nav id="mobile-pill-nav" class="rp-pill-nav" aria-label="Mobile Primary Navigation">
+        <a href="/join/" class="rp-pill-item{% if '/join' in request.path %} is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="rp-pill-icon" aria-hidden="true">
+                <path d="M5.25 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM2.25 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM18.75 7.5a.75.75 0 0 0-1.5 0v2.25H15a.75.75 0 0 0 0 1.5h2.25v2.25a.75.75 0 0 0 1.5 0v-2.25H21a.75.75 0 0 0 0-1.5h-2.25V7.5Z" />
+            </svg>
+            <span class="rp-pill-label">Join</span>
+        </a>
+
+        <a href="/about/" class="rp-pill-item{% if '/about' in request.path %} is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="rp-pill-icon" aria-hidden="true">
+                <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z" />
+            </svg>
+            <span class="rp-pill-label">About</span>
+        </a>
+
+        <div class="rp-pill-fab-wrap">
+            <a href="/" class="rp-pill-fab{% if request.path == '/' %} is-active{% endif %}" aria-label="Roots Party Home">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="rp-pill-fab__icon" aria-hidden="true">
+                    <path d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z" />
+                    <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
+                </svg>
+                <span class="rp-pill-fab__label">Home</span>
+            </a>
+        </div>
+
+        <a href="/manifesto/" class="rp-pill-item{% if '/manifesto' in request.path %} is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" class="rp-pill-icon" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
+            </svg>
+            <span class="rp-pill-label">Manifesto</span>
+        </a>
+
+        <button type="button" id="mobile-more-btn" class="rp-pill-item{% if '/events' in request.path or '/donate' in request.path or '/shop' in request.path or '/resources' in request.path or '/counties' in request.path or '/aspirants' in request.path or '/news' in request.path or '/gallery' in request.path or '/contact' in request.path %} is-active{% endif %}" onclick="toggleMobileMoreMenu()" aria-expanded="false" aria-controls="mobile-more-sheet">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" class="rp-pill-icon" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+            </svg>
+            <span class="rp-pill-label">More</span>
+        </button>
+    </nav>
+
+    <style>
+        /* Mobile Floating Pill Navigation (< 1280px) */
+        @media (max-width: 1279px) {
+            body {
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+
+        .rp-pill-nav {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            max-width: 440px;
+            height: 66px;
+            margin: 0 auto;
+            padding: 0 8px;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            align-items: center;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 9999px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+            z-index: 60;
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .rp-pill-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 100%;
+            color: #1f2937;
+            text-decoration: none;
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: color 0.18s ease, transform 0.18s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .rp-pill-item:active {
+            transform: scale(0.94);
+        }
+
+        .rp-pill-item.is-active,
+        .rp-pill-item.is-open {
+            color: #dc2626;
+        }
+
+        .rp-pill-icon {
+            width: 23px;
+            height: 23px;
+            flex-shrink: 0;
+        }
+
+        .rp-pill-label {
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+
+        .rp-pill-fab-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            position: relative;
+        }
+
+        .rp-pill-fab {
+            width: 64px;
+            height: 64px;
+            margin-top: -12px;
+            border-radius: 9999px;
+            background: linear-gradient(145deg, #ff3b4a 0%, #e11d2e 55%, #b91c1c 100%);
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            box-shadow: 0 10px 22px rgba(220, 38, 38, 0.4), 0 3px 8px rgba(185, 28, 28, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            text-decoration: none;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .rp-pill-fab:active {
+            transform: scale(0.94);
+        }
+
+        .rp-pill-fab.is-active {
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25), 0 10px 22px rgba(220, 38, 38, 0.45);
+        }
+
+        .rp-pill-fab__icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .rp-pill-fab__label {
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            color: #ffffff;
+        }
+
+        /* More Drawer Sheet & Backdrop */
+        .rp-more-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.42);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            z-index: 58;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .rp-more-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .rp-more-sheet {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+            max-width: 440px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.08);
+            padding: 16px;
+            z-index: 59;
+            opacity: 0;
+            transform: translateY(14px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .rp-more-sheet.is-open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .rp-more-sheet__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .rp-more-sheet__title {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #0f172a;
+        }
+
+        .rp-more-sheet__close {
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            border: none;
+            background: #f1f5f9;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .rp-more-sheet__close:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .rp-more-sheet__grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .rp-more-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 12px 6px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+
+        .rp-more-tile:hover,
+        .rp-more-tile:active {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .rp-more-tile.is-active {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #dc2626;
+        }
+
+        .rp-more-tile__icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        .rp-more-tile.is-active .rp-more-tile__icon {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .rp-more-tile__label {
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.1;
+            text-align: center;
+        }
+
+        @media (min-width: 1280px) {
+            .rp-pill-nav,
+            .rp-more-sheet,
+            .rp-more-backdrop {
+                display: none !important;
+            }
+        }
+    </style>
+
+    <script>
+        function toggleMobileMoreMenu() {
+            const sheet = document.getElementById('mobile-more-sheet');
+            const backdrop = document.getElementById('mobile-more-backdrop');
+            const btn = document.getElementById('mobile-more-btn');
+            if (!sheet || !backdrop || !btn) return;
+            const willOpen = !sheet.classList.contains('is-open');
+            sheet.classList.toggle('is-open', willOpen);
+            backdrop.classList.toggle('is-open', willOpen);
+            btn.classList.toggle('is-open', willOpen);
+            sheet.setAttribute('aria-hidden', String(!willOpen));
+            backdrop.setAttribute('aria-hidden', String(!willOpen));
+            btn.setAttribute('aria-expanded', String(willOpen));
+        }
+
+        function closeMobileMoreMenu() {
+            const sheet = document.getElementById('mobile-more-sheet');
+            const backdrop = document.getElementById('mobile-more-backdrop');
+            const btn = document.getElementById('mobile-more-btn');
+            if (!sheet || !backdrop || !btn) return;
+            sheet.classList.remove('is-open');
+            backdrop.classList.remove('is-open');
+            btn.classList.remove('is-open');
+            sheet.setAttribute('aria-hidden', 'true');
+            backdrop.setAttribute('aria-hidden', 'true');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeMobileMoreMenu();
+        });
+
+        document.body.addEventListener('htmx:afterSwap', closeMobileMoreMenu);
+    </script>
