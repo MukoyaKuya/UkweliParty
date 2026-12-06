@@ -1,0 +1,282 @@
+    <!-- EXECUTIVE PRESENTATION: CANNABIS POLICY -->
+    <div id="cannabis-policy-brief">
+    <style>
+        #cannabis-policy-brief p,
+        #cannabis-policy-brief li,
+        #cannabis-policy-brief td {
+            font-family: 'Oswald', sans-serif;
+        }
+        /* Cohesive rounded corners across all Cannabis Policy Brief cards & badges */
+        #cannabis-policy-brief .hm-panel,
+        #cannabis-policy-brief .border-4.border-roots-black,
+        #cannabis-policy-brief .border-4.border-gray-300 {
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        #cannabis-policy-brief .border-4.border-roots-red,
+        #cannabis-policy-brief .border-4.border-green-600,
+        #cannabis-policy-brief .border-4.border-yellow-500,
+        #cannabis-policy-brief .border-2.border-green-600,
+        #cannabis-policy-brief .border-2.border-yellow-500,
+        #cannabis-policy-brief .border-2.border-orange-500,
+        #cannabis-policy-brief .border-2.border-roots-red {
+            border-radius: 12px;
+        }
+        #cannabis-policy-brief a.border-4.border-roots-black,
+        #cannabis-policy-brief span.border-4.border-roots-black,
+        #cannabis-policy-brief span.border-4.border-roots-red {
+            border-radius: 12px;
+        }
+        #cannabis-policy-brief .bg-gray-900,
+        #cannabis-policy-brief .bg-gray-100,
+        #cannabis-policy-brief .bg-green-50,
+        #cannabis-policy-brief .bg-red-50,
+        #cannabis-policy-brief .bg-blue-50,
+        #cannabis-policy-brief .bg-yellow-50 {
+            border-radius: 10px;
+        }
+        #cannabis-policy-brief .cb-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 48px;
+        }
+        @media (min-width: 768px) {
+            #cannabis-policy-brief .cb-kpi-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        #cannabis-policy-brief .cb-kpi-card {
+            background: #ffffff;
+            border: 3px solid #1a1a1a;
+            border-top-width: 6px;
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        }
+        #cannabis-policy-brief .cb-kpi-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 40px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+        #cannabis-policy-brief .cb-kpi-label {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #4b5563;
+        }
+        #cannabis-policy-brief .cb-jump-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+        #cannabis-policy-brief .cb-jump-pill {
+            padding: 6px 12px;
+            background: #ffffff;
+            border: 2px solid #1a1a1a;
+            border-radius: 9999px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1a1a1a;
+            transition: all 150ms ease;
+        }
+        #cannabis-policy-brief .cb-jump-pill:hover {
+            background: #E60000;
+            border-color: #E60000;
+            color: #ffffff;
+        }
+        #cannabis-policy-brief .cb-scenario-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 768px) {
+            #cannabis-policy-brief .cb-scenario-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        #cannabis-policy-brief .cb-scenario-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 3px solid;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+        #cannabis-policy-brief .cb-scenario-card.featured {
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%);
+            box-shadow: 0 12px 28px rgba(234, 179, 8, 0.18);
+        }
+        #cannabis-policy-brief .cb-scenario-card.optimistic {
+            background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 55%);
+        }
+        #cannabis-policy-brief .cb-scenario-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            line-height: 1.05;
+            margin: 6px 0 2px;
+        }
+        #cannabis-policy-brief .cb-scenario-list {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1.5px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        #cb-summary {
+            padding: 24px 22px;
+        }
+        @media (min-width: 768px) {
+            #cb-summary {
+                padding: 40px;
+            }
+        }
+        @media (max-width: 767px) {
+            .cb-page-wrap {
+                padding-left: 2px !important;
+                padding-right: 2px !important;
+            }
+            #cb-summary .cb-summary-logo {
+                width: 64px !important;
+                height: 64px !important;
+            }
+            #cannabis-policy-brief .cb-jump-bar {
+                gap: 6px;
+                margin-bottom: 24px;
+            }
+            #cannabis-policy-brief .cb-jump-pill {
+                padding: 6px 11px;
+                font-size: 11px;
+            }
+            #cannabis-policy-brief .cb-kpi-grid {
+                gap: 12px;
+                margin-bottom: 32px;
+            }
+            #cannabis-policy-brief .cb-kpi-card {
+                padding: 16px 12px;
+            }
+            #cannabis-policy-brief .cb-kpi-val {
+                font-size: 32px;
+            }
+        }
+    </style>
+
+    <!-- Clean Header -->
+    <div class="border-b-4 border-roots-black pb-6 mb-6">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="w-3 h-3 bg-roots-red rounded-full"></span>
+            <span class="w-3 h-3 bg-roots-black rounded-full"></span>
+            <span class="w-3 h-3 bg-green-600 rounded-full"></span>
+            <span class="text-gray-500 font-mono text-sm ml-4">POLICY BRIEF / 2026 &bull; VERIFIED EDITION</span>
+        </div>
+        <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tight text-roots-black leading-none mb-4">
+            {{ item.title }}
+        </h1>
+        <p class="text-lg md:text-xl font-medium text-gray-600 max-w-3xl leading-relaxed">
+            A strategic framework for cannabis regulation, industrial hemp development, and economic transformation in
+            Kenya.
+        </p>
+    </div>
+
+    <!-- Quick Jump Bar -->
+    <nav class="cb-jump-bar" aria-label="Policy brief sections">
+        <a href="#cb-summary" class="cb-jump-pill">Executive Summary</a>
+        <a href="#cb-difference" class="cb-jump-pill">Hemp vs. Marijuana</a>
+        <a href="#cb-scenarios" class="cb-jump-pill">Revenue Scenarios</a>
+        <a href="#cb-colorado" class="cb-jump-pill">Colorado Data</a>
+        <a href="#cb-landscape" class="cb-jump-pill">Global Landscape</a>
+        <a href="#cb-sources" class="cb-jump-pill">Verified Sources</a>
+    </nav>
+
+    <!-- Executive Summary -->
+    <div id="cb-summary" class="bg-white border-4 border-roots-black border-l-8 border-l-roots-red p-7 md:p-10 mb-12 shadow-[6px_6px_0px_0px_#1a1a1a] scroll-mt-24">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest">Executive Summary</h2>
+            <img src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}/static/images/logo-192.png{% endif %}"
+                alt="Roots Party" class="cb-summary-logo" style="width:96px;height:96px;object-fit:contain;filter:grayscale(100%);opacity:0.75;">
+        </div>
+
+        <p class="text-xl md:text-2xl text-gray-900 leading-relaxed font-bold mb-6">
+            "Hemp is Economy." This policy brief outlines the Roots Party's strategic vision for a regulated,
+            profitable, and responsible cannabis industry in Kenya.
+        </p>
+
+        <div class="text-gray-800 space-y-4 text-lg leading-relaxed border-t border-gray-200 pt-6">
+            <p>
+                Kenya stands at a critical economic junction. We possess the ideal equatorial climate, rich volcanic
+                soil, and a skilled agricultural workforce necessary to dominate the global legal cannabis market. Yet,
+                we remain on the sidelines while the global industry surges past <strong>$50 Billion</strong>.
+            </p>
+            <p>
+                Our proposal goes beyond mere legalization; it is a framework for <strong>National Economic
+                    Sovereignty</strong>. By commercializing industrial hemp and medicinal marijuana, we aim to:
+            </p>
+            <ul class="list-disc pl-6 space-y-2 font-medium text-gray-700 my-4">
+                <li><strong class="text-roots-red">Eradicate National Debt:</strong> Direct taxation and export duties
+                    will generate the projected <strong>Ksh 300 Billion</strong> annually needed to service our
+                    sovereign debt.</li>
+                <li><strong class="text-roots-red">Revitalize Manufacturing:</strong> From hemp textiles to
+                    biodegradable plastics and low-cost construction materials (Hempcrete), we will spark an industrial
+                    revolution.</li>
+                <li><strong class="text-roots-red">Advance Public Health:</strong> We will provide affordable,
+                    locally-produced medicinal cannabis for patients suffering from cancer, epilepsy, and chronic pain.
+                </li>
+            </ul>
+            <p>
+                This framework ensures strict adherence to global best practices, prioritizing <strong>public safety,
+                    child protection, and rigorous quality control</strong>. We invite all Kenyans to envision a future
+                where our natural resources fuel our prosperity.
+            </p>
+        </div>
+
+        <div class="mt-8 flex items-center gap-4">
+            <div class="h-px bg-gray-300 flex-1"></div>
+            <p class="text-gray-600 font-bold uppercase text-sm tracking-wider">Prof. George Wajackoyah, Party Leader
+            </p>
+        </div>
+    </div>
+
+    <!-- Key Metrics - Clean Cards -->
+    <div class="mb-4">
+        <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-4">Projected Impact</h2>
+        <div class="cb-kpi-grid">
+            <div class="cb-kpi-card" style="border-top-color:#16a34a;">
+                <p class="cb-kpi-val" style="color:#15803d;">500K+</p>
+                <p class="cb-kpi-label">Direct Jobs</p>
+            </div>
+            <div class="cb-kpi-card" style="border-top-color:#E60000;">
+                <p class="cb-kpi-val" style="color:#E60000;">Ksh 300B</p>
+                <p class="cb-kpi-label">Annual Revenue</p>
+            </div>
+            <div class="cb-kpi-card" style="border-top-color:#1a1a1a;">
+                <p class="cb-kpi-val" style="color:#1a1a1a;">30%</p>
+                <p class="cb-kpi-label">Debt Reduction</p>
+            </div>
+            <div class="cb-kpi-card" style="border-top-color:#4b5563;">
+                <p class="cb-kpi-val" style="color:#374151;">21+</p>
+                <p class="cb-kpi-label">Age Restriction</p>
+            </div>
+        </div>
+    </div>
+
+        {% include 'partials/core/cannabis/hemp_vs_marijuana.html' %}
+        {% include 'partials/core/cannabis/revenue_and_rollout.html' %}
+        {% include 'partials/core/cannabis/strategic_pillars.html' %}
+        {% include 'partials/core/cannabis/global_landscape.html' %}
+        {% include 'partials/core/cannabis/sources_and_cta.html' %}
+    </div>
