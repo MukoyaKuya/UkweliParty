@@ -1,0 +1,410 @@
+        <!-- Global Legalization Landscape -->
+        <div id="cb-landscape" class="mb-16 scroll-mt-24">
+            <style>
+                .gl-shell {
+                    background: #ffffff;
+                    border: 3px solid #1a1a1a;
+                    border-radius: 18px;
+                    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+                    overflow: hidden;
+                }
+                .gl-banner {
+                    position: relative;
+                    min-height: 92px;
+                    padding: 18px 24px;
+                    background: linear-gradient(95deg, #0b150e 0%, #111827 52%, #14281d 100%);
+                    color: #ffffff;
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 16px;
+                    overflow: hidden;
+                }
+                .gl-banner-bg {
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    opacity: 0.24;
+                    pointer-events: none;
+                }
+                .gl-banner-left {
+                    position: relative;
+                    z-index: 2;
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                }
+                .gl-banner-sep {
+                    width: 4px;
+                    height: 36px;
+                    background: #E60000;
+                    border-radius: 2px;
+                    flex-shrink: 0;
+                }
+                .gl-banner-title {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+                    font-weight: 900;
+                    text-transform: uppercase;
+                    letter-spacing: 0.02em;
+                    line-height: 1;
+                }
+                .gl-banner-right {
+                    position: relative;
+                    z-index: 2;
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                }
+                .gl-banner-quote {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 14px;
+                    font-style: italic;
+                    font-weight: 600;
+                    color: #f3f4f6;
+                }
+                .gl-content {
+                    padding: 24px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 26px;
+                }
+                .gl-cat-head {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 14px;
+                }
+                .gl-cat-badge {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 7px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    font-family: 'Oswald', sans-serif;
+                    font-weight: 900;
+                    font-size: 12px;
+                }
+                .gl-cat-title {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 18px;
+                    font-weight: 900;
+                    text-transform: uppercase;
+                    letter-spacing: 0.02em;
+                    color: #111827;
+                    white-space: nowrap;
+                }
+                .gl-cat-line {
+                    flex: 1;
+                    height: 2px;
+                    border-radius: 2px;
+                    min-width: 24px;
+                }
+                .gl-grid-6 {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 12px;
+                }
+                @media (min-width: 640px) {
+                    .gl-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+                }
+                @media (min-width: 1024px) {
+                    .gl-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+                }
+                .gl-grid-8 {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 10px;
+                }
+                @media (min-width: 640px) {
+                    .gl-grid-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                }
+                @media (min-width: 1024px) {
+                    .gl-grid-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+                }
+                .gl-card {
+                    border-radius: 13px;
+                    padding: 14px 10px;
+                    text-align: center;
+                    border: 1.5px solid;
+                    transition: transform 160ms ease, box-shadow 160ms ease;
+                }
+                .gl-card:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+                }
+                .gl-card.mint { background: #ecfdf5; border-color: #a7f3d0; }
+                .gl-card.sky { background: #eff6ff; border-color: #bfdbfe; }
+                .gl-card.rose { background: #fff5f5; border-color: #fecaca; }
+                .gl-card.amber { background: #fefce8; border-color: #fde68a; }
+                .gl-card.africa { background: #fef2f2; border-color: #fca5a5; }
+                .gl-flag {
+                    width: 48px;
+                    height: 32px;
+                    object-fit: cover;
+                    border-radius: 5px;
+                    border: 1px solid rgba(0, 0, 0, 0.14);
+                    margin: 0 auto 8px;
+                    display: block;
+                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+                }
+                .gl-flag-sm {
+                    width: 40px;
+                    height: 27px;
+                    object-fit: cover;
+                    border-radius: 4px;
+                    border: 1px solid rgba(0, 0, 0, 0.14);
+                    margin: 0 auto 7px;
+                    display: block;
+                    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+                }
+                .gl-name {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 13.5px;
+                    font-weight: 800;
+                    color: #111827;
+                    line-height: 1.2;
+                }
+                .gl-sub {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 11.5px;
+                    font-weight: 600;
+                    color: #4b5563;
+                    margin-top: 3px;
+                }
+                .gl-stats-bar {
+                    margin-top: 4px;
+                    padding: 18px 20px;
+                    background: #f9fafb;
+                    border-top: 2px solid #e5e7eb;
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 16px;
+                }
+                @media (min-width: 768px) {
+                    .gl-stats-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                }
+            </style>
+
+            <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-4">Global Legalization Landscape</h2>
+            <div class="gl-shell">
+                <!-- Dark Header Banner -->
+                <div class="gl-banner">
+                    <img src="/static/images/hemp-card-header.jpg" alt="" class="gl-banner-bg" aria-hidden="true">
+                    <div class="gl-banner-left">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#22c55e" width="38" height="38" style="flex-shrink:0;" aria-hidden="true">
+                            <path d="M12 2c-.9 2.4-1.5 5.1-1.5 7.5-1.5-1.9-3.6-3.4-5.9-4.1.6 2.5 2.1 4.8 4.1 6.2-2.2-.3-4.4.1-6.2 1.1 2 1.4 4.5 2.1 7 1.8-.9 1.2-2.1 2.2-3.5 2.8 1.9.4 3.9 0 5.3-1.1V22h1.4v-5.8c1.4 1.1 3.4 1.5 5.3 1.1-1.4-.6-2.6-1.6-3.5-2.8 2.5.3 5-.4 7-1.8-1.8-1-4-1.4-6.2-1.1 2-1.4 3.5-3.7 4.1-6.2-2.3.7-4.4 2.2-5.9 4.1 0-2.4-.6-5.1-1.5-7.5Z"/>
+                        </svg>
+                        <div class="gl-banner-sep"></div>
+                        <div class="gl-banner-title">
+                            Legalization <span style="color:#facc15;">Landscape</span>
+                        </div>
+                    </div>
+                    <div class="gl-banner-right">
+                        <span class="gl-banner-quote">&ldquo;A progressive policy for a prosperous Kenya&rdquo;</span>
+                        <img src="https://flagcdn.com/w80/ke.png" alt="Kenya" style="width:46px;height:30px;object-fit:cover;border-radius:4px;border:2px solid rgba(255,255,255,0.6);">
+                    </div>
+                </div>
+
+                <div class="gl-content">
+                    <!-- 1. Adult-Use Legalization Models -->
+                    <div>
+                        <div class="gl-cat-head">
+                            <span class="gl-cat-badge" style="background:#16a34a;color:#ffffff;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                            </span>
+                            <h3 class="gl-cat-title">Adult-Use Legalization Models (Commercial &amp; Private)</h3>
+                            <span class="gl-cat-line" style="background:#86efac;"></span>
+                        </div>
+                        <div class="gl-grid-6">
+                            <div class="gl-card mint">
+                                <img src="https://flagcdn.com/w80/ca.png" alt="Canada" class="gl-flag">
+                                <p class="gl-name">Canada</p>
+                                <p class="gl-sub">Commercial (2018)</p>
+                            </div>
+                            <div class="gl-card sky">
+                                <img src="https://flagcdn.com/w80/uy.png" alt="Uruguay" class="gl-flag">
+                                <p class="gl-name">Uruguay</p>
+                                <p class="gl-sub">Regulated (2013)</p>
+                            </div>
+                            <div class="gl-card mint">
+                                <img src="https://flagcdn.com/w80/de.png" alt="Germany" class="gl-flag">
+                                <p class="gl-name">Germany</p>
+                                <p class="gl-sub">Clubs &amp; Home (2024)</p>
+                            </div>
+                            <div class="gl-card sky">
+                                <img src="https://flagcdn.com/w80/mt.png" alt="Malta" class="gl-flag">
+                                <p class="gl-name">Malta</p>
+                                <p class="gl-sub">Clubs &amp; Home (2021)</p>
+                            </div>
+                            <div class="gl-card mint">
+                                <img src="https://flagcdn.com/w80/lu.png" alt="Luxembourg" class="gl-flag">
+                                <p class="gl-name">Luxembourg</p>
+                                <p class="gl-sub">Private Home (2023)</p>
+                            </div>
+                            <div class="gl-card sky">
+                                <img src="https://flagcdn.com/w80/za.png" alt="South Africa" class="gl-flag">
+                                <p class="gl-name">South Africa</p>
+                                <p class="gl-sub">Private Act (2024)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Medical Cannabis Legal -->
+                    <div>
+                        <div class="gl-cat-head">
+                            <span class="gl-cat-badge" style="background:#dc2626;color:#ffffff;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3a1 1 0 0 0-1 1v4H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h4v4a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-4h4a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-4V4a1 1 0 0 0-1-1H9Z"/></svg>
+                            </span>
+                            <h3 class="gl-cat-title">Medical Cannabis Legal</h3>
+                            <span class="gl-cat-line" style="background:#fca5a5;"></span>
+                        </div>
+                        <div class="gl-grid-8">
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/il.png" alt="Israel" class="gl-flag-sm">
+                                <p class="gl-name">Israel</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/au.png" alt="Australia" class="gl-flag-sm">
+                                <p class="gl-name">Australia</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/gb.png" alt="UK" class="gl-flag-sm">
+                                <p class="gl-name">UK</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/it.png" alt="Italy" class="gl-flag-sm">
+                                <p class="gl-name">Italy</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/pl.png" alt="Poland" class="gl-flag-sm">
+                                <p class="gl-name">Poland</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/co.png" alt="Colombia" class="gl-flag-sm">
+                                <p class="gl-name">Colombia</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/nz.png" alt="New Zealand" class="gl-flag-sm">
+                                <p class="gl-name">New Zealand</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/mx.png" alt="Mexico" class="gl-flag-sm">
+                                <p class="gl-name">Mexico</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Hemp Legal (Industrial) -->
+                    <div>
+                        <div class="gl-cat-head">
+                            <span class="gl-cat-badge" style="background:#eab308;color:#1a1a1a;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v1.07a7.002 7.002 0 0 1 5.93 5.93H20a1 1 0 1 1 0 2h-1.07a7.002 7.002 0 0 1-5.93 5.93V19a1 1 0 1 1-2 0v-1.07a7.002 7.002 0 0 1-5.93-5.93H4a1 1 0 1 1 0-2h1.07A7.002 7.002 0 0 1 11 4.07V3a1 1 0 0 1 1-1Zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+                            </span>
+                            <h3 class="gl-cat-title">Hemp Legal (Industrial)</h3>
+                            <span class="gl-cat-line" style="background:#fde047;"></span>
+                        </div>
+                        <div class="gl-grid-8">
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/cn.png" alt="China" class="gl-flag-sm">
+                                <p class="gl-name">China</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/us.png" alt="USA" class="gl-flag-sm">
+                                <p class="gl-name">USA</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/fr.png" alt="France" class="gl-flag-sm">
+                                <p class="gl-name">France</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/ru.png" alt="Russia" class="gl-flag-sm">
+                                <p class="gl-name">Russia</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/in.png" alt="India" class="gl-flag-sm">
+                                <p class="gl-name">India</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/ro.png" alt="Romania" class="gl-flag-sm">
+                                <p class="gl-name">Romania</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/ua.png" alt="Ukraine" class="gl-flag-sm">
+                                <p class="gl-name">Ukraine</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/nl.png" alt="Netherlands" class="gl-flag-sm">
+                                <p class="gl-name">Netherlands</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. African Pioneers -->
+                    <div>
+                        <div class="gl-cat-head">
+                            <span class="gl-cat-badge" style="background:#E60000;color:#ffffff;">AF</span>
+                            <h3 class="gl-cat-title">African Pioneers</h3>
+                            <span class="gl-cat-line" style="background:#f87171;"></span>
+                        </div>
+                        <div class="gl-grid-6">
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/ls.png" alt="Lesotho" class="gl-flag">
+                                <p class="gl-name">Lesotho</p>
+                                <p class="gl-sub">1st in Africa</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/zw.png" alt="Zimbabwe" class="gl-flag">
+                                <p class="gl-name">Zimbabwe</p>
+                                <p class="gl-sub">Medical</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/mw.png" alt="Malawi" class="gl-flag">
+                                <p class="gl-name">Malawi</p>
+                                <p class="gl-sub">Hemp &amp; Medical</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/rw.png" alt="Rwanda" class="gl-flag">
+                                <p class="gl-name">Rwanda</p>
+                                <p class="gl-sub">Medical Export</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/ma.png" alt="Morocco" class="gl-flag">
+                                <p class="gl-name">Morocco</p>
+                                <p class="gl-sub">Medical (ANRAC)</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/gh.png" alt="Ghana" class="gl-flag">
+                                <p class="gl-name">Ghana</p>
+                                <p class="gl-sub">Industrial Hemp</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Summary -->
+                <div class="gl-stats-bar">
+                    <div class="border-l-4 border-green-600 pl-4">
+                        <p class="text-3xl font-black text-green-700" style="font-family:'Oswald',sans-serif;">50+</p>
+                        <p class="font-bold text-xs uppercase text-gray-600">Countries with Legal Hemp</p>
+                    </div>
+                    <div class="border-l-4 border-gray-600 pl-4">
+                        <p class="text-3xl font-black text-gray-700" style="font-family:'Oswald',sans-serif;">40+</p>
+                        <p class="font-bold text-xs uppercase text-gray-600">Countries with Medical Cannabis</p>
+                    </div>
+                    <div class="border-l-4 border-yellow-500 pl-4">
+                        <p class="text-3xl font-black text-yellow-600" style="font-family:'Oswald',sans-serif;">$50B+</p>
+                        <p class="font-bold text-xs uppercase text-gray-600">Global Cannabis Market</p>
+                    </div>
+                    <div class="border-l-4 border-roots-red pl-4">
+                        <p class="text-3xl font-black text-roots-red" style="font-family:'Oswald',sans-serif;">6+</p>
+                        <p class="font-bold text-xs uppercase text-gray-600">African Countries Leading</p>
+                    </div>
+                </div>
+            </div>
+        </div>

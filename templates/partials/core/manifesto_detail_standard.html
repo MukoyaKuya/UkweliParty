@@ -99,9 +99,10 @@
                 {% endif %}
             </div>
             <h2 class="text-3xl font-black uppercase mb-6 border-b-4 border-roots-black inline-block">The Vision</h2>
-            <div class="manifesto-article-body font-medium text-gray-800 leading-relaxed relative z-10">
+            <div class="manifesto-article-body rp-editorial-body font-medium text-gray-800 leading-relaxed relative z-10">
                 {{ item.description|article_body }}
             </div>
+            {% include 'partials/core/editorial_styles.html' %}
         </div>
 
         <!-- Local Impact -->
@@ -312,53 +313,10 @@
         justify-content: center;
     }
 
-    /* Article Body Typography */
-    .manifesto-article-body {
-        font-family: 'Oswald', sans-serif;
-        font-size: 19px;
-        line-height: 1.75;
-        color: #1f2937;
-    }
-
-    .manifesto-article-body p {
-        margin: 0 0 1.3em;
-    }
-
-    .manifesto-article-body > p:first-of-type::first-letter {
-        float: left;
-        font-family: 'Oswald', 'Impact', sans-serif;
-        font-size: 4.5em;
-        font-weight: 900;
-        line-height: 0.82;
-        color: #E60000;
-        margin: 0.06em 0.12em 0 0;
-        padding: 0.04em 0.1em 0 0;
-        text-transform: uppercase;
-    }
-
-    .manifesto-article-body .article-subheading {
-        font-family: 'Oswald', 'Impact', sans-serif;
-        font-size: 1.45em;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
-        line-height: 1.2;
-        color: #111827;
-        margin: 1.8em 0 0.65em;
-        padding-left: 12px;
-        border-left: 5px solid #E60000;
-    }
-
     @media (max-width: 1023px) {
         .rp-manifesto-title {
             font-size: clamp(2.25rem, 8vw, 3.25rem);
         }
-    }
-
-    @media (max-width: 767px) {
-        .manifesto-article-body { font-size: 16px; }
-        .manifesto-article-body > p:first-of-type::first-letter { font-size: 3.9em; }
-        .manifesto-article-body .article-subheading { font-size: 1.25em; }
     }
 </style>
 
