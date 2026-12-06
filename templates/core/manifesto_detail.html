@@ -1,37 +1,223 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="mt-8 mb-24 max-w-7xl mx-auto px-4">
+<div class="cb-page-wrap mt-8 mb-24 max-w-7xl mx-auto px-4">
 
     <!-- Navigation -->
     {% include 'partials/core/manifesto_nav_back.html' %}
 
     {% if item.slug == 'marijuana' or item.slug == 'hemp' or item.slug == 'legalize-marijuana' %}
     <!-- EXECUTIVE PRESENTATION: CANNABIS POLICY -->
+    <div id="cannabis-policy-brief">
+    <style>
+        #cannabis-policy-brief p,
+        #cannabis-policy-brief li,
+        #cannabis-policy-brief td {
+            font-family: 'Oswald', sans-serif;
+        }
+        /* Cohesive rounded corners across all Cannabis Policy Brief cards & badges */
+        #cannabis-policy-brief .hm-panel,
+        #cannabis-policy-brief .border-4.border-roots-black,
+        #cannabis-policy-brief .border-4.border-gray-300 {
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        #cannabis-policy-brief .border-4.border-roots-red,
+        #cannabis-policy-brief .border-4.border-green-600,
+        #cannabis-policy-brief .border-4.border-yellow-500,
+        #cannabis-policy-brief .border-2.border-green-600,
+        #cannabis-policy-brief .border-2.border-yellow-500,
+        #cannabis-policy-brief .border-2.border-orange-500,
+        #cannabis-policy-brief .border-2.border-roots-red {
+            border-radius: 12px;
+        }
+        #cannabis-policy-brief a.border-4.border-roots-black,
+        #cannabis-policy-brief span.border-4.border-roots-black,
+        #cannabis-policy-brief span.border-4.border-roots-red {
+            border-radius: 12px;
+        }
+        #cannabis-policy-brief .bg-gray-900,
+        #cannabis-policy-brief .bg-gray-100,
+        #cannabis-policy-brief .bg-green-50,
+        #cannabis-policy-brief .bg-red-50,
+        #cannabis-policy-brief .bg-blue-50,
+        #cannabis-policy-brief .bg-yellow-50 {
+            border-radius: 10px;
+        }
+        #cannabis-policy-brief .cb-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 48px;
+        }
+        @media (min-width: 768px) {
+            #cannabis-policy-brief .cb-kpi-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        #cannabis-policy-brief .cb-kpi-card {
+            background: #ffffff;
+            border: 3px solid #1a1a1a;
+            border-top-width: 6px;
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        }
+        #cannabis-policy-brief .cb-kpi-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 40px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+        #cannabis-policy-brief .cb-kpi-label {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #4b5563;
+        }
+        #cannabis-policy-brief .cb-jump-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+        #cannabis-policy-brief .cb-jump-pill {
+            padding: 6px 12px;
+            background: #ffffff;
+            border: 2px solid #1a1a1a;
+            border-radius: 9999px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1a1a1a;
+            transition: all 150ms ease;
+        }
+        #cannabis-policy-brief .cb-jump-pill:hover {
+            background: #E60000;
+            border-color: #E60000;
+            color: #ffffff;
+        }
+        #cannabis-policy-brief .cb-scenario-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 768px) {
+            #cannabis-policy-brief .cb-scenario-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        #cannabis-policy-brief .cb-scenario-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 3px solid;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+        #cannabis-policy-brief .cb-scenario-card.featured {
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%);
+            box-shadow: 0 12px 28px rgba(234, 179, 8, 0.18);
+        }
+        #cannabis-policy-brief .cb-scenario-card.optimistic {
+            background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 55%);
+        }
+        #cannabis-policy-brief .cb-scenario-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            line-height: 1.05;
+            margin: 6px 0 2px;
+        }
+        #cannabis-policy-brief .cb-scenario-list {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1.5px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        #cb-summary {
+            padding: 24px 22px;
+        }
+        @media (min-width: 768px) {
+            #cb-summary {
+                padding: 40px;
+            }
+        }
+        @media (max-width: 767px) {
+            .cb-page-wrap {
+                padding-left: 2px !important;
+                padding-right: 2px !important;
+            }
+            #cb-summary .cb-summary-logo {
+                width: 64px !important;
+                height: 64px !important;
+            }
+            #cannabis-policy-brief .cb-jump-bar {
+                gap: 6px;
+                margin-bottom: 24px;
+            }
+            #cannabis-policy-brief .cb-jump-pill {
+                padding: 6px 11px;
+                font-size: 11px;
+            }
+            #cannabis-policy-brief .cb-kpi-grid {
+                gap: 12px;
+                margin-bottom: 32px;
+            }
+            #cannabis-policy-brief .cb-kpi-card {
+                padding: 16px 12px;
+            }
+            #cannabis-policy-brief .cb-kpi-val {
+                font-size: 32px;
+            }
+        }
+    </style>
 
     <!-- Clean Header -->
-    <div class="border-b-4 border-roots-black pb-6 mb-8">
+    <div class="border-b-4 border-roots-black pb-6 mb-6">
         <div class="flex items-center gap-3 mb-4">
             <span class="w-3 h-3 bg-roots-red rounded-full"></span>
             <span class="w-3 h-3 bg-roots-black rounded-full"></span>
             <span class="w-3 h-3 bg-green-600 rounded-full"></span>
-            <span class="text-gray-500 font-mono text-sm ml-4">POLICY BRIEF / 2024</span>
+            <span class="text-gray-500 font-mono text-sm ml-4">POLICY BRIEF / 2026 &bull; VERIFIED EDITION</span>
         </div>
         <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tight text-roots-black leading-none mb-4">
             {{ item.title }}
         </h1>
-        <p class="text-2xl font-bold text-gray-600 max-w-3xl">
+        <p class="text-lg md:text-xl font-medium text-gray-600 max-w-3xl leading-relaxed">
             A strategic framework for cannabis regulation, industrial hemp development, and economic transformation in
             Kenya.
         </p>
     </div>
 
+    <!-- Quick Jump Bar -->
+    <nav class="cb-jump-bar" aria-label="Policy brief sections">
+        <a href="#cb-summary" class="cb-jump-pill">Executive Summary</a>
+        <a href="#cb-difference" class="cb-jump-pill">Hemp vs. Marijuana</a>
+        <a href="#cb-scenarios" class="cb-jump-pill">Revenue Scenarios</a>
+        <a href="#cb-colorado" class="cb-jump-pill">Colorado Data</a>
+        <a href="#cb-landscape" class="cb-jump-pill">Global Landscape</a>
+        <a href="#cb-sources" class="cb-jump-pill">Verified Sources</a>
+    </nav>
+
     <!-- Executive Summary -->
-    <!-- Executive Summary -->
-    <div class="bg-gray-50 border-l-8 border-roots-red p-8 md:p-12 mb-12">
+    <div id="cb-summary" class="bg-white border-4 border-roots-black border-l-8 border-l-roots-red p-7 md:p-10 mb-12 shadow-[6px_6px_0px_0px_#1a1a1a] scroll-mt-24">
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest">Executive Summary</h2>
-            <img src="/static/images/logo.png" alt="Roots Party" class="h-12 w-12 opacity-80 filter grayscale">
+            <img src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}/static/images/logo-192.png{% endif %}"
+                alt="Roots Party" class="cb-summary-logo" style="width:96px;height:96px;object-fit:contain;filter:grayscale(100%);opacity:0.75;">
         </div>
 
         <p class="text-xl md:text-2xl text-gray-900 leading-relaxed font-bold mb-6">
@@ -74,122 +260,307 @@
         </div>
     </div>
 
-    <!-- Key Metrics - Clean Grid -->
-    <div class="mb-16">
-        <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-6">Projected Impact</h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-1 bg-roots-black p-1">
-            <div class="bg-white p-6 text-center">
-                <p class="text-4xl md:text-5xl font-black text-green-700">500K+</p>
-                <p class="font-bold text-sm text-gray-600 mt-2">Direct Jobs</p>
+    <!-- Key Metrics - Clean Cards -->
+    <div class="mb-4">
+        <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-4">Projected Impact</h2>
+        <div class="cb-kpi-grid">
+            <div class="cb-kpi-card" style="border-top-color:#16a34a;">
+                <p class="cb-kpi-val" style="color:#15803d;">500K+</p>
+                <p class="cb-kpi-label">Direct Jobs</p>
             </div>
-            <div class="bg-white p-6 text-center">
-                <p class="text-4xl md:text-5xl font-black text-roots-red">Ksh 300B</p>
-                <p class="font-bold text-sm text-gray-600 mt-2">Annual Revenue</p>
+            <div class="cb-kpi-card" style="border-top-color:#E60000;">
+                <p class="cb-kpi-val" style="color:#E60000;">Ksh 300B</p>
+                <p class="cb-kpi-label">Annual Revenue</p>
             </div>
-            <div class="bg-white p-6 text-center">
-                <p class="text-4xl md:text-5xl font-black text-roots-black">30%</p>
-                <p class="font-bold text-sm text-gray-600 mt-2">Debt Reduction</p>
+            <div class="cb-kpi-card" style="border-top-color:#1a1a1a;">
+                <p class="cb-kpi-val" style="color:#1a1a1a;">30%</p>
+                <p class="cb-kpi-label">Debt Reduction</p>
             </div>
-            <div class="bg-white p-6 text-center">
-                <p class="text-4xl md:text-5xl font-black text-gray-700">21+</p>
-                <p class="font-bold text-sm text-gray-600 mt-2">Age Restriction</p>
+            <div class="cb-kpi-card" style="border-top-color:#4b5563;">
+                <p class="cb-kpi-val" style="color:#374151;">21+</p>
+                <p class="cb-kpi-label">Age Restriction</p>
             </div>
         </div>
+    </div>
 
         <!-- Hemp vs Marijuana Distinction -->
-        <div class="mb-16">
-            <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-6">Understanding the Difference
-            </h2>
-            <div class="bg-white border-4 border-roots-black">
+        <div id="cb-difference" class="mb-16 scroll-mt-24">
+            <style>
+                .hm-panel {
+                    background: #ffffff;
+                    border: 4px solid #1a1a1a;
+                    box-shadow: 8px 8px 0 #1a1a1a;
+                    overflow: hidden;
+                }
+                .hm-intro {
+                    background: #f8fafc;
+                    padding: 14px 18px;
+                    border-radius: 10px;
+                    margin-bottom: 24px;
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 16px;
+                    line-height: 1.6;
+                    color: #1f2937;
+                }
+                .hm-grid {
+                    display: grid;
+                    grid-template-columns: 1fr;
+                    gap: 24px;
+                }
+                @media (min-width: 820px) {
+                    .hm-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                    }
+                }
+                .hm-card {
+                    background: #ffffff;
+                    border-radius: 18px;
+                    border: 3px solid;
+                    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+                    overflow: hidden;
+                    display: flex;
+                    flex-direction: column;
+                }
+                .hm-card.hemp {
+                    border-color: #16a34a;
+                }
+                .hm-card.marijuana {
+                    border-color: #dc2626;
+                }
+                .hm-card-head {
+                    position: relative;
+                    min-height: 112px;
+                    padding: 18px 20px;
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                    overflow: hidden;
+                }
+                .hm-card.hemp .hm-card-head {
+                    background: linear-gradient(95deg, #ecfdf5 0%, #dcfce7 55%, #f0fdf4 100%);
+                }
+                .hm-card.marijuana .hm-card-head {
+                    background: linear-gradient(95deg, #fef2f2 0%, #fee2e2 55%, #fff1f2 100%);
+                }
+                .hm-head-photo {
+                    position: absolute;
+                    top: 0;
+                    right: 0;
+                    width: 56%;
+                    height: 100%;
+                    object-fit: cover;
+                    object-position: center;
+                    pointer-events: none;
+                    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 35%, rgba(0, 0, 0, 0) 100%);
+                    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 35%, rgba(0, 0, 0, 0) 100%);
+                }
+                .hm-badge-circle {
+                    position: relative;
+                    z-index: 2;
+                    width: 62px;
+                    height: 62px;
+                    border-radius: 9999px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+                }
+                .hm-card.hemp .hm-badge-circle {
+                    background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+                }
+                .hm-card.marijuana .hm-badge-circle {
+                    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+                }
+                .hm-head-text {
+                    position: relative;
+                    z-index: 2;
+                }
+                .hm-head-title {
+                    font-size: 32px;
+                    font-weight: 900;
+                    line-height: 1;
+                    letter-spacing: -0.01em;
+                    margin-bottom: 4px;
+                }
+                .hm-card.hemp .hm-head-title { color: #15803d; }
+                .hm-card.marijuana .hm-head-title { color: #b91c1c; }
+                .hm-head-sub {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 14px;
+                    font-weight: 700;
+                }
+                .hm-card.hemp .hm-head-sub { color: #16a34a; }
+                .hm-card.marijuana .hm-head-sub { color: #dc2626; }
+                .hm-body {
+                    padding: 18px 20px 20px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                    flex: 1;
+                }
+                .hm-row {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 12px 14px;
+                    border-radius: 10px;
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: #1f2937;
+                }
+                .hm-card.hemp .hm-row { background: #f0fdf4; }
+                .hm-card.marijuana .hm-row { background: #fef2f2; }
+                .hm-check {
+                    width: 20px;
+                    height: 20px;
+                    flex-shrink: 0;
+                }
+                .hm-uses {
+                    margin-top: auto;
+                    padding: 13px 15px;
+                    border-radius: 12px;
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 12px;
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 13.5px;
+                    line-height: 1.55;
+                    color: #374151;
+                }
+                .hm-card.hemp .hm-uses {
+                    background: #f0fdf4;
+                    border: 1.5px solid #bbf7d0;
+                }
+                .hm-card.marijuana .hm-uses {
+                    background: #fef2f2;
+                    border: 1.5px solid #fecaca;
+                }
+                .hm-uses-icon {
+                    width: 24px;
+                    height: 24px;
+                    flex-shrink: 0;
+                    margin-top: 2px;
+                }
+                .hm-keypoint {
+                    margin-top: 24px;
+                    background: linear-gradient(90deg, #fef9c3 0%, #fef3c7 100%);
+                    border: 1.5px solid #fde047;
+                    border-radius: 14px;
+                    padding: 16px 20px;
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 14.5px;
+                    line-height: 1.55;
+                    color: #713f12;
+                }
+            </style>
+
+            <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-6">Understanding the Difference</h2>
+            <div class="hm-panel">
                 <div class="bg-roots-black text-white px-6 py-4">
                     <h3 class="font-black text-xl uppercase">Hemp vs. Marijuana: Two Different Plants</h3>
                 </div>
                 <div class="p-6">
-                    <p class="text-gray-700 mb-6 text-lg leading-relaxed">
-                        It is critical to understand that <strong>industrial hemp</strong> and <strong>recreational
-                            marijuana</strong> are fundamentally different, despite coming from the same plant species
-                        (Cannabis sativa). The key difference is <strong>THC content</strong>.
-                    </p>
-                    <div class="grid md:grid-cols-2 gap-6">
-                        <!-- Hemp -->
-                        <div class="border-4 border-green-600 p-6">
-                            <div class="flex items-center gap-3 mb-4">
-                                <span
-                                    class="w-12 h-12 bg-green-600 text-white flex items-center justify-center">
-                                    {% include 'partials/core/manifesto_icon.html' with slug='marijuana' svg_class='w-7 h-7 text-white' %}
-                                </span>
-                                <div>
-                                    <h4 class="font-black text-2xl text-green-700">HEMP</h4>
-                                    <p class="text-sm font-bold text-green-600">Industrial Use</p>
+                    <div class="hm-intro">
+                        It is critical to understand that <strong>industrial hemp</strong> and <strong>recreational marijuana</strong> are fundamentally different, despite coming from the same plant species (<em>Cannabis sativa</em>). The key difference is <strong>THC content</strong>.
+                    </div>
+
+                    <div class="hm-grid">
+                        <!-- HEMP Card -->
+                        <div class="hm-card hemp">
+                            <div class="hm-card-head">
+                                <img src="/static/images/hemp-card-header.jpg" alt="" class="hm-head-photo" aria-hidden="true">
+                                <div class="hm-badge-circle">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff" width="34" height="34" aria-hidden="true">
+                                        <path d="M12 2c-.9 2.4-1.5 5.1-1.5 7.5-1.5-1.9-3.6-3.4-5.9-4.1.6 2.5 2.1 4.8 4.1 6.2-2.2-.3-4.4.1-6.2 1.1 2 1.4 4.5 2.1 7 1.8-.9 1.2-2.1 2.2-3.5 2.8 1.9.4 3.9 0 5.3-1.1V22h1.4v-5.8c1.4 1.1 3.4 1.5 5.3 1.1-1.4-.6-2.6-1.6-3.5-2.8 2.5.3 5-.4 7-1.8-1.8-1-4-1.4-6.2-1.1 2-1.4 3.5-3.7 4.1-6.2-2.3.7-4.4 2.2-5.9 4.1 0-2.4-.6-5.1-1.5-7.5Z"/>
+                                    </svg>
+                                </div>
+                                <div class="hm-head-text">
+                                    <h4 class="hm-head-title">HEMP</h4>
+                                    <p class="hm-head-sub">Industrial Use</p>
                                 </div>
                             </div>
-                            <div class="space-y-3">
-                                <div class="flex items-center gap-2 p-3 bg-green-50">
-                                    <span class="text-green-600 font-black text-xl">✓</span>
-                                    <span class="font-bold">THC Content: <strong
-                                            class="text-green-700">&lt;0.3%</strong></span>
+
+                            <div class="hm-body">
+                                <div class="hm-row">
+                                    <svg class="hm-check" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    <span>THC Content: <strong style="color:#15803d;">&lt;0.3%</strong></span>
                                 </div>
-                                <div class="flex items-center gap-2 p-3 bg-green-50">
-                                    <span class="text-green-600 font-black text-xl">✓</span>
-                                    <span class="font-bold">Non-psychoactive (cannot get you "high")</span>
+                                <div class="hm-row">
+                                    <svg class="hm-check" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    <span>Non-psychoactive (cannot get you &ldquo;high&rdquo;)</span>
                                 </div>
-                                <div class="flex items-center gap-2 p-3 bg-green-50">
-                                    <span class="text-green-600 font-black text-xl">✓</span>
-                                    <span class="font-bold">50,000+ industrial applications</span>
+                                <div class="hm-row">
+                                    <svg class="hm-check" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    <span>50,000+ industrial applications</span>
                                 </div>
-                                <div class="flex items-center gap-2 p-3 bg-green-50">
-                                    <span class="text-green-600 font-black text-xl">✓</span>
-                                    <span class="font-bold">Legal in 50+ countries worldwide</span>
+                                <div class="hm-row">
+                                    <svg class="hm-check" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    <span>Legal in 50+ countries worldwide</span>
+                                </div>
+
+                                <div class="hm-uses">
+                                    <svg class="hm-uses-icon" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true">
+                                        <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <div><strong style="color:#15803d;">Uses:</strong> Textiles, paper, bio-composites, construction (Hempcrete), biofuel, food (hemp seeds, oil), animal feed, cosmetics.</div>
                                 </div>
                             </div>
-                            <p class="text-sm text-gray-600 mt-4 border-t border-green-200 pt-4">
-                                <strong>Uses:</strong> Textiles, paper, bioplastics, construction (Hempcrete), biofuel,
-                                food (hemp seeds, oil), animal feed, cosmetics.
-                            </p>
                         </div>
-                        <!-- Marijuana -->
-                        <div class="border-4 border-roots-red p-6">
-                            <div class="flex items-center gap-3 mb-4">
-                                <span
-                                    class="w-12 h-12 bg-roots-red text-white flex items-center justify-center">
-                                    {% include 'partials/core/manifesto_icon.html' with slug='health' svg_class='w-7 h-7 text-white' %}
-                                </span>
-                                <div>
-                                    <h4 class="font-black text-2xl text-roots-red">MARIJUANA</h4>
-                                    <p class="text-sm font-bold text-red-600">Medical/Recreational</p>
+
+                        <!-- MARIJUANA Card -->
+                        <div class="hm-card marijuana">
+                            <div class="hm-card-head">
+                                <img src="/static/images/marijuana-card-header.jpg" alt="" class="hm-head-photo" aria-hidden="true">
+                                <div class="hm-badge-circle">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff" width="34" height="34" aria-hidden="true">
+                                        <path d="M12 2c-.9 2.4-1.5 5.1-1.5 7.5-1.5-1.9-3.6-3.4-5.9-4.1.6 2.5 2.1 4.8 4.1 6.2-2.2-.3-4.4.1-6.2 1.1 2 1.4 4.5 2.1 7 1.8-.9 1.2-2.1 2.2-3.5 2.8 1.9.4 3.9 0 5.3-1.1V22h1.4v-5.8c1.4 1.1 3.4 1.5 5.3 1.1-1.4-.6-2.6-1.6-3.5-2.8 2.5.3 5-.4 7-1.8-1.8-1-4-1.4-6.2-1.1 2-1.4 3.5-3.7 4.1-6.2-2.3.7-4.4 2.2-5.9 4.1 0-2.4-.6-5.1-1.5-7.5Z"/>
+                                    </svg>
+                                </div>
+                                <div class="hm-head-text">
+                                    <h4 class="hm-head-title">MARIJUANA</h4>
+                                    <p class="hm-head-sub">Medical / Recreational</p>
                                 </div>
                             </div>
-                            <div class="space-y-3">
-                                <div class="flex items-center gap-2 p-3 bg-red-50">
-                                    <span class="text-roots-red font-black text-xl">✓</span>
-                                    <span class="font-bold">THC Content: <strong
-                                            class="text-roots-red">5-30%</strong></span>
+
+                            <div class="hm-body">
+                                <div class="hm-row">
+                                    <svg class="hm-check" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    <span>THC Content: <strong style="color:#b91c1c;">5–30%</strong></span>
                                 </div>
-                                <div class="flex items-center gap-2 p-3 bg-red-50">
-                                    <span class="text-roots-red font-black text-xl">✓</span>
-                                    <span class="font-bold">Psychoactive (produces "high")</span>
+                                <div class="hm-row">
+                                    <svg class="hm-check" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    <span>Psychoactive (produces &ldquo;high&rdquo;)</span>
                                 </div>
-                                <div class="flex items-center gap-2 p-3 bg-red-50">
-                                    <span class="text-roots-red font-black text-xl">✓</span>
-                                    <span class="font-bold">Requires strict regulation</span>
+                                <div class="hm-row">
+                                    <svg class="hm-check" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    <span>Requires strict regulation</span>
                                 </div>
-                                <div class="flex items-center gap-2 p-3 bg-red-50">
-                                    <span class="text-roots-red font-black text-xl">✓</span>
-                                    <span class="font-bold">Age-restricted (21+ under our proposal)</span>
+                                <div class="hm-row">
+                                    <svg class="hm-check" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    <span>Age-restricted (21+ under our proposal)</span>
+                                </div>
+
+                                <div class="hm-uses">
+                                    <svg class="hm-uses-icon" viewBox="0 0 24 24" fill="#dc2626" aria-hidden="true">
+                                        <path d="M9 3a1 1 0 0 0-1 1v4H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h4v4a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-4h4a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-4V4a1 1 0 0 0-1-1H9Z"/>
+                                    </svg>
+                                    <div><strong style="color:#b91c1c;">Uses:</strong> Medical treatment (epilepsy, chronic pain, cancer symptoms), controlled adult use under strict licensing.</div>
                                 </div>
                             </div>
-                            <p class="text-sm text-gray-600 mt-4 border-t border-red-200 pt-4">
-                                <strong>Uses:</strong> Medical treatment (epilepsy, chronic pain, cancer symptoms),
-                                controlled recreational use with licensing.
-                            </p>
                         </div>
                     </div>
-                    <div class="mt-6 bg-yellow-50 border-l-4 border-yellow-500 p-4">
-                        <p class="font-bold text-yellow-800">
-                            <strong>Key Point:</strong> Our policy proposes <strong>immediate industrialization of
-                                hemp</strong> (0.3% THC limit aligned with international standards) while implementing
-                            <strong>carefully regulated medicinal/recreational marijuana</strong> through strict
-                            licensing.
+
+                    <div class="hm-keypoint">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#f59e0b" width="30" height="30" style="flex-shrink:0;" aria-hidden="true">
+                            <path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Zm-2 18a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-1h-4v1Z"/>
+                        </svg>
+                        <p>
+                            <strong>Key Point:</strong> Our policy proposes <strong>immediate industrialization of hemp</strong> (0.3% THC limit aligned with US &amp; EU international standards) while implementing <strong>carefully regulated medicinal/adult-use cannabis</strong> through strict licensing.
                         </p>
                     </div>
                 </div>
@@ -197,37 +568,38 @@
         </div>
 
         <!-- Revenue Scenarios -->
-        <div class="mb-16">
-            <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-6">Revenue Projections: Scenario
-                Analysis</h2>
-            <div class="bg-white border-4 border-roots-black">
+        <div id="cb-scenarios" class="mb-16 scroll-mt-24">
+            <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-4">Revenue Projections: Scenario Analysis</h2>
+            <div class="bg-white border-4 border-roots-black shadow-[8px_8px_0px_0px_#1a1a1a]">
                 <div class="bg-roots-black text-white px-6 py-4">
                     <h3 class="font-black text-xl uppercase">Conservative to Optimistic Estimates</h3>
                 </div>
                 <div class="p-6">
-                    <p class="text-gray-700 mb-6">
+                    <p class="text-gray-700 mb-6 text-base leading-relaxed">
                         Revenue projections depend on market development speed, regulatory efficiency, and global market
-                        conditions. We present three scenarios:
+                        conditions. We present three transparent scenarios:
                     </p>
-                    <div class="grid md:grid-cols-3 gap-6">
+                    <div class="cb-scenario-grid">
                         <!-- Conservative -->
-                        <div class="border-4 border-gray-400 p-6 text-center">
-                            <h4 class="font-black uppercase text-sm text-gray-500 mb-2">Conservative</h4>
-                            <p class="text-4xl font-black text-gray-600 mb-2">Ksh 80B</p>
-                            <p class="text-sm font-bold text-gray-500">Annual Revenue</p>
-                            <div class="mt-4 text-left space-y-2 text-sm">
+                        <div class="cb-scenario-card text-center" style="border-color:#9ca3af;">
+                            <span style="display:inline-block;margin:0 auto 8px;padding:3px 10px;background:#f3f4f6;color:#4b5563;font-family:'Oswald',sans-serif;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.08em;border-radius:9999px;">Baseline</span>
+                            <h4 class="font-black uppercase text-sm text-gray-500">Conservative</h4>
+                            <p class="cb-scenario-val" style="color:#4b5563;">Ksh 80B</p>
+                            <p class="text-xs font-bold uppercase text-gray-500">Annual Revenue</p>
+                            <div class="cb-scenario-list">
                                 <p class="border-l-4 border-gray-400 pl-3">Hemp-only focus initially</p>
-                                <p class="border-l-4 border-gray-400 pl-3">Slow regulatory rollout</p>
+                                <p class="border-l-4 border-gray-400 pl-3">Gradual regulatory rollout</p>
                                 <p class="border-l-4 border-gray-400 pl-3">Limited export markets</p>
                                 <p class="border-l-4 border-gray-400 pl-3">150,000 direct jobs</p>
                             </div>
                         </div>
                         <!-- Medium -->
-                        <div class="border-4 border-yellow-500 p-6 text-center bg-yellow-50">
-                            <h4 class="font-black uppercase text-sm text-yellow-600 mb-2">Most Likely</h4>
-                            <p class="text-4xl font-black text-yellow-600 mb-2">Ksh 180B</p>
-                            <p class="text-sm font-bold text-yellow-600">Annual Revenue</p>
-                            <div class="mt-4 text-left space-y-2 text-sm">
+                        <div class="cb-scenario-card featured text-center" style="border-color:#eab308;">
+                            <span style="display:inline-block;margin:0 auto 8px;padding:3px 10px;background:#eab308;color:#1a1a1a;font-family:'Oswald',sans-serif;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.08em;border-radius:9999px;">Target Scenario</span>
+                            <h4 class="font-black uppercase text-sm text-yellow-700">Most Likely</h4>
+                            <p class="cb-scenario-val" style="color:#ca8a04;">Ksh 180B</p>
+                            <p class="text-xs font-bold uppercase text-yellow-700">Annual Revenue</p>
+                            <div class="cb-scenario-list">
                                 <p class="border-l-4 border-yellow-500 pl-3">Hemp + Medical cannabis</p>
                                 <p class="border-l-4 border-yellow-500 pl-3">Phased 5-year rollout</p>
                                 <p class="border-l-4 border-yellow-500 pl-3">Regional export hub</p>
@@ -235,14 +607,15 @@
                             </div>
                         </div>
                         <!-- Optimistic -->
-                        <div class="border-4 border-green-600 p-6 text-center bg-green-50">
-                            <h4 class="font-black uppercase text-sm text-green-600 mb-2">Optimistic</h4>
-                            <p class="text-4xl font-black text-green-700 mb-2">Ksh 300B+</p>
-                            <p class="text-sm font-bold text-green-600">Annual Revenue</p>
-                            <div class="mt-4 text-left space-y-2 text-sm">
+                        <div class="cb-scenario-card optimistic text-center" style="border-color:#16a34a;">
+                            <span style="display:inline-block;margin:0 auto 8px;padding:3px 10px;background:#16a34a;color:#ffffff;font-family:'Oswald',sans-serif;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.08em;border-radius:9999px;">Full Potential</span>
+                            <h4 class="font-black uppercase text-sm text-green-700">Optimistic</h4>
+                            <p class="cb-scenario-val" style="color:#15803d;">Ksh 300B+</p>
+                            <p class="text-xs font-bold uppercase text-green-700">Annual Revenue</p>
+                            <div class="cb-scenario-list">
                                 <p class="border-l-4 border-green-600 pl-3">Full value chain capture</p>
                                 <p class="border-l-4 border-green-600 pl-3">Fast-track implementation</p>
-                                <p class="border-l-4 border-green-600 pl-3">Global export dominance</p>
+                                <p class="border-l-4 border-green-600 pl-3">Global export leadership</p>
                                 <p class="border-l-4 border-green-600 pl-3">800,000+ direct jobs</p>
                             </div>
                         </div>
@@ -272,59 +645,54 @@
                     <div class="grid md:grid-cols-2 gap-6">
                         <!-- Legal Hurdles -->
                         <div class="border-l-4 border-roots-red pl-4">
-                            <h4 class="font-black text-lg text-roots-red mb-3">⚖️ Legal Hurdles</h4>
+                            <h4 class="font-black text-lg text-roots-red mb-3 uppercase">01. Legal Hurdles</h4>
                             <div class="space-y-2 text-sm">
                                 <p><strong class="text-gray-800">Challenge:</strong> Kenya's Narcotic Drugs and
-                                    Psychotropic Substances Act (1994) criminalizes cannabis.</p>
+                                    Psychotropic Substances (Control) Act, Cap 245 (1994, amended 2022) criminalizes cannabis.</p>
                                 <p><strong class="text-gray-800">Challenge:</strong> UN Single Convention on Narcotic
                                     Drugs (1961) obligations.</p>
-                                <p class="bg-green-50 p-2 border-l-4 border-green-600"><strong
+                                <p class="bg-green-50 p-3 rounded-lg"><strong
                                         class="text-green-700">Solution:</strong> Propose Cannabis (Regulation and
-                                    Control) Bill with hemp carve-out. Many UN signatories (Uruguay, Canada, Germany)
-                                    have successfully legislated within treaty flexibility.</p>
+                                    Control) Bill with an immediate industrial hemp carve-out (&lt;0.3% THC, explicitly exempted from the 1961 Convention under Article 28(2)).</p>
                             </div>
                         </div>
                         <!-- Cultural Opposition -->
                         <div class="border-l-4 border-yellow-500 pl-4">
-                            <h4 class="font-black text-lg text-yellow-600 mb-3">🙏 Cultural/Religious Opposition</h4>
+                            <h4 class="font-black text-lg text-yellow-600 mb-3 uppercase">02. Cultural &amp; Religious Dialogue</h4>
                             <div class="space-y-2 text-sm">
-                                <p><strong class="text-gray-800">Challenge:</strong> Strong opposition from religious
+                                <p><strong class="text-gray-800">Challenge:</strong> Strong concerns from religious
                                     communities and conservative voters.</p>
-                                <p class="bg-green-50 p-2 border-l-4 border-green-600"><strong
-                                        class="text-green-700">Solution:</strong> Lead with industrial hemp
-                                    (non-psychoactive), emphasize medical benefits, engage religious leaders with
-                                    economic data, and respect community opt-out provisions for counties.</p>
+                                <p class="bg-green-50 p-3 rounded-lg"><strong
+                                        class="text-green-700">Solution:</strong> Lead with non-psychoactive industrial hemp,
+                                    emphasize evidence-based medical benefits, engage faith leaders with economic data,
+                                    and respect county-level zoning opt-out provisions.</p>
                             </div>
                         </div>
                         <!-- International Trade -->
                         <div class="border-l-4 border-gray-500 pl-4">
-                            <h4 class="font-black text-lg text-gray-700 mb-3">🌍 International Trade Barriers</h4>
+                            <h4 class="font-black text-lg text-gray-700 mb-3 uppercase">03. International Trade Compliance</h4>
                             <div class="space-y-2 text-sm">
-                                <p><strong class="text-gray-800">Challenge:</strong> Export restrictions to countries
-                                    where cannabis remains illegal.</p>
-                                <p class="bg-green-50 p-2 border-l-4 border-green-600"><strong
-                                        class="text-green-700">Solution:</strong> Focus on legal markets (EU, Canada,
-                                    Australia), hemp products have fewer restrictions, build bilateral agreements like
-                                    Lesotho-Canada model.</p>
+                                <p><strong class="text-gray-800">Challenge:</strong> Strict EU-GMP and phytosanitary export standards in destination markets.</p>
+                                <p class="bg-green-50 p-3 rounded-lg"><strong
+                                        class="text-green-700">Solution:</strong> Align KEBS/PPB testing with EU-GMP standards, target legal medical markets (EU, Canada, Australia), and leverage Morocco's ANRAC and Lesotho's export-licensing precedents.</p>
                             </div>
                         </div>
                         <!-- Enforcement -->
                         <div class="border-l-4 border-roots-black pl-4">
-                            <h4 class="font-black text-lg text-roots-black mb-3">🔒 Enforcement & Diversion</h4>
+                            <h4 class="font-black text-lg text-roots-black mb-3 uppercase">04. Enforcement &amp; Diversion</h4>
                             <div class="space-y-2 text-sm">
-                                <p><strong class="text-gray-800">Challenge:</strong> Risk of legal cannabis diverting to
+                                <p><strong class="text-gray-800">Challenge:</strong> Risk of licensed cannabis diverting to
                                     illegal markets or minors.</p>
-                                <p class="bg-green-50 p-2 border-l-4 border-green-600"><strong
-                                        class="text-green-700">Solution:</strong> Seed-to-sale tracking system,
-                                    mandatory licensing, strict penalties, partnership with NPS and county enforcement
-                                    units.</p>
+                                <p class="bg-green-50 p-3 rounded-lg"><strong
+                                        class="text-green-700">Solution:</strong> Mandatory seed-to-sale digital tracking,
+                                    strict licensing, heavy diversion penalties, and joint enforcement with NPS and county inspectorates.</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Phased Rollout -->
                     <div class="mt-8 bg-gray-100 p-6 border-4 border-gray-300">
-                        <h4 class="font-black uppercase text-sm text-gray-600 mb-4">📅 Proposed Phased Rollout</h4>
+                        <h4 class="font-black uppercase text-sm text-gray-600 mb-4">Proposed Phased Rollout</h4>
                         <div class="grid md:grid-cols-4 gap-4">
                             <div class="text-center p-4 bg-white border-2 border-green-600">
                                 <p class="font-black text-2xl text-green-700">Year 1</p>
@@ -454,7 +822,7 @@
                     <div class="grid md:grid-cols-2 gap-6">
                         <!-- Small Farmer Support -->
                         <div class="bg-green-50 p-6 border-l-4 border-green-600">
-                            <h4 class="font-black text-lg text-green-700 mb-4">🌾 Small Farmer Support Program</h4>
+                            <h4 class="font-black text-lg text-green-700 mb-4 uppercase">Small Farmer Support Program</h4>
                             <ul class="space-y-3 text-sm">
                                 <li class="flex items-start gap-2">
                                     <span
@@ -484,7 +852,7 @@
                         </div>
                         <!-- Youth & Women -->
                         <div class="bg-red-50 p-6 border-l-4 border-roots-red">
-                            <h4 class="font-black text-lg text-roots-red mb-4">👩‍🌾 Youth & Women Inclusion</h4>
+                            <h4 class="font-black text-lg text-roots-red mb-4 uppercase">Youth &amp; Women Inclusion</h4>
                             <ul class="space-y-3 text-sm">
                                 <li class="flex items-start gap-2">
                                     <span
@@ -536,88 +904,97 @@
             </div>
         </div>
 
-        <!-- Revenue Case Study: Colorado -->
-        <div class="mb-16">
+        <!-- Revenue Case Study: Colorado (Verified CDOR Data 2014–2025) -->
+        <div id="cb-colorado" class="mb-16 scroll-mt-24">
             <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-6">Case Study: Colorado Tax Revenue
-                (2014-2023)</h2>
+                (2014–2025 &bull; Official CDOR Data)</h2>
             <div class="bg-white border-4 border-roots-black p-6">
                 <div class="grid md:grid-cols-2 gap-8">
                     <!-- Bar Chart -->
                     <div>
-                        <div class="flex items-end justify-between gap-1 px-2 border-b-2 border-gray-300"
+                        <div class="flex items-end justify-between gap-1 px-1 border-b-2 border-gray-300"
                             style="height: 280px;">
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$67M</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$68M</span>
                                 <div class="w-full bg-green-600 rounded-t" style="height: 32px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'14</span>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'14</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$135M</span>
-                                <div class="w-full bg-green-600 rounded-t" style="height: 64px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'15</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$130M</span>
+                                <div class="w-full bg-green-600 rounded-t" style="height: 62px;"></div>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'15</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$193M</span>
-                                <div class="w-full bg-green-600 rounded-t" style="height: 91px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'16</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$194M</span>
+                                <div class="w-full bg-green-600 rounded-t" style="height: 92px;"></div>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'16</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$247M</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$247M</span>
                                 <div class="w-full bg-green-600 rounded-t" style="height: 117px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'17</span>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'17</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$267M</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$267M</span>
                                 <div class="w-full bg-green-600 rounded-t" style="height: 126px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'18</span>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'18</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$302M</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$302M</span>
                                 <div class="w-full bg-green-600 rounded-t" style="height: 143px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'19</span>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'19</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$387M</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$387M</span>
                                 <div class="w-full bg-green-700 rounded-t" style="height: 183px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'20</span>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'20</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$423M</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$423M</span>
                                 <div class="w-full bg-green-700 rounded-t" style="height: 200px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'21</span>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'21</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-700 mb-1">$353M</span>
-                                <div class="w-full bg-green-700 rounded-t" style="height: 167px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'22</span>
+                                <span class="text-[10px] font-black text-green-700 mb-1">$325M</span>
+                                <div class="w-full bg-green-700 rounded-t" style="height: 154px;"></div>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'22</span>
                             </div>
                             <div class="flex flex-col items-center justify-end flex-1 h-full">
-                                <span class="text-xs font-black text-green-800 mb-1">$282M</span>
-                                <div class="w-full bg-green-800 rounded-t" style="height: 133px;"></div>
-                                <span class="text-xs font-bold text-gray-500 mt-1">'23</span>
+                                <span class="text-[10px] font-black text-green-800 mb-1">$274M</span>
+                                <div class="w-full bg-green-800 rounded-t" style="height: 129px;"></div>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'23</span>
+                            </div>
+                            <div class="flex flex-col items-center justify-end flex-1 h-full">
+                                <span class="text-[10px] font-black text-green-800 mb-1">$255M</span>
+                                <div class="w-full bg-green-800 rounded-t" style="height: 121px;"></div>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'24</span>
+                            </div>
+                            <div class="flex flex-col items-center justify-end flex-1 h-full">
+                                <span class="text-[10px] font-black text-green-800 mb-1">$236M</span>
+                                <div class="w-full bg-green-800 rounded-t" style="height: 112px;"></div>
+                                <span class="text-[10px] font-bold text-gray-500 mt-1">'25</span>
                             </div>
                         </div>
-                        <p class="text-sm text-gray-500 mt-4 text-center">Annual cannabis tax revenue in Colorado (USD
-                            millions)</p>
+                        <p class="text-sm text-gray-500 mt-4 text-center">Annual state marijuana tax &amp; fee revenue in Colorado (USD millions &bull; Source: Colorado Dept. of Revenue)</p>
                     </div>
                     <!-- Key Stats -->
                     <div class="space-y-6">
                         <div class="border-l-4 border-green-600 pl-4">
-                            <p class="text-3xl font-black text-green-700">$2.2 Billion</p>
-                            <p class="font-bold text-gray-600">Total tax revenue collected (2014-2023)</p>
+                            <p class="text-3xl font-black text-green-700">$3.11 Billion</p>
+                            <p class="font-bold text-gray-600">Cumulative tax &amp; fee revenue collected (2014–2025)</p>
                         </div>
                         <div class="border-l-4 border-roots-black pl-4">
-                            <p class="text-3xl font-black text-roots-black">423% Growth</p>
-                            <p class="font-bold text-gray-600">Revenue increase since legalization</p>
+                            <p class="text-3xl font-black text-roots-black">6.2x Peak Growth</p>
+                            <p class="font-bold text-gray-600">From $67.6M (2014) to $423.5M peak (2021), stabilizing ~$236M–$274M/yr</p>
                         </div>
                         <div class="border-l-4 border-roots-red pl-4">
                             <p class="text-3xl font-black text-roots-red">44,000+</p>
-                            <p class="font-bold text-gray-600">Licensed industry workers</p>
+                            <p class="font-bold text-gray-600">Licensed industry workers at peak</p>
                         </div>
                         <div class="bg-gray-100 p-4">
                             <p class="text-sm font-bold text-gray-700">
-                                <span class="text-green-600">→</span> Revenue funds schools, public health, and
-                                infrastructure projects.
+                                <span class="text-green-600">→</span> Revenue funds public school construction (BEST Fund), public health, and
+                                local infrastructure projects.
                             </p>
                         </div>
                     </div>
@@ -644,13 +1021,12 @@
                         <div>
                             <h4 class="text-2xl font-black text-roots-black mb-3">50,000+ Products from One Crop</h4>
                             <p class="text-gray-700 leading-relaxed mb-4">
-                                Hemp fiber is stronger than steel, more sustainable than cotton. Paper, textiles,
-                                bioplastics, construction materials, biofuels—all from a single plant that thrives in
-                                Kenya's climate.
+                                Hemp bast fiber is one of the strongest natural plant fibers on earth—far more durable and
+                                water-efficient than cotton. Paper, textiles, bio-composites, construction blocks (hempcrete),
+                                and biofuels can all come from a single fast-growing crop suited to Kenya's climate.
                             </p>
                             <div class="bg-green-50 border-l-4 border-green-600 p-4">
-                                <p class="font-bold text-green-800">1 acre of hemp = 4 acres of trees for paper. Save
-                                    our forests.</p>
+                                <p class="font-bold text-green-800">1 acre of hemp yields up to 4x more paper pulp annually than timber forests—helping protect Kenya's trees.</p>
                             </div>
                         </div>
                         <div class="bg-gray-50 p-6">
@@ -658,20 +1034,20 @@
                             </h5>
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between py-2 border-b border-gray-200">
-                                    <span class="font-bold">Hemp rope</span>
-                                    <span class="text-green-600 font-black">10x stronger than cotton</span>
+                                    <span class="font-bold">Hemp fiber</span>
+                                    <span class="text-green-600 font-black">3–4x stronger than cotton</span>
                                 </div>
                                 <div class="flex items-center justify-between py-2 border-b border-gray-200">
                                     <span class="font-bold">Hempcrete</span>
-                                    <span class="text-green-600 font-black">Fireproof + carbon negative</span>
+                                    <span class="text-green-600 font-black">Fire-resistant &amp; carbon-negative</span>
                                 </div>
                                 <div class="flex items-center justify-between py-2 border-b border-gray-200">
                                     <span class="font-bold">Hemp paper</span>
-                                    <span class="text-green-600 font-black">5x more yield per acre</span>
+                                    <span class="text-green-600 font-black">Up to 4x annual pulp yield/acre</span>
                                 </div>
                                 <div class="flex items-center justify-between py-2">
-                                    <span class="font-bold">Hemp plastic</span>
-                                    <span class="text-green-600 font-black">100% biodegradable</span>
+                                    <span class="font-bold">Hemp bio-composites</span>
+                                    <span class="text-green-600 font-black">Plant-based &amp; biodegradable</span>
                                 </div>
                             </div>
                         </div>
@@ -1028,8 +1404,8 @@
                     <div class="p-6 bg-white">
                         <div class="grid grid-cols-2 gap-3 mb-3">
                             <div class="text-center p-2 bg-green-50">
-                                <p class="text-xl font-black text-green-700">0</p>
-                                <p class="text-xs font-bold text-gray-600">Pesticides needed</p>
+                                <p class="text-xl font-black text-green-700">Minimal</p>
+                                <p class="text-xs font-bold text-gray-600">Synthetic pesticides needed</p>
                             </div>
                             <div class="text-center p-2 bg-green-50">
                                 <p class="text-xl font-black text-green-700">50%</p>
@@ -1048,8 +1424,7 @@
         <div class="mb-16">
             <h2 class="text-4xl font-black uppercase mb-8 flex items-center gap-4">
                 <span
-                    class="bg-roots-black text-white px-4 py-2 transform -rotate-2 border-4 border-roots-red shadow-[4px_4px_0px_0px_#E60000]">🌍
-                    Global Proof</span>
+                    class="bg-roots-black text-white px-4 py-2 transform -rotate-2 border-4 border-roots-red shadow-[4px_4px_0px_0px_#E60000]">Global Proof</span>
                 <span class="text-gray-500 text-lg font-bold">It works elsewhere</span>
             </h2>
 
@@ -1102,245 +1477,423 @@
         </div>
         {% endif %}
 
-        <!-- Additional Countries Section -->
-        <div class="mb-16">
-            <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-6">Global Legalization Landscape
-            </h2>
+        <!-- Global Legalization Landscape -->
+        <div id="cb-landscape" class="mb-16 scroll-mt-24">
+            <style>
+                .gl-shell {
+                    background: #ffffff;
+                    border: 3px solid #1a1a1a;
+                    border-radius: 18px;
+                    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+                    overflow: hidden;
+                }
+                .gl-banner {
+                    position: relative;
+                    min-height: 92px;
+                    padding: 18px 24px;
+                    background: linear-gradient(95deg, #0b150e 0%, #111827 52%, #14281d 100%);
+                    color: #ffffff;
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 16px;
+                    overflow: hidden;
+                }
+                .gl-banner-bg {
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    opacity: 0.24;
+                    pointer-events: none;
+                }
+                .gl-banner-left {
+                    position: relative;
+                    z-index: 2;
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                }
+                .gl-banner-sep {
+                    width: 4px;
+                    height: 36px;
+                    background: #E60000;
+                    border-radius: 2px;
+                    flex-shrink: 0;
+                }
+                .gl-banner-title {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+                    font-weight: 900;
+                    text-transform: uppercase;
+                    letter-spacing: 0.02em;
+                    line-height: 1;
+                }
+                .gl-banner-right {
+                    position: relative;
+                    z-index: 2;
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                }
+                .gl-banner-quote {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 14px;
+                    font-style: italic;
+                    font-weight: 600;
+                    color: #f3f4f6;
+                }
+                .gl-content {
+                    padding: 24px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 26px;
+                }
+                .gl-cat-head {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 14px;
+                }
+                .gl-cat-badge {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 7px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    font-family: 'Oswald', sans-serif;
+                    font-weight: 900;
+                    font-size: 12px;
+                }
+                .gl-cat-title {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 18px;
+                    font-weight: 900;
+                    text-transform: uppercase;
+                    letter-spacing: 0.02em;
+                    color: #111827;
+                    white-space: nowrap;
+                }
+                .gl-cat-line {
+                    flex: 1;
+                    height: 2px;
+                    border-radius: 2px;
+                    min-width: 24px;
+                }
+                .gl-grid-6 {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 12px;
+                }
+                @media (min-width: 640px) {
+                    .gl-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+                }
+                @media (min-width: 1024px) {
+                    .gl-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+                }
+                .gl-grid-8 {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 10px;
+                }
+                @media (min-width: 640px) {
+                    .gl-grid-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                }
+                @media (min-width: 1024px) {
+                    .gl-grid-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+                }
+                .gl-card {
+                    border-radius: 13px;
+                    padding: 14px 10px;
+                    text-align: center;
+                    border: 1.5px solid;
+                    transition: transform 160ms ease, box-shadow 160ms ease;
+                }
+                .gl-card:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+                }
+                .gl-card.mint { background: #ecfdf5; border-color: #a7f3d0; }
+                .gl-card.sky { background: #eff6ff; border-color: #bfdbfe; }
+                .gl-card.rose { background: #fff5f5; border-color: #fecaca; }
+                .gl-card.amber { background: #fefce8; border-color: #fde68a; }
+                .gl-card.africa { background: #fef2f2; border-color: #fca5a5; }
+                .gl-flag {
+                    width: 48px;
+                    height: 32px;
+                    object-fit: cover;
+                    border-radius: 5px;
+                    border: 1px solid rgba(0, 0, 0, 0.14);
+                    margin: 0 auto 8px;
+                    display: block;
+                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+                }
+                .gl-flag-sm {
+                    width: 40px;
+                    height: 27px;
+                    object-fit: cover;
+                    border-radius: 4px;
+                    border: 1px solid rgba(0, 0, 0, 0.14);
+                    margin: 0 auto 7px;
+                    display: block;
+                    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+                }
+                .gl-name {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 13.5px;
+                    font-weight: 800;
+                    color: #111827;
+                    line-height: 1.2;
+                }
+                .gl-sub {
+                    font-family: 'Oswald', sans-serif;
+                    font-size: 11.5px;
+                    font-weight: 600;
+                    color: #4b5563;
+                    margin-top: 3px;
+                }
+                .gl-stats-bar {
+                    margin-top: 4px;
+                    padding: 18px 20px;
+                    background: #f9fafb;
+                    border-top: 2px solid #e5e7eb;
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 16px;
+                }
+                @media (min-width: 768px) {
+                    .gl-stats-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                }
+            </style>
 
-            <!-- Fully Legal (Recreational) -->
-            <div class="mb-8">
-                <h3 class="text-lg font-black uppercase mb-4 flex items-center gap-2">
-                    <span class="w-6 h-6 bg-green-600 text-white flex items-center justify-center text-xs">✓</span>
-                    Fully Legal (Recreational)
-                </h3>
-                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                    <div class="bg-white border-2 border-green-600 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/ca.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Canada</p>
-                        <p class="text-xs text-gray-500">2018</p>
+            <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-4">Global Legalization Landscape</h2>
+            <div class="gl-shell">
+                <!-- Dark Header Banner -->
+                <div class="gl-banner">
+                    <img src="/static/images/hemp-card-header.jpg" alt="" class="gl-banner-bg" aria-hidden="true">
+                    <div class="gl-banner-left">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#22c55e" width="38" height="38" style="flex-shrink:0;" aria-hidden="true">
+                            <path d="M12 2c-.9 2.4-1.5 5.1-1.5 7.5-1.5-1.9-3.6-3.4-5.9-4.1.6 2.5 2.1 4.8 4.1 6.2-2.2-.3-4.4.1-6.2 1.1 2 1.4 4.5 2.1 7 1.8-.9 1.2-2.1 2.2-3.5 2.8 1.9.4 3.9 0 5.3-1.1V22h1.4v-5.8c1.4 1.1 3.4 1.5 5.3 1.1-1.4-.6-2.6-1.6-3.5-2.8 2.5.3 5-.4 7-1.8-1.8-1-4-1.4-6.2-1.1 2-1.4 3.5-3.7 4.1-6.2-2.3.7-4.4 2.2-5.9 4.1 0-2.4-.6-5.1-1.5-7.5Z"/>
+                        </svg>
+                        <div class="gl-banner-sep"></div>
+                        <div class="gl-banner-title">
+                            Legalization <span style="color:#facc15;">Landscape</span>
+                        </div>
                     </div>
-                    <div class="bg-white border-2 border-green-600 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/uy.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Uruguay</p>
-                        <p class="text-xs text-gray-500">2013</p>
-                    </div>
-                    <div class="bg-white border-2 border-green-600 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/de.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Germany</p>
-                        <p class="text-xs text-gray-500">2024</p>
-                    </div>
-                    <div class="bg-white border-2 border-green-600 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/mt.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Malta</p>
-                        <p class="text-xs text-gray-500">2021</p>
-                    </div>
-                    <div class="bg-white border-2 border-green-600 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/lu.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Luxembourg</p>
-                        <p class="text-xs text-gray-500">2023</p>
-                    </div>
-                    <div class="bg-white border-2 border-green-600 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/za.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">South Africa</p>
-                        <p class="text-xs text-gray-500">2018</p>
+                    <div class="gl-banner-right">
+                        <span class="gl-banner-quote">&ldquo;A progressive policy for a prosperous Kenya&rdquo;</span>
+                        <img src="https://flagcdn.com/w80/ke.png" alt="Kenya" style="width:46px;height:30px;object-fit:cover;border-radius:4px;border:2px solid rgba(255,255,255,0.6);">
                     </div>
                 </div>
-            </div>
 
-            <!-- Medical Cannabis Legal -->
-            <div class="mb-8">
-                <h3 class="text-lg font-black uppercase mb-4 flex items-center gap-2">
-                    <span class="w-6 h-6 bg-roots-red text-white flex items-center justify-center text-xs">+</span>
-                    Medical Cannabis Legal
-                </h3>
-                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-                    <div class="bg-white border-2 border-gray-300 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/il.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Israel</p>
+                <div class="gl-content">
+                    <!-- 1. Adult-Use Legalization Models -->
+                    <div>
+                        <div class="gl-cat-head">
+                            <span class="gl-cat-badge" style="background:#16a34a;color:#ffffff;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                            </span>
+                            <h3 class="gl-cat-title">Adult-Use Legalization Models (Commercial &amp; Private)</h3>
+                            <span class="gl-cat-line" style="background:#86efac;"></span>
+                        </div>
+                        <div class="gl-grid-6">
+                            <div class="gl-card mint">
+                                <img src="https://flagcdn.com/w80/ca.png" alt="Canada" class="gl-flag">
+                                <p class="gl-name">Canada</p>
+                                <p class="gl-sub">Commercial (2018)</p>
+                            </div>
+                            <div class="gl-card sky">
+                                <img src="https://flagcdn.com/w80/uy.png" alt="Uruguay" class="gl-flag">
+                                <p class="gl-name">Uruguay</p>
+                                <p class="gl-sub">Regulated (2013)</p>
+                            </div>
+                            <div class="gl-card mint">
+                                <img src="https://flagcdn.com/w80/de.png" alt="Germany" class="gl-flag">
+                                <p class="gl-name">Germany</p>
+                                <p class="gl-sub">Clubs &amp; Home (2024)</p>
+                            </div>
+                            <div class="gl-card sky">
+                                <img src="https://flagcdn.com/w80/mt.png" alt="Malta" class="gl-flag">
+                                <p class="gl-name">Malta</p>
+                                <p class="gl-sub">Clubs &amp; Home (2021)</p>
+                            </div>
+                            <div class="gl-card mint">
+                                <img src="https://flagcdn.com/w80/lu.png" alt="Luxembourg" class="gl-flag">
+                                <p class="gl-name">Luxembourg</p>
+                                <p class="gl-sub">Private Home (2023)</p>
+                            </div>
+                            <div class="gl-card sky">
+                                <img src="https://flagcdn.com/w80/za.png" alt="South Africa" class="gl-flag">
+                                <p class="gl-name">South Africa</p>
+                                <p class="gl-sub">Private Act (2024)</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="bg-white border-2 border-gray-300 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/au.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Australia</p>
+
+                    <!-- 2. Medical Cannabis Legal -->
+                    <div>
+                        <div class="gl-cat-head">
+                            <span class="gl-cat-badge" style="background:#dc2626;color:#ffffff;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3a1 1 0 0 0-1 1v4H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h4v4a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-4h4a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-4V4a1 1 0 0 0-1-1H9Z"/></svg>
+                            </span>
+                            <h3 class="gl-cat-title">Medical Cannabis Legal</h3>
+                            <span class="gl-cat-line" style="background:#fca5a5;"></span>
+                        </div>
+                        <div class="gl-grid-8">
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/il.png" alt="Israel" class="gl-flag-sm">
+                                <p class="gl-name">Israel</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/au.png" alt="Australia" class="gl-flag-sm">
+                                <p class="gl-name">Australia</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/gb.png" alt="UK" class="gl-flag-sm">
+                                <p class="gl-name">UK</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/it.png" alt="Italy" class="gl-flag-sm">
+                                <p class="gl-name">Italy</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/pl.png" alt="Poland" class="gl-flag-sm">
+                                <p class="gl-name">Poland</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/co.png" alt="Colombia" class="gl-flag-sm">
+                                <p class="gl-name">Colombia</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/nz.png" alt="New Zealand" class="gl-flag-sm">
+                                <p class="gl-name">New Zealand</p>
+                            </div>
+                            <div class="gl-card rose">
+                                <img src="https://flagcdn.com/w80/mx.png" alt="Mexico" class="gl-flag-sm">
+                                <p class="gl-name">Mexico</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="bg-white border-2 border-gray-300 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/gb.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">UK</p>
+
+                    <!-- 3. Hemp Legal (Industrial) -->
+                    <div>
+                        <div class="gl-cat-head">
+                            <span class="gl-cat-badge" style="background:#eab308;color:#1a1a1a;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v1.07a7.002 7.002 0 0 1 5.93 5.93H20a1 1 0 1 1 0 2h-1.07a7.002 7.002 0 0 1-5.93 5.93V19a1 1 0 1 1-2 0v-1.07a7.002 7.002 0 0 1-5.93-5.93H4a1 1 0 1 1 0-2h1.07A7.002 7.002 0 0 1 11 4.07V3a1 1 0 0 1 1-1Zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+                            </span>
+                            <h3 class="gl-cat-title">Hemp Legal (Industrial)</h3>
+                            <span class="gl-cat-line" style="background:#fde047;"></span>
+                        </div>
+                        <div class="gl-grid-8">
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/cn.png" alt="China" class="gl-flag-sm">
+                                <p class="gl-name">China</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/us.png" alt="USA" class="gl-flag-sm">
+                                <p class="gl-name">USA</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/fr.png" alt="France" class="gl-flag-sm">
+                                <p class="gl-name">France</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/ru.png" alt="Russia" class="gl-flag-sm">
+                                <p class="gl-name">Russia</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/in.png" alt="India" class="gl-flag-sm">
+                                <p class="gl-name">India</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/ro.png" alt="Romania" class="gl-flag-sm">
+                                <p class="gl-name">Romania</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/ua.png" alt="Ukraine" class="gl-flag-sm">
+                                <p class="gl-name">Ukraine</p>
+                            </div>
+                            <div class="gl-card amber">
+                                <img src="https://flagcdn.com/w80/nl.png" alt="Netherlands" class="gl-flag-sm">
+                                <p class="gl-name">Netherlands</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="bg-white border-2 border-gray-300 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/it.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Italy</p>
-                    </div>
-                    <div class="bg-white border-2 border-gray-300 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/pl.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Poland</p>
-                    </div>
-                    <div class="bg-white border-2 border-gray-300 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/co.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Colombia</p>
-                    </div>
-                    <div class="bg-white border-2 border-gray-300 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/nz.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">New Zealand</p>
-                    </div>
-                    <div class="bg-white border-2 border-gray-300 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/mx.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Mexico</p>
+
+                    <!-- 4. African Pioneers -->
+                    <div>
+                        <div class="gl-cat-head">
+                            <span class="gl-cat-badge" style="background:#E60000;color:#ffffff;">AF</span>
+                            <h3 class="gl-cat-title">African Pioneers</h3>
+                            <span class="gl-cat-line" style="background:#f87171;"></span>
+                        </div>
+                        <div class="gl-grid-6">
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/ls.png" alt="Lesotho" class="gl-flag">
+                                <p class="gl-name">Lesotho</p>
+                                <p class="gl-sub">1st in Africa</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/zw.png" alt="Zimbabwe" class="gl-flag">
+                                <p class="gl-name">Zimbabwe</p>
+                                <p class="gl-sub">Medical</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/mw.png" alt="Malawi" class="gl-flag">
+                                <p class="gl-name">Malawi</p>
+                                <p class="gl-sub">Hemp &amp; Medical</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/rw.png" alt="Rwanda" class="gl-flag">
+                                <p class="gl-name">Rwanda</p>
+                                <p class="gl-sub">Medical Export</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/ma.png" alt="Morocco" class="gl-flag">
+                                <p class="gl-name">Morocco</p>
+                                <p class="gl-sub">Medical (ANRAC)</p>
+                            </div>
+                            <div class="gl-card africa">
+                                <img src="https://flagcdn.com/w80/gh.png" alt="Ghana" class="gl-flag">
+                                <p class="gl-name">Ghana</p>
+                                <p class="gl-sub">Industrial Hemp</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Hemp Legal (Industrial) -->
-            <div class="mb-8">
-                <h3 class="text-lg font-black uppercase mb-4 flex items-center gap-2">
-                    <span class="w-6 h-6 bg-yellow-500 text-white flex items-center justify-center text-xs">🏭</span>
-                    Hemp Legal (Industrial)
-                </h3>
-                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-                    <div
-                        class="bg-white border-2 border-yellow-500 p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/cn.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">China</p>
+                <!-- Stats Summary -->
+                <div class="gl-stats-bar">
+                    <div class="border-l-4 border-green-600 pl-4">
+                        <p class="text-3xl font-black text-green-700" style="font-family:'Oswald',sans-serif;">50+</p>
+                        <p class="font-bold text-xs uppercase text-gray-600">Countries with Legal Hemp</p>
                     </div>
-                    <div
-                        class="bg-yellow-50 border-4 border-yellow-500 p-3 text-center hover:shadow-[4px_4px_0px_0px_#eab308] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/us.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">USA</p>
+                    <div class="border-l-4 border-gray-600 pl-4">
+                        <p class="text-3xl font-black text-gray-700" style="font-family:'Oswald',sans-serif;">40+</p>
+                        <p class="font-bold text-xs uppercase text-gray-600">Countries with Medical Cannabis</p>
                     </div>
-                    <div
-                        class="bg-yellow-50 border-4 border-yellow-500 p-3 text-center hover:shadow-[4px_4px_0px_0px_#eab308] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/fr.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">France</p>
+                    <div class="border-l-4 border-yellow-500 pl-4">
+                        <p class="text-3xl font-black text-yellow-600" style="font-family:'Oswald',sans-serif;">$50B+</p>
+                        <p class="font-bold text-xs uppercase text-gray-600">Global Cannabis Market</p>
                     </div>
-                    <div
-                        class="bg-yellow-50 border-4 border-yellow-500 p-3 text-center hover:shadow-[4px_4px_0px_0px_#eab308] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/ru.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Russia</p>
-                    </div>
-                    <div
-                        class="bg-yellow-50 border-4 border-yellow-500 p-3 text-center hover:shadow-[4px_4px_0px_0px_#eab308] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/in.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">India</p>
-                    </div>
-                    <div
-                        class="bg-yellow-50 border-4 border-yellow-500 p-3 text-center hover:shadow-[4px_4px_0px_0px_#eab308] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/ro.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Romania</p>
-                    </div>
-                    <div
-                        class="bg-yellow-50 border-4 border-yellow-500 p-3 text-center hover:shadow-[4px_4px_0px_0px_#eab308] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/ua.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Ukraine</p>
-                    </div>
-                    <div
-                        class="bg-yellow-50 border-4 border-yellow-500 p-3 text-center hover:shadow-[4px_4px_0px_0px_#eab308] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/nl.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-xs">Netherlands</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- African Pioneers -->
-            <div class="mb-8">
-                <h3 class="text-lg font-black uppercase mb-4 flex items-center gap-2">
-                    <span class="w-6 h-6 bg-roots-red text-white flex items-center justify-center text-xs">🌍</span>
-                    African Pioneers
-                </h3>
-                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                    <div class="bg-white border-2 border-roots-red p-3 text-center hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/ls.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Lesotho</p>
-                        <p class="text-xs text-gray-500">1st in Africa</p>
-                    </div>
-                    <div
-                        class="bg-red-50 border-4 border-roots-red p-3 text-center hover:shadow-[4px_4px_0px_0px_#E60000] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/zw.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Zimbabwe</p>
-                        <p class="text-xs text-gray-500">Medical</p>
-                    </div>
-                    <div
-                        class="bg-red-50 border-4 border-roots-red p-3 text-center hover:shadow-[4px_4px_0px_0px_#E60000] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/mw.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Malawi</p>
-                        <p class="text-xs text-gray-500">Hemp & Medical</p>
-                    </div>
-                    <div
-                        class="bg-red-50 border-4 border-roots-red p-3 text-center hover:shadow-[4px_4px_0px_0px_#E60000] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/rw.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Rwanda</p>
-                        <p class="text-xs text-gray-500">Medical Export</p>
-                    </div>
-                    <div
-                        class="bg-red-50 border-4 border-roots-red p-3 text-center hover:shadow-[4px_4px_0px_0px_#E60000] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/ma.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Morocco</p>
-                        <p class="text-xs text-gray-500">Medical 2021</p>
-                    </div>
-                    <div
-                        class="bg-red-50 border-4 border-roots-red p-3 text-center hover:shadow-[4px_4px_0px_0px_#E60000] hover:-translate-y-1 transition-all">
-                        <img src="https://flagcdn.com/w40/gh.png" alt=""
-                            class="w-10 h-6 mx-auto mb-2 object-cover border border-gray-300">
-                        <p class="font-black text-sm">Ghana</p>
-                        <p class="text-xs text-gray-500">Industrial Hemp</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stats Summary -->
-            <div class="bg-gray-100 border-4 border-roots-black p-6">
-                <div class="grid md:grid-cols-4 gap-6 text-center">
-                    <div class="border-l-4 border-green-600 pl-4 text-left">
-                        <p class="text-3xl font-black text-green-700">50+</p>
-                        <p class="font-bold text-sm text-gray-600">Countries with Legal Hemp</p>
-                    </div>
-                    <div class="border-l-4 border-gray-600 pl-4 text-left">
-                        <p class="text-3xl font-black text-gray-700">40+</p>
-                        <p class="font-bold text-sm text-gray-600">Countries with Medical Cannabis</p>
-                    </div>
-                    <div class="border-l-4 border-yellow-500 pl-4 text-left">
-                        <p class="text-3xl font-black text-yellow-600">$50B+</p>
-                        <p class="font-bold text-sm text-gray-600">Global Cannabis Market</p>
-                    </div>
-                    <div class="border-l-4 border-roots-red pl-4 text-left">
-                        <p class="text-3xl font-black text-roots-red">6</p>
-                        <p class="font-bold text-sm text-gray-600">African Countries Leading</p>
+                    <div class="border-l-4 border-roots-red pl-4">
+                        <p class="text-3xl font-black text-roots-red" style="font-family:'Oswald',sans-serif;">6+</p>
+                        <p class="font-bold text-xs uppercase text-gray-600">African Countries Leading</p>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Sources & References -->
-        <div class="mb-16">
+        <div id="cb-sources" class="mb-16 scroll-mt-24">
             <h2 class="text-sm font-black uppercase text-gray-500 tracking-widest mb-6">Sources & References</h2>
             <div class="bg-white border-4 border-roots-black">
                 <div class="bg-gray-100 text-roots-black px-6 py-4">
-                    <h3 class="font-black text-xl uppercase">📚 Data Sources & Citations</h3>
+                    <h3 class="font-black text-xl uppercase">Verified Data Sources &amp; Citations</h3>
                 </div>
                 <div class="p-6">
                     <p class="text-gray-700 mb-6">
@@ -1364,8 +1917,8 @@
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-green-600">•</span>
-                                    <span><strong>Colorado Department of Revenue</strong> — Marijuana Tax Data
-                                        (2014-2023)</span>
+                                    <span><strong>Colorado Department of Revenue (CDOR)</strong> — Official Marijuana Tax
+                                        Reports (2014–2025: $3.11B cumulative)</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-green-600">•</span>
@@ -1384,17 +1937,18 @@
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-roots-red">•</span>
-                                    <span><strong>Kenya Narcotic Drugs and Psychotropic Substances Act</strong>, Cap 245
-                                        (1994)</span>
+                                    <span><strong>Kenya Narcotic Drugs and Psychotropic Substances (Control) Act</strong>,
+                                        Cap 245 (1994, amended 2022)</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-roots-red">•</span>
-                                    <span><strong>U.S. Agricultural Improvement Act</strong> (2018 Farm Bill — Hemp
-                                        Definition)</span>
+                                    <span><strong>U.S. Agricultural Improvement Act</strong> (2018 Farm Bill — Industrial Hemp
+                                        &lt;0.3% THC)</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-roots-red">•</span>
-                                    <span><strong>EU Regulation 1307/2013</strong> — Hemp THC Limits (&lt;0.2%)</span>
+                                    <span><strong>EU Regulation (EU) 2021/2115</strong> — Raised EU Industrial Hemp THC
+                                        Limit to &lt;0.3% (effective 2023)</span>
                                 </li>
                             </ul>
                         </div>
@@ -1429,18 +1983,18 @@
                             <ul class="space-y-2 text-sm">
                                 <li class="flex items-start gap-2">
                                     <span class="text-yellow-600">•</span>
-                                    <span><strong>Lesotho Ministry of Health</strong> — Cannabis Licensing Framework
-                                        (2017)</span>
+                                    <span><strong>Lesotho Ministry of Health</strong> — Medical Cannabis Licensing Framework
+                                        (2017) &amp; 2025 Amendment Regulations</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-yellow-600">•</span>
-                                    <span><strong>South Africa Constitutional Court</strong> — Cannabis
-                                        Decriminalization Ruling (2018)</span>
+                                    <span><strong>South Africa Cannabis for Private Purposes Act</strong> (Signed May 2024,
+                                        codifying 2018 Constitutional Court ruling)</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-yellow-600">•</span>
-                                    <span><strong>African Business Magazine</strong> — "Africa's Green Rush" Feature
-                                        (2022)</span>
+                                    <span><strong>Morocco ANRAC (Law 13-21)</strong> — National Agency for the Regulation of
+                                        Medical &amp; Industrial Cannabis Activities</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-yellow-600">•</span>
@@ -1479,6 +2033,7 @@
                 </a>
             </div>
         </div>
+    </div>
 
         {% elif item.slug == 'hemp-industry' %}
         <!-- SPECIAL HEMP INDUSTRY PAGE LAYOUT -->
