@@ -29,7 +29,7 @@ from .legal_views import (
 )
 from .tribe_views import tribes, tribe_detail
 from .dashboard_views import dashboard, dashboard_callback
-from .contact_views import contact, subscribe
+from .contact_views import contact, newsletter_form, subscribe
 
 __all__ = [
     'home',
@@ -47,6 +47,7 @@ __all__ = [
     'dashboard_callback',
     'cannabis_country_detail',
     'contact',
+    'newsletter_form',
     'subscribe',
     'blog_list',
     'blog_detail',

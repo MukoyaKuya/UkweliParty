@@ -14,6 +14,12 @@ body {
   font-family: var(--font-family-sans-serif) !important;
 }
 
+/* Bold text throughout the left sidebar navigation */
+#nav-sidebar-inner a,
+#nav-sidebar-inner h2 {
+  font-weight: 700 !important;
+}
+
 /* Keep the brand font for identity, but subtle */
 .sidebar-brand-text,
 .brand-text {

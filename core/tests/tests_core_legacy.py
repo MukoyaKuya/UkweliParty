@@ -239,10 +239,17 @@ class GatePassPDFTest(TestCase):
         )
 
     def test_download_gate_pass_triggers_task(self):
-        """GET gate-pass URL returns 200 with processing template."""
+        """POST gate-pass URL returns 200 with processing template."""
         url = reverse('download_gate_pass', args=[self.event.uuid])
-        response = self.client.get(url)
+        response = self.client.post(url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'core/gate_pass_processing.html')
         self.assertContains(response, "Processing transaction")
+
+    def test_download_gate_pass_rejects_get(self):
+        """GET must not create a gate pass (no writes on safe methods)."""
+        url = reverse('download_gate_pass', args=[self.event.uuid])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 405)
+        self.assertFalse(self.event.passes.exists())
 

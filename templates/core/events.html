@@ -274,9 +274,11 @@
 
         <!-- Footer -->
         <div class="border-t-4 border-roots-black p-4">
-            <a id="rsvp-download-btn" href="#"
-                class="brutal-btn w-full text-xl hover:bg-roots-black hover:text-white flex items-center justify-center gap-3">
-                TUTAONANA
+            <form id="rsvp-gate-pass-form" method="post" action="">
+                {% csrf_token %}
+                <button type="submit" id="rsvp-download-btn"
+                    class="brutal-btn w-full text-xl hover:bg-roots-black hover:text-white flex items-center justify-center gap-3">
+                    TUTAONANA
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                     stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -284,7 +286,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M12 18a3.75 3.75 0 0 0 .495-7.468 5.99 5.99 0 0 0-1.925 3.547 5.975 5.975 0 0 1-2.133-1.001A3.75 3.75 0 0 0 12 18Z" />
                 </svg>
-            </a>
+                </button>
+            </form>
         </div>
 
         <!-- Decorative corners -->
@@ -317,7 +320,7 @@
         document.getElementById('rsvp-time').textContent = time;
 
         // Set download link
-        document.getElementById('rsvp-download-btn').href = "/events/" + eventUuid + "/gate-pass/";
+        document.getElementById('rsvp-gate-pass-form').action = "/events/" + eventUuid + "/gate-pass/";
 
         // Show modal
         var modal = document.getElementById('rsvp-modal');
