@@ -73,6 +73,7 @@ urlpatterns += [
     path('resources/', core_views.resources, name='resources'),
     path('analytics/', core_views.dashboard, name='dashboard'),
     path('contact/', core_views.contact, name='contact'),
+    path('newsletter-form/', core_views.newsletter_form, name='newsletter_form'),
     path('subscribe/', core_views.subscribe, name='subscribe'),
     
     # Blog/News

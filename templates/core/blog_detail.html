@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static cropping thumbnail %}
+{% load static cropping thumbnail sanitize_extras %}
 
 {% block title %}{{ post.title }} - Roots Party News{% endblock %}
 
@@ -128,9 +128,10 @@
                 "{{ post.excerpt }}"
             </p>
             
-            <div class="font-medium text-gray-800 dossier-content leading-relaxed">
-                {{ post.content|linebreaks }}
+            <div class="font-medium text-gray-800 dossier-content rp-editorial-body leading-relaxed">
+                {{ post.content|article_body }}
             </div>
+            {% include 'partials/core/editorial_styles.html' %}
             
             <!-- Stamp -->
             <div class="mt-12 flex justify-end">

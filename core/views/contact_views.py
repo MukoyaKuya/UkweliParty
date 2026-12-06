@@ -86,6 +86,18 @@ View all messages at: /admin/core/contactmessage/
     return render(request, 'core/contact.html', {'form': form, 'success': success})
 
 
+def newsletter_form(request):
+    """
+    Return the footer newsletter form with a freshly issued CSRF token.
+
+    Pages that use ``cache_page`` must not embed the form directly: the cached
+    HTML would carry a token with no matching cookie, so a cache-warm visitor's
+    POST would fail CSRF validation. The page loads this never-cached partial
+    instead.
+    """
+    return render(request, 'partials/newsletter_form.html')
+
+
 @ratelimit(key=ratelimit_client_ip, rate='5/m', method='POST', block=True)
 def subscribe(request):
     """Newsletter subscription view (HTMX)."""

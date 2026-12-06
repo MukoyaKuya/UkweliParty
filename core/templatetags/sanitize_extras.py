@@ -1,5 +1,8 @@
+import re
+
 import bleach
 from django import template
+from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
 
@@ -21,6 +24,8 @@ ALLOWED_ATTRIBUTES = {
 
 ALLOWED_PROTOCOLS = ['http', 'https', 'mailto']
 
+_HTML_BLOCK_RE = re.compile(r'<\s*(p|h[1-6]|ul|ol|div|blockquote|table)\b', re.IGNORECASE)
+
 
 @register.filter
 def sanitize_html(value):
@@ -32,3 +37,37 @@ def sanitize_html(value):
         strip=True,
     )
     return mark_safe(cleaned)
+
+
+def _is_subheading(line):
+    """Short standalone lines without terminal punctuation become subheadings."""
+    if len(line) > 80 or len(line.split()) > 12:
+        return False
+    return not line.endswith(('.', ',', ';', ':', '!', '”', '"'))
+
+
+@register.filter
+def article_body(value):
+    """Render article content as proper paragraphs and subheadings.
+
+    - Rich HTML content (e.g. from CKEditor) is sanitized and rendered as-is.
+    - Plain text: each non-empty line becomes its own <p>; short title-like
+      lines become <h3 class="article-subheading">. Text is HTML-escaped.
+    """
+    if not value:
+        return ''
+    text = str(value)
+    if _HTML_BLOCK_RE.search(text):
+        return sanitize_html(text)
+
+    text = text.replace('\r\n', '\n').replace('\r', '\n')
+    parts = []
+    for raw in text.split('\n'):
+        line = raw.strip()
+        if not line:
+            continue
+        if _is_subheading(line):
+            parts.append(f'<h3 class="article-subheading">{escape(line)}</h3>')
+        else:
+            parts.append(f'<p>{escape(line)}</p>')
+    return mark_safe('\n'.join(parts))
