@@ -2,17 +2,64 @@
 
 
 {% block content %}
-<div class="mt-8 mb-24 space-y-16">
-    
+<div class="rp-manifesto-page mt-8 mb-24 space-y-16">
+    <style>
+        .rp-manifesto-page {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+        @media (max-width: 767px) {
+            .rp-manifesto-hero-title {
+                font-size: clamp(2.6rem, 13vw, 4.25rem) !important;
+            }
+            .rp-manifesto-hero-pill {
+                padding: 6px 16px !important;
+                max-width: 100%;
+            }
+            .rp-manifesto-agenda-text {
+                font-size: 1.15rem !important;
+                padding: 6px 18px !important;
+            }
+            .rp-manifesto-grid-wrap {
+                padding-left: 2px !important;
+                padding-right: 2px !important;
+            }
+            .rp-manifesto-card {
+                padding: 28px 18px 20px !important;
+            }
+            .rp-manifesto-card-title {
+                font-size: 1.75rem !important;
+            }
+            .rp-manifesto-num {
+                top: -16px !important;
+                left: 12px !important;
+                width: 44px !important;
+                height: 44px !important;
+            }
+            .rp-manifesto-num span {
+                font-size: 1.35rem !important;
+            }
+            .rp-manifesto-rev {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 4px !important;
+            }
+            #hemp-earnings {
+                font-size: clamp(1.75rem, 8vw, 3rem) !important;
+                word-break: break-word;
+            }
+        }
+    </style>
+
     <header class="text-center relative py-8 border-b-8 border-roots-black">
         <!-- Decorative bg noise/pattern could go here -->
-        <h1 class="text-7xl md:text-9xl font-black uppercase tracking-tighter leading-none mb-5 relative z-10">
+        <h1 class="rp-manifesto-hero-title text-7xl md:text-9xl font-black uppercase tracking-tighter leading-none mb-5 relative z-10">
             ROOTS<br>
-            <span class="text-white bg-roots-red px-6 py-2 transform -rotate-2 inline-block rounded-lg shadow-[3px_3px_0px_0px_#1a1a1a] border-4 border-roots-black">Manifesto</span>
+            <span class="rp-manifesto-hero-pill text-white bg-roots-red px-6 py-2 transform -rotate-2 inline-block rounded-lg shadow-[3px_3px_0px_0px_#1a1a1a] border-4 border-roots-black">Manifesto</span>
         </h1>
         <div class="flex flex-col items-center gap-5 mt-4">
-            <div class="inline-block bg-white border-4 border-roots-black p-2 transform rotate-1 rounded-lg">
-                <p class="text-2xl font-bold uppercase tracking-widest px-8 py-2 border-2 border-roots-black border-dashed rounded-md">
+            <div class="inline-block bg-white border-4 border-roots-black p-2 transform rotate-1 rounded-lg max-w-full">
+                <p class="rp-manifesto-agenda-text text-2xl font-bold uppercase tracking-widest px-8 py-2 border-2 border-roots-black border-dashed rounded-md">
                     Our 10-Point Agenda
                 </p>
             </div>
@@ -31,20 +78,20 @@
 
 
     <!-- The 10 Points Grid -->
-    <div class="max-w-7xl mx-auto px-4">
+    <div class="rp-manifesto-grid-wrap max-w-7xl mx-auto px-4">
         <div class="grid md:grid-cols-2 gap-8 md:gap-12">
             {% for item in items %}
-            <a href="/manifesto/{{ item.slug }}/" class="block group relative">
+            <a href="/manifesto/{{ item.slug }}/" class="block group relative min-w-0">
                 <!-- Connector Line for visual flow (optional, maybe too much clutter) -->
                 
-                <article class="h-full border-4 border-roots-black bg-white p-8 relative rounded-lg shadow-[3px_3px_0px_0px_#1a1a1a] transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:shadow-[3px_3px_0px_0px_#E60000]">
+                <article class="rp-manifesto-card h-full border-4 border-roots-black bg-white p-8 relative rounded-lg shadow-[3px_3px_0px_0px_#1a1a1a] transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:shadow-[3px_3px_0px_0px_#E60000]">
                     
                     <!-- Number Badge -->
-                    <div class="absolute -top-6 -left-6 w-16 h-16 bg-roots-black text-white border-4 border-white flex items-center justify-center transform -rotate-6 rounded-lg shadow-md z-10 group-hover:bg-roots-red group-hover:rotate-0 transition-all">
+                    <div class="rp-manifesto-num absolute -top-6 -left-6 w-16 h-16 bg-roots-black text-white border-4 border-white flex items-center justify-center transform -rotate-6 rounded-lg shadow-md z-10 group-hover:bg-roots-red group-hover:rotate-0 transition-all">
                         <span class="font-black text-3xl">{{ forloop.counter }}</span>
                     </div>
 
-                    <h2 class="text-4xl font-black uppercase mb-6 leading-tight group-hover:underline decoration-4 underline-offset-4 decoration-roots-red">
+                    <h2 class="rp-manifesto-card-title text-4xl font-black uppercase mb-6 leading-tight group-hover:underline decoration-4 underline-offset-4 decoration-roots-red">
                         {{ item.title }}
                     </h2>
                     
@@ -53,9 +100,9 @@
                     </p>
                     
                     {% if item.target_revenue %}
-                    <div class="mt-auto bg-gray-100 border-2 border-roots-black p-3 flex justify-between items-center rounded-md group-hover:bg-roots-black group-hover:text-roots-green transition-colors">
-                        <span class="text-xs font-black uppercase text-gray-500 group-hover:text-gray-400">Projected Revenue:</span>
-                        <span class="font-mono font-black text-lg">{{ item.target_revenue }}</span>
+                    <div class="rp-manifesto-rev mt-auto bg-gray-100 border-2 border-roots-black p-3 flex justify-between items-center gap-3 rounded-md group-hover:bg-roots-black group-hover:text-roots-green transition-colors">
+                        <span class="text-xs font-black uppercase text-gray-500 group-hover:text-gray-400 shrink-0">Projected Revenue:</span>
+                        <span class="font-mono font-black text-base md:text-lg">{{ item.target_revenue }}</span>
                     </div>
                     {% endif %}
                     

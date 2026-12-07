@@ -27,6 +27,7 @@ import django
 # -------------------------------------------------------------
 
 from core import views as core_views
+from core.views import mastercheck_views
 from users import views as user_views
 from finance import views as finance_views
 from aspirants import views as aspirants_views
@@ -72,6 +73,11 @@ urlpatterns += [
     path('shop/', include('commerce.urls')),
     path('resources/', core_views.resources, name='resources'),
     path('analytics/', core_views.dashboard, name='dashboard'),
+    path('mastercheck/', mastercheck_views.mastercheck_dashboard, name='mastercheck_dashboard'),
+    path('mastercheck/issue/<int:pk>/', mastercheck_views.mastercheck_issue_detail, name='mastercheck_issue_detail'),
+    path('mastercheck/issue/<int:pk>/action/', mastercheck_views.mastercheck_issue_action, name='mastercheck_issue_action'),
+    path('mastercheck/test-error/', mastercheck_views.mastercheck_test_error, name='mastercheck_test_error'),
+    path('mastercheck/prune/', mastercheck_views.mastercheck_prune, name='mastercheck_prune'),
     path('contact/', core_views.contact, name='contact'),
     path('newsletter-form/', core_views.newsletter_form, name='newsletter_form'),
     path('subscribe/', core_views.subscribe, name='subscribe'),

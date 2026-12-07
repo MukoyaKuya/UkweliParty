@@ -31,3 +31,21 @@ class CacheStatsMiddleware(MiddlewareMixin):
                 response['X-Cache-Hit-Rate'] = stats.get('hit_rate', 'N/A')
         
         return response
+
+
+class ErrorMonitoringMiddleware(MiddlewareMixin):
+    """
+    MasterCheck middleware — captures unhandled exceptions automatically
+    (skipping expected 404/PermissionDenied noise) without ever breaking requests.
+    """
+
+    def process_exception(self, request, exception):
+        from django.core.exceptions import PermissionDenied
+        from django.http import Http404
+
+        if isinstance(exception, (Http404, PermissionDenied)):
+            return None
+
+        from core.monitoring import capture_exception
+        capture_exception(exception, request=request, level="error", status_code=500)
+        return None

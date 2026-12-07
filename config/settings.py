@@ -332,6 +332,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     
     'core.middleware.CacheStatsMiddleware',  # Cache performance monitoring
+    'core.middleware.ErrorMonitoringMiddleware',  # MasterCheck Sentry-like error tracking
     'django_htmx.middleware.HtmxMiddleware',
 ]
 
@@ -577,6 +578,11 @@ UNFOLD = {
                         "title": "Analytics",
                         "icon": "analytics",
                         "link": "/analytics/",
+                    },
+                    {
+                        "title": "MasterCheck",
+                        "icon": "bug_report",
+                        "link": "/mastercheck/",
                     },
                 ],
             },

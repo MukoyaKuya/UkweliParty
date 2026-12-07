@@ -5,6 +5,7 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 from .models import Leader, LeaderImage, ManifestoItem, ManifestoEvidence, GalleryPost, PostImage, Event, Resource, ContactMessage, BlogPost, County, PageContent, HomeVideo, GatePass, NewsletterSubscriber, CarouselImage, Constituency, FloatingImage, Splash, Tribe
 from .models_site_settings import SiteSettings
+from .models_monitoring import ErrorEvent, ErrorIssue
 
 class LeaderImageInline(TabularInline):
     model = LeaderImage
@@ -159,6 +160,7 @@ from .utils.image_processing import crop_image
 
 # Import SiteSettings after models are loaded
 from .models_site_settings import SiteSettings
+from .models_monitoring import ErrorEvent, ErrorIssue
 
 @admin.register(BlogPost)
 class BlogPostAdmin(ImageCroppingMixin, ModelAdmin):
@@ -404,3 +406,44 @@ class TribeAdmin(ImageCroppingMixin, ModelAdmin):
             'classes': ('tab-content',)
         }),
     )
+
+
+
+class ErrorEventInline(TabularInline):
+    model = ErrorEvent
+    extra = 0
+    can_delete = False
+    readonly_fields = ('timestamp', 'method', 'path', 'status_code', 'user', 'ip_address', 'release')
+    fields = ('timestamp', 'method', 'path', 'status_code', 'user', 'ip_address', 'release')
+    max_num = 15
+
+
+@admin.register(ErrorIssue)
+class ErrorIssueAdmin(ModelAdmin):
+    list_display = ('exception_type', 'level', 'status', 'occurrence_count', 'culprit', 'last_seen', 'open_in_mastercheck')
+    list_filter = ('status', 'level')
+    search_fields = ('exception_type', 'message', 'culprit', 'fingerprint')
+    readonly_fields = ('fingerprint', 'first_seen', 'last_seen', 'occurrence_count', 'resolved_at', 'resolved_by')
+    inlines = [ErrorEventInline]
+    actions = ['action_mark_resolved', 'action_mark_ignored', 'action_mark_unresolved']
+
+    @display(description="MasterCheck")
+    def open_in_mastercheck(self, obj):
+        url = reverse('mastercheck_issue_detail', args=[obj.pk])
+        return mark_safe(
+            f'<a href="{url}" style="background:#E60000;color:#fff;padding:4px 10px;'
+            f'border-radius:6px;font-weight:700;font-size:12px;text-decoration:none;">Inspect &rarr;</a>'
+        )
+
+    @admin.action(description="Mark selected issues as Resolved")
+    def action_mark_resolved(self, request, queryset):
+        for issue in queryset:
+            issue.mark_resolved(user=request.user)
+
+    @admin.action(description="Mark selected issues as Ignored")
+    def action_mark_ignored(self, request, queryset):
+        queryset.update(status='ignored')
+
+    @admin.action(description="Reopen selected issues as Unresolved")
+    def action_mark_unresolved(self, request, queryset):
+        queryset.update(status='unresolved', resolved_at=None, resolved_by=None)

@@ -1,0 +1,298 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ issue.exception_type }} — MasterCheck</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0b0f19;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        a { color: inherit; text-decoration: none; }
+        .mc-topbar {
+            background: #111827;
+            border-bottom: 2px solid #E60000;
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .mc-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #f8fafc;
+            cursor: pointer;
+        }
+        .mc-btn:hover { background: #334155; }
+        .mc-btn-green { background: #15803d; border-color: #15803d; }
+        .mc-btn-green:hover { background: #166534; }
+        .mc-btn-red { background: #E60000; border-color: #E60000; }
+        .mc-btn-red:hover { background: #b91c1c; }
+        .mc-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 20px 64px;
+        }
+        .mc-flash {
+            background: #1e293b;
+            border-left: 4px solid #22c55e;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .mc-card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .mc-pill {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .mc-pill-critical { background: #7f1d1d; color: #fecaca; }
+        .mc-pill-error { background: rgba(230, 0, 0, 0.22); color: #f87171; }
+        .mc-pill-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .mc-pill-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .mc-pill-unresolved { background: rgba(230, 0, 0, 0.18); color: #fca5a5; }
+        .mc-pill-resolved { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+        .mc-pill-ignored { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+        .mc-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .mc-h2 {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        .mc-frame {
+            background: #0b0f19;
+            border: 1px solid #1e293b;
+            border-left: 3px solid #334155;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+        }
+        .mc-frame.is-app {
+            border-left-color: #E60000;
+            background: #141926;
+        }
+        .mc-frame-loc { color: #94a3b8; margin-bottom: 4px; }
+        .mc-frame-loc strong { color: #f8fafc; }
+        .mc-frame-code { color: #fde68a; white-space: pre-wrap; word-break: break-all; }
+        .mc-pre {
+            background: #050810;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+            color: #e2e8f0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 460px;
+        }
+        .mc-kv {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 8px 12px;
+            font-size: 13px;
+            padding: 6px 0;
+            border-bottom: 1px solid #1f2937;
+        }
+        .mc-kv:last-child { border-bottom: none; }
+        .mc-k { color: #94a3b8; font-weight: 700; }
+        .mc-v { color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+        .mc-event-link {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #0b0f19;
+            border: 1px solid #1e293b;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+        .mc-event-link.is-active {
+            border-color: #E60000;
+            background: #1a1219;
+        }
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            background: #0b0f19;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 900px) {
+            .mc-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="mc-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <a href="{% url 'mastercheck_dashboard' %}" class="mc-btn">&larr; All Issues</a>
+            <span style="font-weight:900;letter-spacing:0.04em;">ROOTS <span style="color:#E60000;">MASTERCHECK</span></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            {% if issue.status != 'resolved' %}
+            <form method="post" action="{% url 'mastercheck_issue_action' issue.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="resolve">
+                <button type="submit" class="mc-btn mc-btn-green">Mark Resolved</button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'mastercheck_issue_action' issue.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reopen">
+                <button type="submit" class="mc-btn">Reopen Issue</button>
+            </form>
+            {% endif %}
+            {% if issue.status != 'ignored' %}
+            <form method="post" action="{% url 'mastercheck_issue_action' issue.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="ignore">
+                <button type="submit" class="mc-btn">Ignore</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{% url 'mastercheck_issue_action' issue.pk %}" onsubmit="return confirm('Delete this issue and all its events?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <button type="submit" class="mc-btn mc-btn-red">Delete</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="mc-wrap">
+        {% if messages %}
+            {% for msg in messages %}
+            <div class="mc-flash">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Header Card -->
+        <section class="mc-card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;">
+                <span class="mc-pill mc-pill-{{ issue.level }}">{{ issue.level }}</span>
+                <span class="mc-pill mc-pill-{{ issue.status }}">{{ issue.status }}</span>
+                <span style="font-size:12px;color:#94a3b8;font-family:monospace;">Fingerprint: {{ issue.fingerprint|slice:":12" }}</span>
+            </div>
+            <h1 style="font-size:24px;font-weight:900;color:#ffffff;margin-bottom:6px;">{{ issue.exception_type }}</h1>
+            <p style="font-size:15px;color:#cbd5e1;margin-bottom:12px;">{{ issue.message }}</p>
+            <div style="font-size:12px;color:#94a3b8;font-family:monospace;">
+                Culprit: <strong style="color:#f8fafc;">{{ issue.culprit|default:"system" }}</strong>
+                &bull; Occurrences: <strong style="color:#f8fafc;">{{ issue.occurrence_count }}</strong>
+                &bull; First seen: {{ issue.first_seen|date:"Y-m-d H:i:s" }}
+                &bull; Last seen: {{ issue.last_seen|date:"Y-m-d H:i:s" }}
+            </div>
+        </section>
+
+        <div class="mc-grid">
+            <div>
+                {% if selected_event %}
+                <!-- Stack Frames -->
+                {% if selected_event.frames %}
+                <section class="mc-card">
+                    <div class="mc-h2">Stack Trace (App Frames Highlighted)</div>
+                    {% for frame in selected_event.frames %}
+                    <div class="mc-frame{% if frame.in_app %} is-app{% endif %}">
+                        <div class="mc-frame-loc">
+                            <strong>{{ frame.file }}</strong>:{{ frame.line }} in <strong>{{ frame.function }}</strong>
+                            {% if frame.in_app %}<span class="mc-pill mc-pill-error" style="margin-left:6px;">In App</span>{% endif %}
+                        </div>
+                        {% if frame.code %}
+                        <div class="mc-frame-code">{{ frame.code }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </section>
+                {% endif %}
+
+                <!-- Raw Traceback -->
+                {% if selected_event.traceback %}
+                <section class="mc-card">
+                    <div class="mc-h2">Full Python Traceback</div>
+                    <pre class="mc-pre">{{ selected_event.traceback }}</pre>
+                </section>
+                {% endif %}
+
+                <!-- Request Context -->
+                <section class="mc-card">
+                    <div class="mc-h2">Request &amp; Environment Context (Secrets Scrubbed)</div>
+                    <div class="mc-kv"><div class="mc-k">Event ID</div><div class="mc-v">{{ selected_event.event_id }}</div></div>
+                    <div class="mc-kv"><div class="mc-k">HTTP</div><div class="mc-v">{{ selected_event.method|default:"—" }} {{ selected_event.path|default:"—" }}{% if selected_event.query_string %}?{{ selected_event.query_string }}{% endif %} ({{ selected_event.status_code }})</div></div>
+                    <div class="mc-kv"><div class="mc-k">User</div><div class="mc-v">{% if selected_event.user %}{{ selected_event.user.username }} (id={{ selected_event.user.pk }}){% else %}Anonymous{% endif %}</div></div>
+                    <div class="mc-kv"><div class="mc-k">IP Address</div><div class="mc-v">{{ selected_event.ip_address|default:"—" }}</div></div>
+                    <div class="mc-kv"><div class="mc-k">Release</div><div class="mc-v">{{ selected_event.release|default:"—" }}</div></div>
+                    <div class="mc-kv"><div class="mc-k">User-Agent</div><div class="mc-v">{{ selected_event.user_agent|default:"—" }}</div></div>
+                    {% if selected_event.request_data %}
+                    <div class="mc-kv"><div class="mc-k">Params / Body</div><div class="mc-v">{{ selected_event.request_data }}</div></div>
+                    {% endif %}
+                    {% if selected_event.extra %}
+                    <div class="mc-kv"><div class="mc-k">Extra Data</div><div class="mc-v">{{ selected_event.extra }}</div></div>
+                    {% endif %}
+                </section>
+                {% endif %}
+            </div>
+
+            <!-- Right Column: Notes & Event Timeline -->
+            <div>
+                <section class="mc-card">
+                    <div class="mc-h2">Investigation Notes</div>
+                    <form method="post" action="{% url 'mastercheck_issue_action' issue.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="save_notes">
+                        <textarea name="notes" placeholder="Add root-cause notes, commit SHA, or fix details…">{{ issue.notes }}</textarea>
+                        <button type="submit" class="mc-btn">Save Notes</button>
+                    </form>
+                </section>
+
+                <section class="mc-card">
+                    <div class="mc-h2">Recent Occurrences ({{ events|length }})</div>
+                    {% for ev in events %}
+                    <a href="?event={{ ev.event_id }}" class="mc-event-link{% if selected_event and ev.pk == selected_event.pk %} is-active{% endif %}">
+                        <div style="font-weight:700;color:#f8fafc;">{{ ev.timestamp|date:"Y-m-d H:i:s" }}</div>
+                        <div style="color:#94a3b8;font-family:monospace;">{{ ev.method|default:"SYS" }} {{ ev.path|default:"system"|truncatechars:42 }}</div>
+                    </a>
+                    {% endfor %}
+                </section>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
