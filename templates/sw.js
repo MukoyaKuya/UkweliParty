@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roots-party-v6';
+const CACHE_NAME = 'roots-party-v7';
 const OFFLINE_URL = '/offline/';
 // Never served from Cache Storage: these responses carry CSRF tokens that must
 // match the visitor's current cookie, so they must always come from the network.
@@ -10,6 +10,9 @@ const CORE_ASSETS = [
   '/static/css/output.css?v=20261205-1',
   '/static/fonts/oswald-latin.woff2',
   '/static/fonts/oswald-latin-ext.woff2',
+  '/static/vendor/htmx/htmx.min.js',
+  '/static/vendor/leaflet/leaflet.css',
+  '/static/vendor/leaflet/leaflet.js',
   '/static/js/app.js',
   '/static/images/favicon.png',
   '/static/images/logo-192.png',
@@ -46,6 +49,9 @@ self.addEventListener('fetch', event => {
   // Let the browser handle cross-origin requests (Google Fonts, CDNs, etc.)
   // directly so the service worker's connect-src CSP never blocks them.
   if (url.origin !== self.location.origin) return;
+
+  // Never intercept /media/ uploads/thumbnails or large /static/geojson/ boundaries
+  if (url.pathname.startsWith('/media/') || url.pathname.startsWith('/static/geojson/')) return;
 
   if (NEVER_CACHE.some(path => url.pathname.startsWith(path))) {
     event.respondWith(fetch(event.request));

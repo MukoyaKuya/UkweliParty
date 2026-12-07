@@ -108,5 +108,5 @@ class ManifestoBriefsAndUITests(TestCase):
         sw = self.client.get("/sw.js")
         self.assertEqual(sw.status_code, 200)
         sw_text = sw.content.decode()
-        self.assertIn("roots-party-v6", sw_text)
+        self.assertIn("roots-party-v7", sw_text)
         self.assertIn("url.origin !== self.location.origin", sw_text)
