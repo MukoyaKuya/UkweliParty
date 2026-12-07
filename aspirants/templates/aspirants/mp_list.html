@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="py-12 bg-white dark:bg-zinc-900 border-b border-black">
+<div class="py-12 bg-white border-b border-black">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header Box -->
         <div class="border-4 border-roots-black bg-white shadow-[8px_8px_0px_0px_#E60000] p-8 mb-8">
@@ -30,12 +30,12 @@
     </div>
 </div>
 
-<div class="py-12 bg-zinc-50 dark:bg-black min-h-screen">
+<div class="py-12 bg-zinc-50 min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for county in counties %}
             <a href="{% url 'aspirants:mp_county_detail' county.slug %}" class="block group">
-                <div class="bg-white dark:bg-zinc-900 border-2 border-black p-6 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transition-all duration-200 h-full flex flex-col justify-between relative">
+                <div class="bg-white border-2 border-black p-6 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transition-all duration-200 h-full flex flex-col justify-between relative">
                     {% if county.aspirant_count > 0 %}
                     <div class="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 uppercase">
                         {{ county.aspirant_count }} Aspirant{% if county.aspirant_count > 1 %}s{% endif %}
@@ -53,7 +53,7 @@
                     
                     <div class="border-t border-black pt-4 flex justify-between items-center">
                         <span class="font-bold text-red-600 group-hover:underline">VIEW CONSTITUENCIES &rarr;</span>
-                        <span class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded">
+                        <span class="text-xs font-mono bg-zinc-100 px-2 py-1 rounded">
                             {{ county.constituencies.count }} Constituencies
                         </span>
                     </div>
