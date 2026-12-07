@@ -6,6 +6,7 @@ from django.utils.text import slugify
 from django_ckeditor_5.fields import CKEditor5Field
 from image_cropping import ImageRatioField
 from .models_splash import Splash
+from .models_monitoring import ErrorEvent, ErrorIssue
 
 class Leader(models.Model):
     name = models.CharField(max_length=100)

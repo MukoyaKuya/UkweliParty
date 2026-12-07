@@ -1,0 +1,435 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MasterCheck — Roots Party Error & Health Monitor</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0b0f19;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        a { color: inherit; text-decoration: none; }
+        .mc-topbar {
+            background: #111827;
+            border-bottom: 2px solid #E60000;
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        .mc-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .mc-brand-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+        }
+        .mc-brand-dot.is-alert {
+            background: #E60000;
+            box-shadow: 0 0 10px #E60000;
+        }
+        .mc-brand h1 {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+        .mc-brand h1 span { color: #E60000; }
+        .mc-brand-sub {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        .mc-top-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .mc-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #f8fafc;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .mc-btn:hover { background: #334155; border-color: #64748b; }
+        .mc-btn-red {
+            background: #E60000;
+            border-color: #E60000;
+            color: #ffffff;
+        }
+        .mc-btn-red:hover { background: #b91c1c; border-color: #b91c1c; }
+        .mc-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 20px 64px;
+        }
+        .mc-flash {
+            background: #1e293b;
+            border-left: 4px solid #22c55e;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .mc-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .mc-kpi {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-top: 3px solid #334155;
+            border-radius: 12px;
+            padding: 18px 20px;
+        }
+        .mc-kpi.is-red { border-top-color: #E60000; }
+        .mc-kpi.is-amber { border-top-color: #f59e0b; }
+        .mc-kpi.is-green { border-top-color: #22c55e; }
+        .mc-kpi.is-blue { border-top-color: #3b82f6; }
+        .mc-kpi-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .mc-kpi-val {
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+        .mc-health-bar {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 24px;
+        }
+        .mc-section-title {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mc-health-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+        }
+        .mc-health-item {
+            background: #0b0f19;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .mc-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .mc-pill-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+        .mc-pill-fail { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .mc-pill-critical { background: #7f1d1d; color: #fecaca; }
+        .mc-pill-error { background: rgba(230, 0, 0, 0.22); color: #f87171; }
+        .mc-pill-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .mc-pill-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .mc-pill-unresolved { background: rgba(230, 0, 0, 0.18); color: #fca5a5; }
+        .mc-pill-resolved { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+        .mc-pill-ignored { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+        .mc-filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .mc-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .mc-tab {
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #111827;
+            border: 1px solid #1f2937;
+            color: #94a3b8;
+        }
+        .mc-tab.is-active {
+            background: #E60000;
+            border-color: #E60000;
+            color: #ffffff;
+        }
+        .mc-search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .mc-input, .mc-select {
+            background: #111827;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+        .mc-input { min-width: 240px; }
+        .mc-list {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .mc-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #1f2937;
+            align-items: center;
+            transition: background 0.12s ease;
+        }
+        .mc-row:last-child { border-bottom: none; }
+        .mc-row:hover { background: #161f33; }
+        .mc-issue-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .mc-exc-type {
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .mc-exc-msg {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            word-break: break-word;
+        }
+        .mc-meta {
+            font-size: 12px;
+            color: #64748b;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .mc-row-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .mc-count {
+            text-align: center;
+            min-width: 64px;
+            padding: 6px 10px;
+            background: #0b0f19;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+        }
+        .mc-count-num { font-size: 18px; font-weight: 900; color: #f8fafc; line-height: 1; }
+        .mc-count-lbl { font-size: 10px; text-transform: uppercase; color: #64748b; margin-top: 2px; }
+        .mc-empty {
+            padding: 56px 20px;
+            text-align: center;
+            color: #94a3b8;
+        }
+        .mc-empty h3 { font-size: 18px; color: #ffffff; margin-bottom: 6px; }
+        @media (max-width: 700px) {
+            .mc-row { grid-template-columns: 1fr; }
+            .mc-input { min-width: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header class="mc-topbar">
+        <div class="mc-brand">
+            <span class="mc-brand-dot{% if kpi_unresolved > 0 or not all_healthy %} is-alert{% endif %}"></span>
+            <div>
+                <h1>ROOTS <span>MASTERCHECK</span></h1>
+                <div class="mc-brand-sub">Self-Hosted Error Tracking, Stack Traces &amp; Live Health Monitor</div>
+            </div>
+        </div>
+        <div class="mc-top-actions">
+            <form method="post" action="{% url 'mastercheck_test_error' %}">
+                {% csrf_token %}
+                <button type="submit" class="mc-btn mc-btn-red">Send Test Error</button>
+            </form>
+            <form method="post" action="{% url 'mastercheck_prune' %}">
+                {% csrf_token %}
+                <button type="submit" class="mc-btn">Prune 30d+ Events</button>
+            </form>
+            <a href="/admin/core/errorissue/" class="mc-btn">Admin Table</a>
+            <a href="/admin/" class="mc-btn">&larr; Back to Admin</a>
+        </div>
+    </header>
+
+    <main class="mc-wrap">
+        {% if messages %}
+            {% for msg in messages %}
+            <div class="mc-flash">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- KPIs -->
+        <section class="mc-kpis">
+            <div class="mc-kpi is-red">
+                <div class="mc-kpi-label">Unresolved Issues</div>
+                <div class="mc-kpi-val">{{ kpi_unresolved }}</div>
+            </div>
+            <div class="mc-kpi is-amber">
+                <div class="mc-kpi-label">Events (Last 24h)</div>
+                <div class="mc-kpi-val">{{ kpi_events_24h }}</div>
+            </div>
+            <div class="mc-kpi is-blue">
+                <div class="mc-kpi-label">Total Occurrences</div>
+                <div class="mc-kpi-val">{{ kpi_total_occurrences }}</div>
+            </div>
+            <div class="mc-kpi is-green">
+                <div class="mc-kpi-label">Resolved Issues</div>
+                <div class="mc-kpi-val">{{ kpi_resolved }}</div>
+            </div>
+        </section>
+
+        <!-- Live System Health -->
+        <section class="mc-health-bar">
+            <div class="mc-section-title">
+                <span>Live System Health</span>
+                <span class="mc-pill {% if all_healthy %}mc-pill-ok{% else %}mc-pill-fail{% endif %}">
+                    {% if all_healthy %}All Systems Operational{% else %}Attention Needed{% endif %}
+                </span>
+            </div>
+            <div class="mc-health-grid">
+                {% for check in health_checks %}
+                <div class="mc-health-item">
+                    <span class="mc-pill {% if check.ok %}mc-pill-ok{% else %}mc-pill-fail{% endif %}">
+                        {% if check.ok %}OK{% else %}FAIL{% endif %}
+                    </span>
+                    <div>
+                        <div style="font-size:13px;font-weight:700;color:#f8fafc;">{{ check.name }}</div>
+                        <div style="font-size:11px;color:#94a3b8;">{{ check.detail }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Filters -->
+        <section class="mc-filters">
+            <div class="mc-tabs">
+                <a href="?status=unresolved&level={{ level_filter }}&q={{ query|urlencode }}" class="mc-tab{% if status_filter == 'unresolved' %} is-active{% endif %}">Unresolved</a>
+                <a href="?status=resolved&level={{ level_filter }}&q={{ query|urlencode }}" class="mc-tab{% if status_filter == 'resolved' %} is-active{% endif %}">Resolved</a>
+                <a href="?status=ignored&level={{ level_filter }}&q={{ query|urlencode }}" class="mc-tab{% if status_filter == 'ignored' %} is-active{% endif %}">Ignored</a>
+                <a href="?status=all&level={{ level_filter }}&q={{ query|urlencode }}" class="mc-tab{% if status_filter == 'all' %} is-active{% endif %}">All</a>
+            </div>
+            <form method="get" class="mc-search-form">
+                <input type="hidden" name="status" value="{{ status_filter }}">
+                <select name="level" class="mc-select" onchange="this.form.submit()">
+                    <option value="all"{% if level_filter == 'all' %} selected{% endif %}>All Levels</option>
+                    <option value="critical"{% if level_filter == 'critical' %} selected{% endif %}>Critical</option>
+                    <option value="error"{% if level_filter == 'error' %} selected{% endif %}>Error</option>
+                    <option value="warning"{% if level_filter == 'warning' %} selected{% endif %}>Warning</option>
+                    <option value="info"{% if level_filter == 'info' %} selected{% endif %}>Info</option>
+                </select>
+                <input type="search" name="q" value="{{ query }}" placeholder="Search exception, message, culprit…" class="mc-input">
+                <button type="submit" class="mc-btn">Filter</button>
+            </form>
+        </section>
+
+        <!-- Issue Stream -->
+        <section class="mc-list">
+            {% for issue in issues %}
+            <div class="mc-row">
+                <div>
+                    <div class="mc-issue-head">
+                        <span class="mc-pill mc-pill-{{ issue.level }}">{{ issue.level }}</span>
+                        <span class="mc-pill mc-pill-{{ issue.status }}">{{ issue.status }}</span>
+                        <a href="{% url 'mastercheck_issue_detail' issue.pk %}" class="mc-exc-type">
+                            {{ issue.exception_type }}
+                        </a>
+                    </div>
+                    <a href="{% url 'mastercheck_issue_detail' issue.pk %}" class="mc-exc-msg" style="display:block;">
+                        {{ issue.message|truncatechars:180 }}
+                    </a>
+                    <div class="mc-meta">
+                        {{ issue.culprit|default:"unknown culprit" }} &bull; Last seen {{ issue.last_seen|timesince }} ago &bull; First seen {{ issue.first_seen|date:"Y-m-d H:i" }}
+                    </div>
+                </div>
+                <div class="mc-row-right">
+                    <div class="mc-count">
+                        <div class="mc-count-num">{{ issue.occurrence_count }}</div>
+                        <div class="mc-count-lbl">Events</div>
+                    </div>
+                    {% if issue.status != 'resolved' %}
+                    <form method="post" action="{% url 'mastercheck_issue_action' issue.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="resolve">
+                        <input type="hidden" name="next" value="dashboard">
+                        <button type="submit" class="mc-btn">Resolve</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'mastercheck_issue_action' issue.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reopen">
+                        <input type="hidden" name="next" value="dashboard">
+                        <button type="submit" class="mc-btn">Reopen</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="mc-empty">
+                <h3>Zero matching issues — all clear!</h3>
+                <p>Click <strong>Send Test Error</strong> above to verify real-time stack trace capture and grouping.</p>
+            </div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>
