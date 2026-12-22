@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 @ratelimit(key=ratelimit_client_ip, rate='10/m', method='POST', block=True)
 def donate(request):
     if request.method == "POST":
+        if not settings.TESTING:
+            return JsonResponse({"status": "error", "message": "Online donations are unavailable."}, status=503)
         phone_raw = request.POST.get('phone')
         amount_raw = request.POST.get('custom_amount') or request.POST.get('amount')
         try:
@@ -41,7 +43,7 @@ def donate(request):
             return JsonResponse({'status': 'error', 'message': 'Donation amount is above the allowed limit.'}, status=400)
         
         # Trigger STK Push (Mock)
-        reference = f"ROOTS-{uuid.uuid4().hex[:16].upper()}"
+        reference = f"UKWELI-{uuid.uuid4().hex[:16].upper()}"
         success = MpesaService.trigger_stk_push(phone, amount, reference)
         
         if success:
@@ -62,17 +64,19 @@ def donate(request):
         else:
             return JsonResponse({'status': 'error', 'message': 'Failed to initiate payment.'}, status=400)
             
-    return render(request, 'finance/donate.html')
+    return render(request, 'finance/donate.html', {'online_payments_available': settings.TESTING})
 
 
 @csrf_exempt
 @require_POST
 def mpesa_callback(request):
+    if not settings.TESTING:
+        return JsonResponse({'status': 'error', 'message': 'Online donations are unavailable.'}, status=503)
     configured_token = getattr(settings, 'MPESA_CALLBACK_TOKEN', '')
     if not configured_token:
         return JsonResponse({'status': 'error', 'message': 'Callback token not configured.'}, status=503)
 
-    provided_token = request.headers.get('X-Roots-Callback-Token') or ''
+    provided_token = request.headers.get('X-Ukweli-Callback-Token') or ''
     if not hmac.compare_digest(provided_token, configured_token):
         return JsonResponse({'status': 'error', 'message': 'Unauthorized callback.'}, status=403)
 
@@ -81,8 +85,13 @@ def mpesa_callback(request):
     except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse({'status': 'error', 'message': 'Invalid JSON.'}, status=400)
 
+    if not isinstance(payload, dict):
+        return JsonResponse({'status': 'error', 'message': 'Expected a JSON object.'}, status=400)
     reference = payload.get('transaction_reference') or payload.get('reference')
-    status = (payload.get('status') or '').upper()
+    status = payload.get('status')
+    if not isinstance(reference, str) or not isinstance(status, str):
+        return JsonResponse({'status': 'error', 'message': 'Invalid callback fields.'}, status=400)
+    status = status.upper()
     if status not in {'COMPLETED', 'FAILED'}:
         return JsonResponse({'status': 'error', 'message': 'Invalid donation status.'}, status=400)
 

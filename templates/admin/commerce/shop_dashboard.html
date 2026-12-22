@@ -1,0 +1,113 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .shop-admin { max-width: 1320px; margin: 0 auto; padding: 8px 0 32px; color: var(--body-fg, #e5e7eb); }
+  .shop-admin a { text-decoration: none; }
+  .shop-admin-hero { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:28px 30px; border:1px solid rgba(148,163,184,.2); border-radius:16px; background:linear-gradient(120deg,rgba(17,178,75,.17),rgba(15,23,42,.5)); }
+  .shop-admin-hero h1 { margin:0 0 6px; font-size:clamp(24px,3vw,34px); font-weight:750; }
+  .shop-admin-hero p { margin:0; color:#aeb8c8; font-size:14px; }
+  .shop-admin-hero .store-link { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; border:1px solid rgba(148,163,184,.35); border-radius:9px; padding:10px 14px; font-weight:650; color:#e5e7eb; }
+  .shop-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:18px 0 26px; }
+  .shop-stat,.shop-panel,.shop-action { border:1px solid rgba(148,163,184,.18); border-radius:13px; background:rgba(30,41,59,.42); }
+  .shop-stat { padding:18px 20px; }
+  .shop-stat span { display:block; color:#aeb8c8; font-size:13px; }
+  .shop-stat strong { display:block; margin-top:5px; font-size:28px; line-height:1.1; }
+  .shop-admin h2 { margin:0 0 13px; font-size:18px; font-weight:700; }
+  .shop-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:26px; }
+  .shop-action { padding:19px; transition:border-color .18s ease,transform .18s ease,background .18s ease; }
+  .shop-action:hover { transform:translateY(-2px); border-color:rgba(17,178,75,.58); background:rgba(30,41,59,.72); }
+  .shop-action .action-icon { display:grid; place-items:center; width:36px; height:36px; margin-bottom:12px; border-radius:10px; background:rgba(17,178,75,.14); color:#34d399; font-size:18px; }
+  .shop-action strong { display:block; margin-bottom:5px; color:#f3f4f6; font-size:15px; }
+  .shop-action span { display:block; color:#aeb8c8; font-size:13px; line-height:1.5; }
+  .shop-columns { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .shop-panel { overflow:hidden; }
+  .shop-panel header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid rgba(148,163,184,.15); }
+  .shop-panel header h2 { margin:0; }
+  .shop-panel header a { color:#6ee7a0; font-size:13px; font-weight:650; }
+  .shop-list { list-style:none; margin:0; padding:0; }
+  .shop-list li { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:13px 18px; border-bottom:1px solid rgba(148,163,184,.1); }
+  .shop-list li:last-child { border-bottom:0; }
+  .shop-list strong { display:block; font-size:13px; }
+  .shop-list small { display:block; margin-top:3px; color:#aeb8c8; font-size:12px; }
+  .shop-status { flex:none; border-radius:999px; padding:4px 9px; background:rgba(245,158,11,.12); color:#fbbf24; font-size:11px; font-weight:700; }
+  .shop-empty { padding:22px 18px; color:#aeb8c8; font-size:13px; }
+  @media(max-width:900px) { .shop-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .shop-actions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:650px) { .shop-admin-hero { align-items:flex-start; flex-direction:column; padding:22px; } .shop-actions,.shop-columns { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="shop-admin">
+  <section class="shop-admin-hero">
+    <div>
+      <h1>Shop management</h1>
+      <p>Manage the storefront, review seller applications, and keep product listings up to date.</p>
+    </div>
+    <a class="store-link" href="{{ links.storefront }}" target="_blank" rel="noopener">View storefront <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <section class="shop-stats" aria-label="Shop overview">
+    <a class="shop-stat" href="{{ links.vendors }}"><span>Vendors</span><strong>{{ vendor_count }}</strong></a>
+    <a class="shop-stat" href="{{ links.products }}"><span>Products</span><strong>{{ product_count }}</strong></a>
+    <a class="shop-stat" href="{{ links.applications }}"><span>Pending applications</span><strong>{{ pending_application_count }}</strong></a>
+    <a class="shop-stat" href="{{ links.reports }}"><span>Open reports</span><strong>{{ open_report_count }}</strong></a>
+  </section>
+
+  <section>
+    <h2>Manage your shop</h2>
+    <div class="shop-actions">
+      {% if can_edit_storefront %}
+      <a class="shop-action" href="{{ links.storefront_copy }}"><span class="action-icon" aria-hidden="true">✎</span><strong>Storefront content</strong><span>Edit the public shop page text and customer-facing messages.</span></a>
+      {% endif %}
+      {% if can_manage_vendors %}
+      <a class="shop-action" href="{{ links.vendors }}"><span class="action-icon" aria-hidden="true">⌂</span><strong>Vendors</strong><span>Review vendor profiles, verification, contact details, and their product lists.</span></a>
+      {% endif %}
+      {% if can_add_vendor %}
+      <a class="shop-action" href="{{ links.add_vendor }}"><span class="action-icon" aria-hidden="true">＋</span><strong>Add a vendor</strong><span>Create a seller profile and prepare their storefront.</span></a>
+      {% endif %}
+      {% if can_manage_products %}
+      <a class="shop-action" href="{{ links.products }}"><span class="action-icon" aria-hidden="true">▣</span><strong>Products</strong><span>Edit product images, descriptions, prices, vendors, and availability.</span></a>
+      {% endif %}
+      {% if can_add_product %}
+      <a class="shop-action" href="{{ links.add_product }}"><span class="action-icon" aria-hidden="true">＋</span><strong>Add a product</strong><span>Publish a new item in a vendor collection.</span></a>
+      {% endif %}
+      {% if can_manage_applications %}
+      <a class="shop-action" href="{{ links.applications }}"><span class="action-icon" aria-hidden="true">✓</span><strong>Seller applications</strong><span>Review applications and approve them into vendor profiles.</span></a>
+      {% endif %}
+      {% if can_manage_reports %}
+      <a class="shop-action" href="{{ links.reports }}"><span class="action-icon" aria-hidden="true">!</span><strong>Customer reports</strong><span>Resolve price, product authenticity, or seller service issues.</span></a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="shop-columns">
+    {% if can_manage_applications %}
+    <div class="shop-panel">
+      <header><h2>Recent seller applications</h2><a href="{{ links.applications }}">View all →</a></header>
+      {% if recent_applications %}
+      <ul class="shop-list">
+        {% for application in recent_applications %}
+        <li><div><strong>{{ application.business_name }}</strong><small>{{ application.full_name }} · {{ application.created_at|date:"j M Y" }}</small></div><span class="shop-status">{{ application.get_status_display }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="shop-empty">No seller applications yet.</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if can_manage_reports %}
+    <div class="shop-panel">
+      <header><h2>Reports needing attention</h2><a href="{{ links.reports }}">View all →</a></header>
+      {% if recent_reports %}
+      <ul class="shop-list">
+        {% for report in recent_reports %}
+        <li><div><strong>{{ report.get_issue_type_display }} · {{ report.vendor.name }}</strong><small>{{ report.created_at|date:"j M Y" }}{% if report.email %} · {{ report.email }}{% endif %}</small></div><span class="shop-status">Open</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="shop-empty">No open reports. Everything is up to date.</p>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

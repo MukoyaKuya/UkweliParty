@@ -1,20 +1,34 @@
 {% extends 'base.html' %}
 
+{% block title %}Your Digital Membership Card - Ukweli Party{% endblock %}
+
 {% block content %}
-<div class="min-h-screen bg-roots-black text-white flex flex-col items-center justify-center p-6 font-mono">
-    <div class="max-w-xl w-full border-4 border-roots-red p-8 bg-white text-roots-black shadow-[10px_10px_0px_0px_rgba(230,0,0,1)]">
-        <h1 class="text-4xl font-black uppercase mb-4 italic">
-            DIGITIZING YOUR <span class="bg-roots-red text-white px-1">IDENTITY</span>
-        </h1>
-        
-        <div id="status-container" 
-             hx-get="{% url 'check_card_status' member.uuid %}" 
-             hx-trigger="load, every 2s" 
-             hx-swap="innerHTML">
-            <div class="flex items-center space-x-3">
-                <div class="w-8 h-8 border-4 border-t-roots-red border-roots-black rounded-full animate-spin"></div>
-                <p class="font-bold uppercase tracking-tight">Printing member card for {{ member.full_name }}...</p>
+<div class="ukweli-card-page">
+    <div class="ukweli-card-box">
+        <div class="ukweli-card-accent" aria-hidden="true"></div>
+
+        <div class="ukweli-card-body">
+            <img src="/static/images/ukweli_logo_circle.png" alt="Ukweli Party Emblem" class="ukweli-card-emblem" onerror="this.src='/static/images/logo.png'">
+            <span class="ukweli-card-eyebrow">DIGITAL MEMBERSHIP PASS</span>
+            <h1 class="ukweli-card-title">
+                Your <span class="is-green">Ukweli Card</span>
+            </h1>
+            <p class="ukweli-card-member">{{ member.full_name|default:member.surname }}</p>
+
+            <div id="status-container"
+                 class="ukweli-card-status-wrap"
+                 hx-get="{% url 'check_card_status' member.uuid %}"
+                 hx-trigger="load, every 2s"
+                 hx-swap="innerHTML">
+                <div class="ukweli-card-loading">
+                    <span class="ukweli-card-spinner" aria-hidden="true"></span>
+                    <div>
+                        <strong>Preparing your membership card&hellip;</strong>
+                        <small>Your card will appear here when it is ready.</small>
+                    </div>
+                </div>
             </div>
+            <p class="mt-4"><a href="{% url 'download_card' member.uuid %}">Retry download</a></p>
         </div>
     </div>
 </div>

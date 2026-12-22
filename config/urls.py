@@ -14,23 +14,25 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-import os
 from django.contrib import admin
 
-from django.urls import path, re_path, include
+from django.urls import path, include
 from django.http import HttpResponse
-from django.views.static import serve
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 # Placed here to ensure AppRegistry is ready
 import django
 # -------------------------------------------------------------
 
 from core import views as core_views
+from core.views.home_structure import home_structure
+from core.views.health import readiness
+from core.views.editorial_login import EditorialLoginView
 from core.views import mastercheck_views
 from users import views as user_views
 from finance import views as finance_views
 from aspirants import views as aspirants_views
+from commerce.admin_views import shop_dashboard
 
 urlpatterns = [
     # PWA (Keep outside i18n)
@@ -40,10 +42,15 @@ urlpatterns = [
 ]
 
 urlpatterns += [
+    path('editorial/', RedirectView.as_view(pattern_name='editorial_login'), name='editorial_entry'),
+    path('editorial/login/', EditorialLoginView.as_view(), name='editorial_login'),
+    path("admin/home-structure/", admin.site.admin_view(home_structure), name="home_structure"),
+    path('admin/shop/', admin.site.admin_view(shop_dashboard), name='commerce_shop_dashboard'),
     path('admin/', admin.site.urls),
     
     # Core
     path('', core_views.home, name='home'),
+    path('ready/', readiness, name='readiness'),
     path('ping/', lambda request: HttpResponse('pong')),
     path('about/', core_views.about, name='about'),
     path('manifesto-list/', core_views.manifesto_list, name='manifesto_list'),
@@ -71,6 +78,7 @@ urlpatterns += [
     path('events/<uuid:uuid>/gate-pass/', core_views.download_gate_pass, name='download_gate_pass'),
     path('gate-pass/<uuid:gate_pass_uuid>/status/', core_views.check_gate_pass_status, name='check_gate_pass_status'),
     path('shop/', include('commerce.urls')),
+    path('resources/<int:pk>/preview/', core_views.resource_preview, name='resource_preview'),
     path('resources/', core_views.resources, name='resources'),
     path('analytics/', core_views.dashboard, name='dashboard'),
     path('mastercheck/', mastercheck_views.mastercheck_dashboard, name='mastercheck_dashboard'),
@@ -79,6 +87,7 @@ urlpatterns += [
     path('mastercheck/test-error/', mastercheck_views.mastercheck_test_error, name='mastercheck_test_error'),
     path('mastercheck/prune/', mastercheck_views.mastercheck_prune, name='mastercheck_prune'),
     path('contact/', core_views.contact, name='contact'),
+    path('faqs/', core_views.faqs, name='faqs'),
     path('newsletter-form/', core_views.newsletter_form, name='newsletter_form'),
     path('subscribe/', core_views.subscribe, name='subscribe'),
     
@@ -98,9 +107,6 @@ urlpatterns += [
     path('privacy-policy/', core_views.privacy_policy, name='privacy_policy'),
     path('terms-of-service/', core_views.terms_of_service, name='terms_of_service'),
     path('cookie-policy/', core_views.cookie_policy, name='cookie_policy'),
-    path('land/', core_views.land, name='land'),
-    path('labour/', core_views.labour, name='labour'),
-    path('dignity/', core_views.dignity, name='dignity'),
     path('tribes/', core_views.tribes, name='tribes'),
     path('tribes/<str:slug>/', core_views.tribe_detail, name='tribe_detail'),
     
@@ -134,9 +140,4 @@ if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += [
         path('seed-members-cloud/', user_views.seed_members_view, name='seed_members_cloud'),
-    ]
-elif not os.environ.get('GS_BUCKET_NAME'):
-    # Serve media files on Cloud Run manually ONLY if not using GCS
-    urlpatterns += [
-        re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
     ]

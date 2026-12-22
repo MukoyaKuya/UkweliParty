@@ -32,8 +32,8 @@ def build_member_card_pdf(member):
     card_height = 2.125 * inch
     c = canvas.Canvas(buffer, pagesize=(card_width, card_height))
 
-    roots_red = colors.HexColor('#E60000')
-    roots_black = colors.HexColor('#1a1a1a')
+    brand_green = colors.HexColor('#11B24B')
+    brand_ink = colors.HexColor('#0A2218')
 
     # Background
     c.setFillColor(colors.white)
@@ -41,21 +41,21 @@ def build_member_card_pdf(member):
 
     # Red header stripe
     header_height = 0.6 * inch
-    c.setFillColor(roots_red)
+    c.setFillColor(brand_green)
     c.rect(0, card_height - header_height, card_width, header_height, fill=1, stroke=0)
 
     # Header text
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 18)
-    c.drawString(0.15 * inch, card_height - 0.3 * inch, "ROOTS PARTY")
+    c.drawString(0.15 * inch, card_height - 0.3 * inch, "UKWELI PARTY")
     c.setFont("Helvetica-Bold", 7)
     c.drawString(0.15 * inch, card_height - 0.45 * inch, "OFFICIAL MEMBERSHIP CARD")
 
     # Party logo
     try:
-        logo_path = os.path.join(settings.BASE_DIR, 'static', 'images', 'roots_logo_circle.png')
+        logo_path = os.path.join(settings.BASE_DIR, 'static', 'images', 'ukweli_logo_circle.png')
         if not os.path.exists(logo_path) and getattr(settings, 'STATICFILES_DIRS', None):
-            logo_path = os.path.join(settings.STATICFILES_DIRS[0], 'images', 'roots_logo_circle.png')
+            logo_path = os.path.join(settings.STATICFILES_DIRS[0], 'images', 'ukweli_logo_circle.png')
         if os.path.exists(logo_path):
             logo_size = 0.5 * inch
             logo_x = card_width - logo_size - 0.15 * inch
@@ -70,12 +70,12 @@ def build_member_card_pdf(member):
     # Member ID badge
     badge_width = 0.8 * inch
     badge_height = 0.25 * inch
-    c.setFillColor(roots_black)
+    c.setFillColor(brand_ink)
     c.rect(0.15 * inch, y_pos - badge_height, badge_width, badge_height, fill=1, stroke=0)
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 6)
     c.drawCentredString(0.15 * inch + badge_width / 2, y_pos - 0.09 * inch, "MEMBER")
-    c.setFillColor(roots_red)
+    c.setFillColor(brand_green)
     c.setFont("Helvetica-Bold", 9)
     c.drawCentredString(0.15 * inch + badge_width / 2, y_pos - 0.2 * inch, f"#{member.id}")
 
@@ -86,23 +86,12 @@ def build_member_card_pdf(member):
     c.setFont("Helvetica-Bold", 5)
     c.drawString(0.15 * inch, y_pos, "NAME")
     y_pos -= 0.12 * inch
-    c.setFillColor(roots_black)
+    c.setFillColor(brand_ink)
     c.setFont("Helvetica-Bold", 10)
     name = member.full_name.upper()
     if len(name) > 20:
         name = name[:20] + "..."
     c.drawString(0.15 * inch, y_pos, name)
-
-    y_pos -= 0.25 * inch
-
-    # ID Number
-    c.setFillColor(colors.HexColor('#666666'))
-    c.setFont("Helvetica-Bold", 5)
-    c.drawString(0.15 * inch, y_pos, "NATIONAL ID")
-    y_pos -= 0.12 * inch
-    c.setFillColor(roots_black)
-    c.setFont("Helvetica-Bold", 9)
-    c.drawString(0.15 * inch, y_pos, str(member.id_number))
 
     y_pos -= 0.25 * inch
 
@@ -112,7 +101,7 @@ def build_member_card_pdf(member):
         c.setFont("Helvetica-Bold", 5)
         c.drawString(0.15 * inch, y_pos, "COUNTY")
         y_pos -= 0.12 * inch
-        c.setFillColor(roots_black)
+        c.setFillColor(brand_ink)
         c.setFont("Helvetica-Bold", 8)
         county_name = member.county.name.upper()
         if len(county_name) > 15:
@@ -120,7 +109,7 @@ def build_member_card_pdf(member):
         c.drawString(0.15 * inch, y_pos, county_name)
 
     # QR code
-    qr_data = f"MEMBER_ID:{member.id}|ID:{member.id_number}|NAME:{member.full_name}"
+    qr_data = f"MEMBER_CARD:{member.uuid}"
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_H,
@@ -131,7 +120,7 @@ def build_member_card_pdf(member):
     qr.make(fit=True)
     qr_img = qr.make_image(fill_color="black", back_color="white")
     qr_buffer = io.BytesIO()
-    qr_img.save(qr_buffer, format='PNG')
+    qr_img.save(qr_buffer)
     qr_buffer.seek(0)
 
     qr_size = 1.1 * inch
@@ -139,24 +128,24 @@ def build_member_card_pdf(member):
     qr_y = 0.25 * inch
 
     c.setFillColor(colors.HexColor('#f5f5f5'))
-    c.setStrokeColor(roots_black)
+    c.setStrokeColor(brand_ink)
     c.setLineWidth(2)
     c.rect(qr_x - 0.05 * inch, qr_y - 0.05 * inch,
            qr_size + 0.1 * inch, qr_size + 0.1 * inch,
            fill=1, stroke=1)
     c.drawImage(ImageReader(qr_buffer), qr_x, qr_y, width=qr_size, height=qr_size, mask='auto')
 
-    c.setFillColor(roots_black)
+    c.setFillColor(brand_ink)
     c.setFont("Helvetica-Bold", 5)
-    c.drawCentredString(qr_x + qr_size / 2, qr_y - 0.12 * inch, "SCAN TO VERIFY")
+    c.drawCentredString(qr_x + qr_size / 2, qr_y - 0.12 * inch, "CARD REFERENCE")
 
     # Footer
-    c.setFillColor(roots_black)
+    c.setFillColor(brand_ink)
     c.setFont("Helvetica-Bold", 6)
-    c.drawCentredString(card_width / 2, 0.08 * inch, "TINGIZA MTI")
+    c.drawCentredString(card_width / 2, 0.08 * inch, "KAZI NA HAKI • NGUVU KWA MWANANCHI")
 
     # Border
-    c.setStrokeColor(roots_black)
+    c.setStrokeColor(brand_ink)
     c.setLineWidth(3)
     c.rect(0, 0, card_width, card_height, fill=0, stroke=1)
 

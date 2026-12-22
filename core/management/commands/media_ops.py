@@ -51,7 +51,7 @@ class Command(BaseCommand):
             self.print_help('manage.py', 'media_ops')
 
     def download_media(self):
-        bucket_name = getattr(settings, 'GS_BUCKET_NAME', 'roots-party-media-storage')
+        bucket_name = getattr(settings, 'GS_BUCKET_NAME', 'ukweli-party-media-storage')
         base_url = f"https://storage.googleapis.com/{bucket_name}/"
         media_root = Path(settings.MEDIA_ROOT)
         
@@ -106,7 +106,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR("Error: google-cloud-storage not installed."))
             return
 
-        bucket_name = getattr(settings, 'GS_BUCKET_NAME', 'roots-party-media-storage')
+        bucket_name = getattr(settings, 'GS_BUCKET_NAME', 'ukweli-party-media-storage')
         self.stdout.write(f"Initializing upload to GCS bucket: {bucket_name}...")
         
         try:
@@ -136,7 +136,7 @@ class Command(BaseCommand):
     def download_from_backup(self):
         import json
         backup_file = os.path.join(settings.BASE_DIR, 'cloud_backup.json')
-        bucket_name = getattr(settings, 'GS_BUCKET_NAME', 'roots-party-media-storage')
+        bucket_name = getattr(settings, 'GS_BUCKET_NAME', 'ukweli-party-media-storage')
         base_url = f"https://storage.googleapis.com/{bucket_name}/"
         media_root = Path(settings.MEDIA_ROOT)
         extensions = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.mp4'}
@@ -238,7 +238,7 @@ class Command(BaseCommand):
 
     def find_bucket(self):
         # Default to production URL or settings
-        url = getattr(settings, 'SITE_BASE_URL', "https://rootsparty.co.ke") + "/about/"
+        url = getattr(settings, 'SITE_BASE_URL', "https://ukweliparty.org") + "/about/"
         self.stdout.write(f"Fetching {url} to identify bucket...")
         
         try:
@@ -262,20 +262,20 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR(f"Error fetching site: {e}"))
 
     def find_floating(self):
-        george_image = FloatingImage.objects.filter(name__icontains='george').first()
+        portrait = FloatingImage.objects.filter(is_active=True).exclude(image='').first()
         
-        if george_image and george_image.image:
+        if portrait and portrait.image:
             self.stdout.write("=" * 60)
             self.stdout.write("FLOATING IMAGE AUDIT")
             self.stdout.write("=" * 60)
-            self.stdout.write(f"Name: {george_image.name}")
-            self.stdout.write(f"Position: {george_image.get_position_display()}")
-            self.stdout.write(f"Active: {george_image.is_active}")
+            self.stdout.write(f"Name: {portrait.name}")
+            self.stdout.write(f"Position: {portrait.get_position_display()}")
+            self.stdout.write(f"Active: {portrait.is_active}")
             self.stdout.write(f"\nImage File:")
-            self.stdout.write(f"  URL: {george_image.image.url}")
+            self.stdout.write(f"  URL: {portrait.image.url}")
             
             try:
-                file_path = george_image.image.path
+                file_path = portrait.image.path
                 self.stdout.write(f"  Full Path: {file_path}")
                 self.stdout.write(f"  File Exists: {os.path.exists(file_path)}")
             except Exception:
@@ -284,4 +284,4 @@ class Command(BaseCommand):
             self.stdout.write("\n" + "=" * 60)
             self.stdout.write("Note: If the JuaGig logo is visible, upload a new clean image in Django Admin.")
         else:
-            self.stdout.write("No 'GEORGE WAJACKOYAH' floating image found in database.")
+            self.stdout.write("No active floating image found in database.")

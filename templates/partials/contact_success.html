@@ -1,12 +1,18 @@
-<div class="bg-roots-black text-white p-8 border-4 border-roots-red rounded-xl shadow-[3px_3px_0px_0px_#E60000] text-center animate-fade-in">
-    <div class="w-20 h-20 bg-roots-red rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-white">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-10 h-10 text-white">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-        </svg>
+<div class="contact-success" role="status">
+    <div class="contact-success__icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
-    <h2 class="text-3xl font-black uppercase mb-2">Message Sent!</h2>
-    <p class="font-bold text-lg text-gray-300 mb-6">Thank you for reaching out, Comrade. We'll get back to you as soon as possible.</p>
-    <button hx-get="{% url 'contact' %}" hx-target="#contact-form-container" hx-swap="innerHTML" class="inline-flex items-center gap-2 bg-roots-red text-white px-6 py-3 font-black uppercase border-4 border-white hover:bg-white hover:text-roots-red transition-all">
-        Send Another Message
-    </button>
+    <p class="contact-eyebrow">Message received</p>
+    <h2>Thanks for getting in touch.</h2>
+    <p>Your message has been sent to the Ukweli Party team. We’ll get back to you as soon as we can.</p>
+    <button hx-get="{% url 'contact' %}" hx-target="#contact-form-container" hx-swap="innerHTML" class="contact-success__again">Send another message</button>
 </div>
+<style>
+    .contact-success { padding: 2.5rem 1rem; text-align: center; }
+    .contact-success__icon { display: grid; width: 3.5rem; height: 3.5rem; margin: 0 auto 1.2rem; place-items: center; border-radius: 50%; background: #e8f6ec; color: #08723b; }
+    .contact-success__icon svg { width: 1.8rem; }
+    .contact-success h2 { margin: 0; color: #183327; font-family: inherit; font-size: 1.55rem; font-weight: 650; }
+    .contact-success > p:not(.contact-eyebrow) { max-width: 430px; margin: .6rem auto 1.2rem; color: #68766d; line-height: 1.6; }
+    .contact-success__again { padding: .7rem 1rem; border: 1px solid #cbded1; border-radius: .6rem; background: #fff; color: #08723b; font-weight: 650; cursor: pointer; }
+    .contact-success__again:hover { border-color: #08723b; background: #f1f8f3; }
+</style>

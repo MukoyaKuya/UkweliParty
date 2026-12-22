@@ -4,7 +4,6 @@ Keeps PDF building logic out of views for testability and reuse.
 """
 import io
 import os
-import urllib.request
 
 from django.conf import settings
 from django.utils import timezone
@@ -26,15 +25,15 @@ from .models import AspirantRegistration
 
 
 def _logo_path(size='small'):
-    """Return path to Roots logo for PDFs. size: 'small' (80px) or 'large' (150px)."""
+    """Return path to Ukweli Party logo for PDFs. size: 'small' (80px) or 'large' (150px)."""
     static_dirs = getattr(settings, 'STATICFILES_DIRS', None) or []
     if static_dirs:
-        path = os.path.join(static_dirs[0], 'images', 'roots_logo_circle.png')
+        path = os.path.join(static_dirs[0], 'images', 'ukweli_logo_circle.png')
         if os.path.exists(path):
             return path
     root = getattr(settings, 'STATIC_ROOT', None)
     if root:
-        path = os.path.join(root, 'images', 'roots_logo_circle.png')
+        path = os.path.join(root, 'images', 'ukweli_logo_circle.png')
         if os.path.exists(path):
             return path
     return None
@@ -65,7 +64,7 @@ def build_aspirant_profile_pdf(aspirant):
 
     styles.add(ParagraphStyle(
         name='HeaderTitle', parent=styles['Heading1'],
-        alignment=TA_CENTER, fontSize=24, spaceAfter=10, textColor=colors.HexColor('#1a1a1a'),
+        alignment=TA_CENTER, fontSize=24, spaceAfter=10, textColor=colors.HexColor('#0A2218'),
     ))
     styles.add(ParagraphStyle(
         name='HeaderSubtitle', parent=styles['Normal'],
@@ -73,8 +72,8 @@ def build_aspirant_profile_pdf(aspirant):
     ))
     styles.add(ParagraphStyle(
         name='SectionHeader', parent=styles['Heading2'],
-        fontSize=16, spaceBefore=15, spaceAfter=10, textColor=colors.HexColor('#1a1a1a'),
-        borderPadding=5, borderColor=colors.HexColor('#1a1a1a'), borderWidth=0, borderBottomWidth=2,
+        fontSize=16, spaceBefore=15, spaceAfter=10, textColor=colors.HexColor('#0A2218'),
+        borderPadding=5, borderColor=colors.HexColor('#0A2218'), borderWidth=0, borderBottomWidth=2,
     ))
     styles.add(ParagraphStyle(name='Label', parent=styles['Normal'], fontSize=11, fontName='Helvetica-Bold', textColor=colors.HexColor('#555555')))
     styles.add(ParagraphStyle(name='Value', parent=styles['Normal'], fontSize=11, fontName='Helvetica', textColor=colors.black))
@@ -86,19 +85,15 @@ def build_aspirant_profile_pdf(aspirant):
         im.hAlign = 'CENTER'
         elements.append(im)
     elements.append(Spacer(1, 10))
-    elements.append(Paragraph("ROOTS PARTY OF KENYA", styles['HeaderTitle']))
+    elements.append(Paragraph("UKWELI PARTY OF KENYA", styles['HeaderTitle']))
     elements.append(Paragraph("OFFICIAL ASPIRANT PROFILE", styles['HeaderSubtitle']))
     elements.append(Spacer(1, 10))
 
-    photo_img = None
-    if aspirant.photo and hasattr(aspirant.photo, 'path') and os.path.exists(aspirant.photo.path):
-        try:
-            photo_img = ReportLabImage(aspirant.photo.path, width=150, height=150)
-            photo_img.hAlign = 'RIGHT'
-        except Exception:
-            photo_img = Paragraph("[Photo Error]", styles['Normal'])
-    else:
+    photo_img = _application_photo(aspirant.photo, 150)
+    if photo_img is None:
         photo_img = Paragraph("NO PHOTO", styles['Normal'])
+    else:
+        photo_img.hAlign = 'RIGHT'
 
     verified_text = "Pending Verification"
     verified_color = "red"
@@ -156,7 +151,7 @@ def build_aspirant_profile_pdf(aspirant):
     elements.append(Paragraph("DECLARATION", styles['SectionHeader']))
     declaration_text = (
         f"I, <b>{aspirant.surname} {aspirant.other_names}</b>, confirmed that the information provided is accurate and complete. "
-        f"I achieved this by accepting the Terms and Conditions of Roots Party of Kenya during the registration process on {aspirant.created_at.strftime('%d %B %Y')}."
+        f"I achieved this by accepting the Terms and Conditions of Ukweli Party of Kenya during the registration process on {aspirant.created_at.strftime('%d %B %Y')}."
     )
     elements.append(Paragraph(declaration_text, styles['Normal']))
     elements.append(Spacer(1, 40))
@@ -179,7 +174,7 @@ def build_aspirant_profile_pdf(aspirant):
         canvas.setFont('Helvetica', 9)
         canvas.setFillColor(colors.gray)
         canvas.drawString(40, 30, f"Generated on {timezone.now().strftime('%d %B %Y %H:%M')}")
-        canvas.drawCentredString(A4[0] / 2, 30, "Roots Party of Kenya - Internal Document")
+        canvas.drawCentredString(A4[0] / 2, 30, "Ukweli Party of Kenya - Internal Document")
         canvas.drawRightString(A4[0] - 40, 30, f"Page {doc.page}")
         canvas.restoreState()
 
@@ -188,34 +183,32 @@ def build_aspirant_profile_pdf(aspirant):
     return buffer
 
 
+def _application_photo(photo, size):
+    if not photo:
+        return None
+    try:
+        with photo.open('rb') as source:
+            data = source.read(2 * 1024 * 1024 + 1)
+        if len(data) <= 2 * 1024 * 1024:
+            return ReportLabImage(io.BytesIO(data), width=size, height=size)
+    except FileNotFoundError:
+        return None
+    return None
+
+
 def _report_photo_cell(asp):
-    """Build photo cell for report table (image or empty)."""
-    if not asp.photo:
-        return ""
-    try:
-        if hasattr(asp.photo, 'path') and os.path.exists(asp.photo.path):
-            return ReportLabImage(asp.photo.path, width=30, height=30)
-    except (NotImplementedError, FileNotFoundError, AttributeError):
-        pass
-    try:
-        if asp.photo.url:
-            with urllib.request.urlopen(asp.photo.url, timeout=5) as response:
-                image_data = response.read()
-                return ReportLabImage(io.BytesIO(image_data), width=30, height=30)
-    except Exception:
-        pass
-    return ""
+    return _application_photo(asp.photo, 30) or ""
 
 
 def _report_jurisdiction(asp):
     """Format jurisdiction string for report row."""
-    if asp.position in ['governor', 'senator', 'woman_rep']:
+    if asp.position in ['governor', 'senator', 'woman_rep', 'party_list_county_assembly']:
         return asp.county.name if asp.county else "-"
     if asp.position == 'mp':
         return f"{asp.constituency}, {asp.county.name}" if asp.county else asp.constituency or "-"
     if asp.position == 'mca':
         return f"{asp.county.name}, {asp.ward} Ward, {asp.constituency} North" if asp.county else f"{asp.ward}, {asp.constituency}"
-    if asp.position == 'president':
+    if asp.position in ['president', 'party_list_senate', 'party_list_national_assembly']:
         return "National"
     return ""
 
@@ -238,7 +231,7 @@ def build_aspirants_report_pdf(role='all'):
         leftMargin=30,
         topMargin=30,
         bottomMargin=30,
-        title="Roots Party - Aspirant Report",
+        title="Ukweli Party - Aspirant Report",
     )
     elements = []
     styles = getSampleStyleSheet()
@@ -246,7 +239,7 @@ def build_aspirants_report_pdf(role='all'):
     styles.add(ParagraphStyle(
         name='CoverTitle', parent=styles['Heading1'],
         alignment=TA_CENTER, fontSize=30, leading=36, spaceAfter=20,
-        textColor=colors.HexColor('#1a1a1a'), fontName='Helvetica-Bold',
+        textColor=colors.HexColor('#0A2218'), fontName='Helvetica-Bold',
     ))
     styles.add(ParagraphStyle(
         name='CoverSubtitle', parent=styles['Heading2'],
@@ -254,7 +247,7 @@ def build_aspirants_report_pdf(role='all'):
         textColor=colors.HexColor('#d32f2f'), fontName='Helvetica-Bold',
     ))
     styles.add(ParagraphStyle(name='CoverDate', parent=styles['Normal'], alignment=TA_CENTER, fontSize=12, textColor=colors.HexColor('#555555')))
-    styles.add(ParagraphStyle(name='CoverStats', parent=styles['Normal'], alignment=TA_CENTER, fontSize=14, textColor=colors.HexColor('#1a1a1a'), spaceBefore=30))
+    styles.add(ParagraphStyle(name='CoverStats', parent=styles['Normal'], alignment=TA_CENTER, fontSize=14, textColor=colors.HexColor('#0A2218'), spaceBefore=30))
     styles.add(ParagraphStyle(name='PositionHeader', parent=styles['Heading2'], fontSize=14, spaceBefore=15, spaceAfter=10, textColor=colors.HexColor('#d32f2f'), borderPadding=5, borderBottomWidth=1, borderColor=colors.HexColor('#d32f2f')))
     styles.add(ParagraphStyle(name='TableHeader', parent=styles['Normal'], fontSize=9, fontName='Helvetica-Bold', textColor=colors.black, alignment=TA_CENTER))
     styles.add(ParagraphStyle(name='TableBody', parent=styles['Normal'], fontSize=8, fontName='Helvetica', alignment=TA_LEFT))
@@ -266,7 +259,7 @@ def build_aspirants_report_pdf(role='all'):
         im.hAlign = 'CENTER'
         elements.append(im)
     elements.append(Spacer(1, 40))
-    elements.append(Paragraph("ROOTS PARTY OF KENYA", styles['CoverTitle']))
+    elements.append(Paragraph("UKWELI PARTY OF KENYA", styles['CoverTitle']))
     elements.append(Paragraph("ASPIRANT REGISTRATION REPORT", styles['CoverSubtitle']))
     line_data = [[""]]
     line_table = Table(line_data, colWidths=[400])
@@ -284,7 +277,7 @@ def build_aspirants_report_pdf(role='all'):
     elements.append(Paragraph(f"Total Applications Received: <b>{total_aspirants}</b>", styles['CoverStats']))
     elements.append(PageBreak())
 
-    position_order = ['president', 'governor', 'senator', 'woman_rep', 'mp', 'mca']
+    position_order = [key for key, _ in AspirantRegistration.POSITION_CHOICES]
     if role != 'all' and role in position_order:
         position_order = [role]
     position_labels = dict(AspirantRegistration.POSITION_CHOICES)
@@ -345,7 +338,7 @@ def build_aspirants_report_pdf(role='all'):
         canvas.saveState()
         canvas.setFont('Helvetica', 8)
         canvas.setFillColor(colors.gray)
-        canvas.drawString(30, 20, "Roots Party of Kenya | Confidential Internal Report")
+        canvas.drawString(30, 20, "Ukweli Party of Kenya | Confidential Internal Report")
         canvas.drawRightString(A4[0] - 30, 20, f"Page {doc.page}")
         canvas.restoreState()
 

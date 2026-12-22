@@ -1,0 +1,97 @@
+.account-create {
+    --account-surface: #fff;
+    --account-text: #182631;
+    --account-input: #f8faf9;
+    --account-border: #d3dce0;
+    --account-muted: #4d5b69;
+    --account-accent: #05764a;
+    --account-tint: #e9f6ef;
+    --account-error: #ac1b2d;
+    max-width: 69rem;
+    margin-inline: auto;
+    padding-block: 1.5rem;
+    color: var(--account-text);
+}
+
+.dark .account-create {
+    --account-surface: #192333;
+    --account-text: #f0f5fa;
+    --account-input: #101827;
+    --account-border: #364558;
+    --account-muted: #b6c3d2;
+    --account-accent: #72e2a8;
+    --account-tint: #18362e;
+    --account-error: #ff9ca5;
+}
+
+.account-create-header { margin-bottom: 1.25rem; }
+.account-create-header h1 { margin-top: .45rem; font-size: 1.75rem; font-weight: 750; }
+.account-create a { color: var(--account-accent); font-weight: 650; }
+.account-create a:hover { text-decoration: underline; }
+.account-create-grid { display: grid; align-items: start; gap: 1rem; }
+
+@media (min-width: 1080px) {
+    .account-create-grid:not(.account-create-popup) { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+}
+
+.account-create-card {
+    min-width: 0;
+    padding: clamp(1rem, 2.25vw, 1.75rem);
+    border: 1px solid var(--account-border);
+    border-radius: 1rem;
+    background: var(--account-surface);
+}
+
+.account-create-card h2 { font-size: 1.125rem; font-weight: 700; }
+.account-field, .account-auth-method { margin-top: 1.15rem; }
+.account-auth-method { min-inline-size: 0; padding: 0; border: 0; }
+.account-field label, .account-auth-method legend { font-weight: 650; }
+.account-field :is(input[type="text"], input[type="email"], input[type="password"]) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin-top: .4rem;
+    padding: .6rem .75rem;
+    border: 1px solid var(--account-border);
+    border-radius: .55rem;
+    background: var(--account-input);
+    color: inherit;
+}
+
+.account-create :is(input, a):focus-visible { outline: 2px solid var(--account-accent); outline-offset: 3px; }
+.account-auth-method :is(#id_usable_password, #id_role) { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .4rem; }
+.account-auth-method :is(#id_usable_password, #id_role) label {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 40px;
+    padding: .35rem .65rem;
+    border: 1px solid var(--account-border);
+    border-radius: .55rem;
+    cursor: pointer;
+}
+.account-auth-method label:has(:checked) { background: var(--account-tint); }
+.account-auth-method input { accent-color: #098449; }
+.account-create:has(#id_usable_password input[value="false"]:checked) :is(.field-password1, .field-password2) { display: none; }
+.account-field-help, .account-auth-method p {
+    margin-top: .35rem;
+    color: var(--account-muted);
+    font-size: .8rem;
+    line-height: 1.45;
+}
+.account-field-help ul { margin-left: 1rem; list-style: disc; }
+.account-create .errorlist { margin-top: .4rem; color: var(--account-error); }
+.account-guide-icon {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    margin-bottom: .75rem;
+    border-radius: .65rem;
+    background: var(--account-tint);
+    color: var(--account-accent);
+}
+.account-role-guide { display: grid; gap: .85rem; margin: .9rem 0 1rem; }
+.account-role-guide dt { font-weight: 700; }
+.account-role-guide dd { margin-top: .15rem; color: var(--account-muted); }

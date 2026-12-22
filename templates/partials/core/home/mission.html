@@ -1,0 +1,211 @@
+{% load thumbnail cropping_extras %}
+<section id="home-mission" class="ukweli-believe-section mt-0">
+        <!-- Header Banner with Kenyan Landscape & Kenya Flag Ribbon -->
+        <div class="ukweli-believe-banner {% if not carousel_images %}has-overlap{% endif %}">
+            {% if site_settings.home_mission_banner %}<img src="{{ site_settings.home_mission_banner.url }}" alt="" class="ukweli-believe-scenery" width="1344" height="756" loading="lazy" decoding="async" aria-hidden="true">{% endif %}
+
+            <!-- Flowing Woven Fabric Kenya Flag Ribbon (Right Edge) -->
+            <div id="ukweli-kenya-ribbon" class="ukweli-kenya-ribbon" aria-hidden="true">
+                <svg id="ukweli-kenya-ribbon-svg" class="ukweli-kenya-ribbon-svg" viewBox="0 0 540 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Woven Twill Cloth Texture -->
+                        <pattern id="kenyaFabricWeave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+                            <path d="M0 1.5 H6 M0 4.5 H6" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="0.7" />
+                            <path d="M1.5 0 V6 M4.5 0 V6" stroke="#000000" stroke-opacity="0.11" stroke-width="0.65" />
+                            <rect x="0" y="0" width="3" height="3" fill="#FFFFFF" fill-opacity="0.035" />
+                            <rect x="3" y="3" width="3" height="3" fill="#000000" fill-opacity="0.045" />
+                        </pattern>
+
+                        <!-- Rich Satin-Dyed Flag Stripes -->
+                        <linearGradient id="kenyaBlack" x1="0" y1="240" x2="540" y2="20" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#070709" />
+                            <stop offset="35%" stop-color="#26272B" />
+                            <stop offset="62%" stop-color="#0A0A0D" />
+                            <stop offset="85%" stop-color="#222328" />
+                            <stop offset="100%" stop-color="#0E0E12" />
+                        </linearGradient>
+                        <linearGradient id="kenyaWhite" x1="0" y1="240" x2="540" y2="40" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#E2E8F0" />
+                            <stop offset="35%" stop-color="#FFFFFF" />
+                            <stop offset="64%" stop-color="#CBD5E1" />
+                            <stop offset="84%" stop-color="#FFFFFF" />
+                            <stop offset="100%" stop-color="#F1F5F9" />
+                        </linearGradient>
+                        <linearGradient id="kenyaRed" x1="0" y1="255" x2="540" y2="60" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#8A121C" />
+                            <stop offset="34%" stop-color="#E61E32" />
+                            <stop offset="62%" stop-color="#9E1320" />
+                            <stop offset="84%" stop-color="#F02E40" />
+                            <stop offset="100%" stop-color="#B91C1C" />
+                        </linearGradient>
+                        <linearGradient id="kenyaGreen" x1="0" y1="275" x2="540" y2="105" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#054F25" />
+                            <stop offset="36%" stop-color="#1DB954" />
+                            <stop offset="64%" stop-color="#086E32" />
+                            <stop offset="86%" stop-color="#22C55E" />
+                            <stop offset="100%" stop-color="#0D7A38" />
+                        </linearGradient>
+
+                        <!-- Seamlessly Repeating Wind-Blown Fabric Crease Lighting (Zero-Jump 260px Period) -->
+                        <linearGradient id="kenyaFabricFolds" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+                            <stop offset="0%" stop-color="#000000" stop-opacity="0.24" />
+                            <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.10" />
+                            <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.28" />
+                            <stop offset="75%" stop-color="#000000" stop-opacity="0.10" />
+                            <stop offset="100%" stop-color="#000000" stop-opacity="0.24" />
+                        </linearGradient>
+
+                        <!-- Subtle Specular Highlight Across Top/Bottom Cloth Curve -->
+                        <linearGradient id="kenyaClothDepth" x1="250" y1="0" x2="310" y2="260" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18" />
+                            <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0" />
+                            <stop offset="78%" stop-color="#000000" stop-opacity="0" />
+                            <stop offset="100%" stop-color="#021D0E" stop-opacity="0.30" />
+                        </linearGradient>
+
+                        <clipPath id="kenyaRibbonClip">
+                            <path id="ukweli-ribbon-clip-path" d="M24 242 C130 228, 200 166, 298 106 C372 60, 446 30, 544 12 L544 156 C468 176, 412 198, 356 224 C280 256, 222 272, 152 272 L24 242 Z" />
+                        </clipPath>
+                    </defs>
+
+                    <!-- Keep the right edge fixed while extending every stripe and its shading
+                         down and left beyond the banner, even at maximum wind lift. -->
+                    <g id="ukweli-ribbon-group" transform="translate(540 0) skewY(-10) scale(1.15 1) translate(-540 0)">
+                        <!-- 5 Kenyan Flag Fabric Stripes -->
+                        <path id="ukweli-ribbon-black" d="M24 242 C130 228, 200 166, 298 106 C372 60, 446 30, 544 12 L544 48 C450 66, 382 96, 312 136 C218 190, 150 242, 54 254 Z" fill="url(#kenyaBlack)" />
+                        <path id="ukweli-ribbon-white1" d="M54 254 C150 242, 218 190, 312 136 C382 96, 450 66, 544 48 L544 58 C452 78, 386 108, 318 146 C226 198, 160 248, 68 258 Z" fill="url(#kenyaWhite)" />
+                        <path id="ukweli-ribbon-red" d="M68 258 C160 248, 226 198, 318 146 C386 108, 452 78, 544 58 L544 104 C458 124, 396 150, 334 184 C248 228, 186 258, 104 264 Z" fill="url(#kenyaRed)" />
+                        <path id="ukweli-ribbon-white2" d="M104 264 C186 258, 248 228, 334 184 C396 150, 458 124, 544 104 L544 114 C462 134, 402 160, 342 192 C258 234, 198 264, 120 268 Z" fill="url(#kenyaWhite)" />
+                        <path id="ukweli-ribbon-green" d="M120 268 C198 264, 258 234, 342 192 C402 160, 462 134, 544 114 L544 156 C468 176, 412 198, 356 224 C280 256, 222 272, 152 272 Z" fill="url(#kenyaGreen)" />
+
+                        <!-- Clipped Fabric Overlays: Woven Texture + Rolling Wind Folds + Cloth Depth -->
+                        <g clip-path="url(#kenyaRibbonClip)">
+                            <rect x="0" y="0" width="545" height="280" fill="url(#kenyaFabricWeave)" />
+                            <rect id="ukweli-ribbon-folds" x="-260" y="-40" width="1120" height="360" fill="url(#kenyaFabricFolds)" />
+                            <rect x="0" y="0" width="545" height="280" fill="url(#kenyaClothDepth)" />
+                        </g>
+
+                        <!-- Crisp Top Fabric Edge Highlight -->
+                        <path id="ukweli-ribbon-top-edge" d="M24 242 C130 228, 200 166, 298 106 C372 60, 446 30, 544 12" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.25" fill="none" />
+                    </g>
+                </svg>
+            </div>
+
+            <div class="ukweli-believe-banner-inner">
+                <p class="ukweli-believe-kicker">Welcome to</p>
+                <h2 class="ukweli-believe-title">
+                    Ukweli Party
+                </h2>
+                <div class="ukweli-believe-accent" aria-hidden="true"></div>
+                <p class="ukweli-believe-subtitle">
+                    Haki na Kazi
+                </p>
+            </div>
+        </div>
+
+        <!-- Image/Video Carousel -->
+        {% if carousel_images %}
+        <div class="mission-carousel-backdrop">
+        <div id="belief-carousel"
+            class="brand-carousel relative bg-brand-black border-b-4 border-brand-black overflow-hidden select-none"
+            role="region" aria-roledescription="carousel" aria-label="Ukweli Party movement highlights" tabindex="0">
+            <div class="carousel-container relative w-full overflow-hidden">
+                <!-- Carousel Slides -->
+                {% for image in carousel_images %}
+                <div class="carousel-slide absolute inset-0 overflow-hidden {% if forloop.first %}is-active{% endif %}"
+                    data-slide="{{ forloop.counter0 }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+                    {% if image.image %}
+                    <img src="{% if image.cropping %}{% safe_cropped_thumbnail image 'cropping' scale=1 %}{% else %}{% thumbnail image.image 1200x520 crop %}{% endif %}"
+                        alt="{{ image.title }}" class="carousel-img w-full h-full object-cover" loading="lazy" decoding="async"
+                        {% if forloop.first %}fetchpriority="high"{% endif %}
+                        onerror="this.src='{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}/static/images/logo-192.png{% endif %}'; this.classList.add('object-contain', 'p-8');">
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                {% if carousel_images|length > 1 %}
+                <!-- Prev / Next Controls -->
+                <button type="button" onclick="changeSlide(-1)" aria-label="Previous slide"
+                    class="carousel-nav-btn carousel-nav-prev">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3"
+                        stroke="currentColor" class="w-5 h-5 md:w-6 md:h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                    </svg>
+                </button>
+                <button type="button" onclick="changeSlide(1)" aria-label="Next slide"
+                    class="carousel-nav-btn carousel-nav-next">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3"
+                        stroke="currentColor" class="w-5 h-5 md:w-6 md:h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                </button>
+
+                <!-- Auto-advance Progress Bar -->
+                <div class="carousel-progress-track" aria-hidden="true">
+                    <div id="carousel-progress-bar" class="carousel-progress-bar"></div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Carousel Controls Bar (Dots + Pause/Play) -->
+            {% if carousel_images|length > 1 %}
+            <div class="carousel-controls-bar flex items-center justify-center gap-3 px-4 py-3">
+                <div class="flex items-center justify-center gap-2.5 flex-wrap">
+                    {% for image in carousel_images %}
+                    <button type="button" onclick="goToSlide({{ forloop.counter0 }})"
+                        aria-label="Go to slide {{ forloop.counter }}"
+                        class="carousel-dot {% if forloop.first %}is-active{% endif %}"
+                        data-dot="{{ forloop.counter0 }}"></button>
+                    {% endfor %}
+                </div>
+                <button type="button" id="carousel-toggle-btn" onclick="toggleCarouselAutoplay()"
+                    aria-label="Pause slideshow" title="Pause slideshow"
+                    class="carousel-toggle-btn">
+                    <svg id="carousel-icon-pause" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5">
+                        <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+                    </svg>
+                    <svg id="carousel-icon-play" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3.5 h-3.5 hidden">
+                        <path d="M8 5v14l11-7L8 5z" />
+                    </svg>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+        </div>
+        {% endif %}
+
+        <div class="home-section-panel bg-white">
+        <div class="p-6 md:p-12 space-y-16 max-w-7xl mx-auto">
+            <!-- Executive Mission Statement Card -->
+            <div class="ukweli-mission-card {% if not carousel_images %}is-overlapping{% endif %}">
+                <!-- Subtle Mint Corner Wave -->
+                <svg class="ukweli-mission-wave" viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M0 120 C80 75, 160 105, 250 55 C295 30, 330 22, 360 10 L360 120 Z" fill="#EAF7EF" />
+                    <path d="M90 120 C165 88, 230 98, 360 45 L360 120 Z" fill="#DCF3E5" fill-opacity="0.7" />
+                </svg>
+
+                <div class="ukweli-mission-inner">
+                    <div class="ukweli-mission-bar" aria-hidden="true"></div>
+                    <div class="ukweli-mission-body">
+                        <div class="ukweli-mission-pill">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="ukweli-mission-icon is-crimson" aria-hidden="true">
+                                <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z" />
+                            </svg>
+                            <span>{{ site_settings.copy_overrides.home_mission_who_label|default:"Who We Are" }}</span>
+                        </div>
+                        <p class="ukweli-mission-text">
+                            {% if site_settings.copy_overrides.home_mission_statement %}
+                                {{ site_settings.copy_overrides.home_mission_statement|mission_statement }}
+                            {% else %}
+                            A social democratic national political organization and movement of diverse citizens, working together towards a Kenya that is governed democratically and competently.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+        </div>
+</section>

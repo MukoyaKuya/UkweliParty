@@ -1,0 +1,148 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-site-copy.css' %}">
+{% endblock %}
+{% block extrahead %}{{ block.super }}
+{% if entry %}<script src="{% static 'js/admin-site-copy.js' %}" defer></script>{% endif %}
+{% endblock %}
+{% block content %}
+<section class="copy-workspace" aria-labelledby="site-copy-title">
+    <header class="copy-heading">
+        {% if entry %}<a class="copy-back" href="{{ return_url }}">← Back to public site text</a>{% endif %}
+        <h1 id="site-copy-title">{% if entry %}Edit site text{% else %}Public site text{% endif %}</h1>
+        {% if entry %}<p>{{ entry_section }}{% if entry_customized %} · Customized{% endif %}</p>
+        {% else %}<p>Choose what you want to update, or browse wording by page.</p>{% endif %}
+    </header>
+
+    {% if entry %}
+    <div class="copy-editor">
+        <form method="post" class="copy-panel copy-edit-form">
+            {% csrf_token %}
+            <label for="{{ form.replacement.id_for_label }}">Wording shown on the site</label>
+            {{ form.replacement.errors }}
+            {{ form.replacement }}
+            <p class="copy-muted">{{ form.replacement.help_text }}</p>
+            <div class="copy-actions">
+                <button class="copy-primary" type="submit" name="action" value="save">Save text</button>
+                <a class="copy-secondary" href="{{ return_url }}">Cancel</a>
+                {% if entry_customized %}
+                <button class="copy-reset" type="submit" name="action" value="reset" formnovalidate>Restore default</button>
+                {% endif %}
+            </div>
+        </form>
+        <aside class="copy-reference">
+            <section class="copy-panel">
+                <h2>Text preview</h2>
+                <p id="site-copy-preview" class="copy-preview">{{ form.replacement.value|default:entry.default }}</p>
+            </section>
+            <section class="copy-panel">
+                <h2>Default wording</h2>
+                <p id="site-copy-default" class="copy-preview">{{ entry.default }}</p>
+                <details class="copy-source"><summary>Template location</summary>{{ entry.template }}</details>
+            </section>
+        </aside>
+    </div>
+    {% else %}
+    <nav class="copy-tabs" aria-label="Website sections">
+        {% for value, label in sections.items %}
+        <a href="{{ copy_url }}?section={{ value }}{% if customized_only %}&amp;status=customized{% endif %}"{% if section == value %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+        <a href="{{ copy_url }}?section=all{% if customized_only %}&amp;status=customized{% endif %}"{% if section == "all" %} aria-current="page"{% endif %}>All site text</a>
+    </nav>
+    {% if section == "home" and not query and not area and not customized_only %}
+    <div class="copy-shortcuts" aria-label="Common homepage updates">
+        <article class="copy-panel copy-shortcut">
+            <h2>Scrolling announcements</h2>
+            <p>Update the four messages across the top of the website.</p>
+            <a class="copy-primary" href="{{ copy_url }}?panel=announcements">Edit announcements</a>
+        </article>
+        <article class="copy-panel copy-shortcut">
+            <h2>Banner and mission</h2>
+            <p>Update the second scroll banner image, banner text and mission card.</p>
+            <a class="copy-secondary" href="{{ copy_url }}?panel=home-mission">Edit banner and mission</a>
+        </article>
+        <article class="copy-panel copy-shortcut">
+            <h2>Homepage introduction</h2>
+            <p>Update the main heading, intro, buttons, and quote beside the portrait.</p>
+            <a class="copy-secondary" href="{{ copy_url }}?section=home&amp;source=partials%2Fcore%2Fhome_hero.html">Edit introduction</a>
+        </article>
+    </div>
+    {% endif %}
+    {% if guided_pages %}
+    <section aria-labelledby="choose-copy-page">
+        <h2 id="choose-copy-page" class="copy-section-heading">Choose what to edit</h2>
+        <div class="copy-shortcuts">
+            {% for source, label, count in guided_pages %}
+            <article class="copy-panel copy-shortcut">
+                <h3>{{ label }}</h3>
+                <p>{{ count }} text item{{ count|pluralize }}</p>
+                <a class="copy-secondary" href="{{ copy_url }}?section={{ section }}&amp;source={{ source|urlencode }}" aria-label="Edit {{ label }}">Edit wording</a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    <form method="get" role="search" class="copy-panel copy-filters">
+        <input type="hidden" name="section" value="{{ section }}">
+        <div class="copy-search">
+            <label for="site-copy-search">Search {{ section_title }}</label>
+            <input id="site-copy-search" name="q" value="{{ query }}" type="search" placeholder="Try “Register as Aspirant”">
+        </div>
+        {% if areas|length > 1 %}
+        <div>
+            <label for="site-copy-area">Area</label>
+            <select id="site-copy-area" name="area">
+                <option value="">All areas</option>
+                {% for label in areas %}
+                <option value="{{ label }}"{% if area == label %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <div>
+            <label for="site-copy-status">Status</label>
+            <select id="site-copy-status" name="status">
+                <option value="">All text</option>
+                <option value="customized"{% if customized_only %} selected{% endif %}>Customized only</option>
+            </select>
+        </div>
+        <button class="copy-primary" type="submit">Search</button>
+        {% if query or customized_only or area %}<a class="copy-secondary" href="{{ copy_url }}?section={{ section }}">Clear filters</a>{% endif %}
+    </form>
+
+    <div class="copy-panel copy-results">
+        <div class="copy-results-head">
+            <h2>{{ section_title }}</h2>
+            <p>{% if page.paginator.count %}{{ page.start_index }}–{{ page.end_index }} of {% endif %}{{ page.paginator.count }}</p>
+        </div>
+        {% if page.object_list %}
+        <ul class="copy-list">
+            {% for item, replacement, label, group in page %}
+            <li class="copy-row">
+                <div class="copy-wording">
+                    <p class="copy-location">{{ label }}</p>
+                    <p class="copy-current">{{ replacement|default_if_none:item.default|truncatechars:220 }}</p>
+                    {% if replacement %}<p class="copy-original">Default: {{ item.default|truncatechars:135 }}</p>{% endif %}
+                </div>
+                <div class="copy-row-actions">
+                    {% if replacement %}<span class="copy-customized">Customized</span>{% endif %}
+                    <a class="copy-secondary" href="{% querystring key=item.key %}" aria-label="Edit {{ item.default|truncatechars:80 }}">Edit</a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="copy-empty">No text matches these filters. <a href="{{ copy_url }}?section=all">Show all text</a></p>
+        {% endif %}
+        {% if page.has_other_pages %}
+        <nav class="copy-pagination" aria-label="Text pages">
+            {% if page.has_previous %}<a class="copy-secondary" href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+            <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a class="copy-secondary" href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+        </nav>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -45,25 +45,26 @@ def build_gate_pass_pdf(event, code):
     p = canvas.Canvas(buffer, pagesize=A4)
 
     # 1. Background / Border
-    p.setStrokeColor(colors.black)
+    p.setStrokeColor(colors.HexColor('#0A2218'))
     p.setLineWidth(5)
     p.rect(0.5 * inch, 0.5 * inch, width - 1 * inch, height - 1 * inch)
 
     # 2. Header
     current_y = height - 1.0 * inch
-    p.setFillColor(colors.black)
+    p.setFillColor(colors.HexColor('#0A2218'))
     p.setFont("Helvetica-Bold", 30)
-    p.drawCentredString(width / 2, current_y, "ROOTS PARTY")
+    p.drawCentredString(width / 2, current_y, "UKWELI PARTY")
     current_y -= 0.35 * inch
+    p.setFillColor(colors.HexColor('#11B24B'))
     p.setFont("Helvetica-Bold", 16)
-    p.drawCentredString(width / 2, current_y, "TINGIZA MTI!")
+    p.drawCentredString(width / 2, current_y, "KAZI NA HAKI!")
 
     # 3. Logo
     current_y -= 1.8 * inch
     logo_size = 1.6 * inch
     logo_y = current_y + 0.1 * inch
     try:
-        logo_path = finders.find('images/roots_logo_circle.png')
+        logo_path = finders.find('images/ukweli_logo_circle.png')
         if logo_path and os.path.exists(logo_path):
             logo_x = (width - logo_size) / 2
             p.drawImage(logo_path, logo_x, logo_y, width=logo_size, height=logo_size, mask='auto', preserveAspectRatio=True)
@@ -72,7 +73,7 @@ def build_gate_pass_pdf(event, code):
 
     # 4. "OFFICIAL GATE PASS"
     current_y -= 0.6 * inch
-    p.setFillColor(colors.red)
+    p.setFillColor(colors.HexColor('#11B24B'))
     p.setFont("Helvetica-Bold", 28)
     p.drawCentredString(width / 2, current_y, "OFFICIAL GATE PASS")
 
@@ -98,18 +99,18 @@ def build_gate_pass_pdf(event, code):
     qr_size = 2.4 * inch
     qr_y = 1.6 * inch
     qr = qrcode.QRCode(version=1, box_size=10, border=4)
-    qr.add_data(f"ROOTSPARTY-EVENT-{event.id}-{code}")
+    qr.add_data(f"UKWELIPARTY-EVENT-{event.id}-{code}")
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
     qr_buffer = io.BytesIO()
-    img.save(qr_buffer, format='PNG')
+    img.save(qr_buffer)
     qr_buffer.seek(0)
     p.drawImage(ImageReader(qr_buffer), (width - qr_size) / 2, qr_y, width=qr_size, height=qr_size)
 
     # Footer
     p.setFillColor(colors.black)
     p.setFont("Helvetica-Oblique", 12)
-    p.drawCentredString(width / 2, 1.0 * inch, "Admit One. Non-Transferable. Tingiza Mti.")
+    p.drawCentredString(width / 2, 1.0 * inch, "Admit One. Non-Transferable. Kazi na Haki.")
 
     p.showPage()
     p.save()

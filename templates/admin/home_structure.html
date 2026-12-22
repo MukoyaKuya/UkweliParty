@@ -1,0 +1,55 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrahead %}{{ block.super }}
+<script defer src="{% static 'js/home-structure.js' %}?v=3"></script>
+{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+.structure {max-width:60rem; margin:1rem auto 3rem}
+.structure header,.structure li,.structure .actions {display:flex; align-items:center; gap:1rem}
+.structure header {justify-content:space-between; flex-wrap:wrap; margin-bottom:1.5rem}
+.structure h1 {font-size:1.65rem; font-weight:700}
+.structure p {color:#b5c3ce; margin-top:.3rem}
+.structure ol {border:1px solid #344254; border-radius:.85rem; background:#182434; overflow:hidden}
+.structure li {padding:1rem 1.25rem; flex-wrap:wrap}
+.structure li+li {border-top:1px solid #344254}
+.structure .number {color:#84dfaf; font-variant-numeric:tabular-nums; font-weight:700}
+.structure .grip {display:none}
+.structure.enhanced .grip {display:grid; place-items:center; width:44px; height:44px; border:1px solid #52677a; border-radius:.55rem; color:#ccdae4; cursor:grab; touch-action:none; user-select:none}
+.structure.enhanced .grip:hover {background:#243a46}
+.structure button:disabled {opacity:.55; cursor:default}
+.structure button[value="revert"] {background:transparent}
+.structure li.dragging {background:#163c33; box-shadow:inset 4px 0 #84dfaf}
+.structure li.dragging .grip {cursor:grabbing}
+.structure [role="status"] {min-height:1.5em}
+.structure .actions {justify-content:flex-end; margin:1rem 0; flex-wrap:wrap}
+.structure select {margin-left:auto}
+.structure select,.structure button,.structure header a {border:1px solid #52677a; border-radius:.5rem; padding:.45rem .85rem; color:#fff}
+.structure select {background:#101a29}
+.structure button {background:#086138; cursor:pointer}
+.structure :is(button,select,a):focus-visible {outline:3px solid #8aeeb4; outline-offset:2px}
+</style>{% endblock %}
+{% block content %}
+<section class="structure">
+    <header><div><h1>Home Structure</h1><p><span class="instructions">Assign each section a unique position, then save your changes.</span></p></div>
+        <a href="{% url 'home' %}">View homepage &nearr;</a></header>
+    <p role="status" aria-live="polite"></p>
+    <form method="post" data-default-order="{{ default_order }}">{% csrf_token %}
+    <input type="hidden" name="original_order" value="{{ original_order }}">
+    <div class="actions">
+        <button type="submit" name="action" value="revert">Revert to original</button>
+        <button type="submit" name="action" value="save">Save changes</button>
+    </div>
+    <ol aria-label="Homepage sections in display order">
+        {% for key, section in sections %}
+        <li data-section="{{ key }}"><span class="grip" aria-hidden="true" title="Drag to move this section">&#x283F;</span><span class="number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+            <div><strong>{{ section.title }}</strong><p>{{ section.description }}</p></div>
+            <select name="position_{{ key }}" aria-label="New position for {{ section.title }}">
+                    {% for n in positions %}<option value="{{ n }}"{% if n == forloop.parentloop.counter %} selected{% endif %}>Position {{ n }}</option>{% endfor %}
+                </select>
+        </li>
+        {% endfor %}
+    </ol>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 430" width="950" height="430" role="img" aria-label="Love and Courage Logo">
+  <defs>
+    <path id="heart-shape" d="M 0 24 C -12 4, -36 0, -52 2 C -74 5, -86 24, -84 48 C -82 76, -54 106, 0 152 C 54 106, 82 76, 84 48 C 86 24, 74 5, 52 2 C 36 0, 12 4, 0 24 Z" />
+  </defs>
+
+  
+  <g fill="#45D483" transform="translate(85, 35) skewX(-10.5)">
+    
+    <path d="M 0 0 H 36 V 126 H 84 V 160 H 0 Z" />
+
+    
+    <path transform="translate(212, 0)" d="M 0 0 H 38 L 56 108 L 76 0 H 114 L 78 160 H 34 Z" />
+
+    
+    <path transform="translate(338, 0)" d="M 0 0 H 90 V 34 H 36 V 68 L 80 58 V 90 L 36 100 V 126 H 90 V 160 H 0 Z" />
+
+    
+    <path transform="translate(486, 0)" fill-rule="evenodd" d="M 32 0 H 76 L 108 160 H 72 L 68 136 H 40 L 36 160 H 0 Z M 54 40 L 44 108 H 64 Z" />
+
+    
+    <path transform="translate(608, 0)" d="M 0 0 H 33 L 65 94 V 0 H 98 V 160 H 65 L 33 66 V 160 H 0 Z" />
+
+    
+    <path transform="translate(720, 0)" fill-rule="evenodd" d="M 0 0 H 72 Q 98 0 98 26 V 134 Q 98 160 72 160 H 0 Z M 36 33 H 54 Q 62 33 62 41 V 119 Q 62 127 54 127 H 36 Z" />
+  </g>
+
+  
+  <g transform="translate(208, 35)">
+    
+    <use href="#heart-shape" transform="translate(0, 18)" fill="#FFFFFF" stroke="#EE2624" stroke-width="5.5" stroke-linejoin="miter" />
+    
+    <use href="#heart-shape" fill="#EE2624" />
+  </g>
+
+  
+  <g fill="#FFFFFF" transform="translate(85, 222) skewX(-10.5)">
+    
+    <path d="M 104 54 H 68 V 41 Q 68 33 60 33 H 44 Q 36 33 36 41 V 127 Q 36 135 44 135 H 60 Q 68 135 68 127 V 114 H 104 V 140 Q 104 168 76 168 H 28 Q 0 168 0 140 V 28 Q 0 0 28 0 H 76 Q 104 0 104 28 Z" />
+
+    
+    <path transform="translate(118, 0)" fill-rule="evenodd" d="M 28 0 H 78 Q 106 0 106 28 V 140 Q 106 168 78 168 H 28 Q 0 168 0 140 V 28 Q 0 0 28 0 Z M 44 33 H 62 Q 70 33 70 41 V 127 Q 70 135 62 135 H 44 Q 36 135 36 127 V 41 Q 36 33 44 33 Z" />
+
+    
+    <path transform="translate(238, 0)" d="M 0 0 H 36 V 127 Q 36 135 44 135 H 62 Q 70 135 70 127 V 0 H 106 V 140 Q 106 168 78 168 H 28 Q 0 168 0 140 Z" />
+
+    
+    <path transform="translate(358, 0)" fill-rule="evenodd" d="M 0 0 H 78 Q 106 0 106 26 V 68 Q 106 88 86 94 Q 104 99 104 118 V 168 H 68 V 118 Q 68 106 56 106 H 36 V 168 H 0 Z M 36 33 H 60 Q 68 33 68 41 V 66 Q 68 74 60 74 H 36 Z" />
+
+    
+    <path transform="translate(474, 0)" fill-rule="evenodd" d="M 34 0 H 78 L 112 168 H 74 L 70 142 H 42 L 38 168 H 0 Z M 56 42 L 45 112 H 67 Z" />
+
+    
+    <path transform="translate(598, 0)" d="M 106 54 H 70 V 41 Q 70 33 62 33 H 44 Q 36 33 36 41 V 127 Q 36 135 44 135 H 62 Q 70 135 70 127 V 108 L 52 112 V 82 L 106 70 V 140 Q 106 168 78 168 H 28 Q 0 168 0 140 V 28 Q 0 0 28 0 H 78 Q 106 0 106 28 Z" />
+
+    
+    <path transform="translate(718, 0)" d="M 0 0 H 96 V 33 H 36 V 71 L 86 60 V 93 L 36 104 V 135 H 96 V 168 H 0 Z" />
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+{"clients":25,"ok":400,"hits":400,"errors":0,"failures":{},"rps":611,"p50":33,"p95":98,"p99":121,"minFreeMB":2006}
+{"clients":50,"ok":400,"hits":400,"errors":0,"failures":{},"rps":274,"p50":118,"p95":283,"p99":363,"minFreeMB":1924}
+{"clients":100,"ok":400,"hits":400,"errors":0,"failures":{},"rps":432,"p50":94,"p95":599,"p99":648,"minFreeMB":2162}
+{"clients":250,"ok":500,"hits":500,"errors":0,"failures":{},"rps":383,"p50":398,"p95":1015,"p99":1080,"minFreeMB":2028}

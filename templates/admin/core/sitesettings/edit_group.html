@@ -1,0 +1,43 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-site-copy.css' %}">
+{% endblock %}
+{% block content %}
+<section class="copy-workspace" aria-labelledby="copy-group-title">
+    <header class="copy-heading">
+        <a class="copy-back" href="{{ copy_url }}?section={{ section }}">← Back to {{ section_title }}</a>
+        <h1 id="copy-group-title">{{ title }}</h1>
+        <p>Update the wording below, then publish when it’s ready. Leave a field blank to restore its original wording.</p>
+    </header>
+    <form method="post" class="copy-panel copy-edit-form copy-guided-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <fieldset>
+            <legend>Website wording{% if page.has_other_pages %} · {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}{% endif %}</legend>
+            {% for field, original in fields %}
+            <div class="copy-group-field">
+                <label for="{{ field.id_for_label }}">{{ original|truncatechars:120 }}</label>
+                {{ field.errors }}
+                {{ field }}
+                <details class="copy-source">
+                    <summary>Show original wording</summary>
+                    <p class="copy-preview">{{ original }}</p>
+                </details>
+            </div>
+            {% endfor %}
+        </fieldset>
+        <div class="copy-actions">
+            <button class="copy-primary" type="submit">Publish this wording</button>
+            <a class="copy-secondary" href="{{ copy_url }}?section={{ section }}">Back to {{ section_title }}</a>
+        </div>
+        {% if page.has_other_pages %}
+        <nav class="copy-group-pagination" aria-label="Wording pages">
+            {% if page.has_previous %}<a class="copy-secondary" href="{% querystring batch=page.previous_page_number %}">Previous</a>{% endif %}
+            <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a class="copy-secondary" href="{% querystring batch=page.next_page_number %}">Next</a>{% endif %}
+        </nav>
+        {% endif %}
+    </form>
+</section>
+{% endblock %}

@@ -2,130 +2,38 @@
 Public page views: home, about, manifesto, gallery, blog, resources, events, etc.
 County, legal, and tribe views are in separate modules.
 """
-import random
+from io import BytesIO
+from threading import Lock
+
+import pypdfium2 as pdfium
+import secrets
 import string
 
-from django.core.cache import cache
-from django.db.models import F
+from django.core.cache import caches
+from django.core.files.storage import FileSystemStorage
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import render, get_object_or_404
-from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.clickjacking import xframe_options_sameorigin
+from django.views.decorators.http import require_POST, require_safe
 from django_ratelimit.decorators import ratelimit
+from csp.constants import SELF
+from csp.decorators import csp_replace
 from core.utils.request import ratelimit_client_ip
-from ..cache_utils import cache_page_unless_debug
 
-from ..models import (
-    Leader, ManifestoItem, ManifestoEvidence, BlogPost, County, PageContent,
-    HomeVideo, GatePass, CarouselImage, FloatingImage,
-    GalleryPost, Event, Resource,
+from ..models import Event, GatePass, ManifestoEvidence, Resource
+
+# Preserve imports used by callers of core.views.pages.
+from .content_views import (
+    about as about,
+    events as events,
+    gallery as gallery,
+    leader_detail as leader_detail,
+    manifesto as manifesto,
+    manifesto_detail as manifesto_detail,
+    manifesto_list as manifesto_list,
 )
-
-from users.models import Member
-
-
-@cache_page_unless_debug(60 * 15)
-def home(request):
-    stats = cache.get('home:stats:v1')
-    if not stats:
-        stats = {
-            'member_count': Member.objects.count(),
-            'total_counties': County.objects.count(),
-            'active_counties': County.objects.filter(presence_status='active').count(),
-            'growing_counties': County.objects.filter(presence_status='growing').count(),
-        }
-        cache.set('home:stats:v1', stats, 300)
-
-    featured_posts = (
-        BlogPost.objects.filter(is_published=True, is_featured=True)
-        .only('id', 'title', 'slug', 'excerpt', 'image', 'cropping', 'created_at', 'category')[:3]
-    )
-    latest_posts = (
-        BlogPost.objects.filter(is_published=True)
-        .only('id', 'title', 'slug', 'excerpt', 'image', 'cropping', 'created_at', 'category')[:3]
-    )
-    video = HomeVideo.objects.filter(is_active=True).order_by('-created_at').only('title', 'description', 'video_url', 'video_file', 'thumbnail', 'button_text', 'button_url').first()
-    carousel_images = CarouselImage.objects.filter(is_active=True).order_by('order', '-created_at').only('id', 'title', 'image', 'cropping')
-    floating_image = FloatingImage.objects.filter(is_active=True, position='hero_right').only('id', 'name', 'image').first()
-
-    context = {
-        'featured_posts': featured_posts,
-        'latest_posts': latest_posts,
-        'video': video,
-        'party_video': video,
-        'carousel_images': carousel_images,
-        'floating_image': floating_image,
-        **stats
-    }
-    return render(request, 'core/home.html', context)
-
-
-@cache_page_unless_debug(60 * 15)
-def about(request):
-    leaders = Leader.objects.all()
-    try:
-        page_content = PageContent.objects.get(page_name='about')
-        member_count = page_content.kpi_value if page_content.kpi_value is not None else Member.objects.count()
-    except PageContent.DoesNotExist:
-        page_content = None
-        member_count = Member.objects.count()
-
-    total_counties = County.objects.count()
-    active_counties = County.objects.filter(presence_status='active').count()
-
-    return render(request, 'core/about.html', {
-        'leaders': leaders,
-        'member_count': member_count,
-        'total_counties': total_counties,
-        'active_counties': active_counties,
-        'page_content': page_content,
-    })
-
-
-@cache_page_unless_debug(60 * 60)
-def manifesto(request):
-    items = ManifestoItem.objects.all()
-    return render(request, 'core/manifesto.html', {'items': items})
-
-
-def manifesto_detail(request, slug):
-    item = get_object_or_404(ManifestoItem, slug=slug)
-    return render(request, 'core/manifesto_detail.html', {'item': item})
-
-
-@cache_page_unless_debug(60 * 20)
-def gallery(request):
-    posts = GalleryPost.objects.prefetch_related('images').all()
-    return render(request, 'core/gallery.html', {'posts': posts})
-
-
-def leader_detail(request, slug):
-    leader = get_object_or_404(Leader, slug=slug)
-    return render(request, 'core/leader_detail.html', {'leader': leader})
-
-
-def manifesto_list(request):
-    commandments = list(ManifestoItem.objects.order_by('order').values_list('title', flat=True))
-    # Fallback to hardcoded list if database is empty 
-    if not commandments:
-        commandments = [
-            "Legalize Marijuana for Export",
-            "Rearing Snakes for Venom Export",
-            "Exporting Hyena Meat",
-            "Hang the Corrupt",
-            "Shut Down SGR",
-            "4-Day Work Week",
-            "Suspend the Constitution",
-            "Move Capital to Isiolo",
-            "Create 8 States",
-            "Deport Idle Foreigners"
-        ]
-    return render(request, 'partials/manifesto_list.html', {'commandments': commandments})
-
-
-def events(request):
-    upcoming_events = Event.objects.filter(date__gte=timezone.now()).order_by('date')
-    past_events = Event.objects.filter(date__lt=timezone.now()).order_by('-date')
-    return render(request, 'core/events.html', {'upcoming_events': upcoming_events, 'past_events': past_events})
+from .home_views import home as home
 
 
 @require_POST
@@ -138,7 +46,7 @@ def download_gate_pass(request, uuid):
     """
     event = get_object_or_404(Event, uuid=uuid)
 
-    code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=10))
+    code = ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(10))
     gate_pass = GatePass.objects.create(event=event, code=code)
     
     # Trigger the task
@@ -150,10 +58,14 @@ def download_gate_pass(request, uuid):
         'gate_pass': gate_pass
     })
 
+@never_cache
+@require_safe
 def check_gate_pass_status(request, gate_pass_uuid):
     gate_pass = get_object_or_404(GatePass, uuid=gate_pass_uuid)
     if gate_pass.pdf_file:
-        return render(request, 'core/partials/gate_pass_ready.html', {'gate_pass': gate_pass})
+        response = render(request, 'core/partials/gate_pass_ready.html', {'gate_pass': gate_pass})
+        response['HX-Reswap'] = 'outerHTML'
+        return response
     return render(request, 'core/partials/gate_pass_status.html', {
         'gate_pass': gate_pass,
         'status': 'processing'
@@ -163,8 +75,107 @@ def check_gate_pass_status(request, gate_pass_uuid):
 
 
 def resources(request):
-    docs = Resource.objects.filter(is_public=True)
-    return render(request, 'core/resources.html', {'docs': docs})
+    public = Resource.objects.filter(is_public=True)
+    key = request.GET.get('folder')
+    if key:
+        title = dict(Resource.CATEGORY_CHOICES).get(key)
+        if title is None:
+            raise Http404('Folder not found.')
+        context = {
+            'folder_title': title,
+            'folder_key': key,
+            'docs': public.filter(category=key),
+        }
+    else:
+        counts = dict(public.order_by().values('category').annotate(total=Count('pk')).values_list('category', 'total'))
+        context = {'folders': [
+            {'key': key, 'title': title, 'count': counts.get(key, 0)}
+            for key, title in Resource.CATEGORY_CHOICES
+            if key == 'other' or counts.get(key)
+        ]}
+    return render(request, 'core/resources.html', context)
+
+
+# PDFium requires serialized access within each worker process.
+_pdf_lock = Lock()
+
+
+def _resource_page(document, number):
+    with document, _pdf_lock:
+        try:
+            with pdfium.PdfDocument(document) as pdf:
+                count = len(pdf)
+                if not 1 <= number <= count:
+                    raise Http404('Page not found.')
+                page = pdf[number - 1]
+                scale = 1500 / max(page.get_size())
+                bitmap = page.render(scale=scale)
+                image = bitmap.to_pil().convert('RGB')
+        except (pdfium.PdfiumError, OSError, ValueError, ZeroDivisionError) as error:
+            raise Http404('Preview unavailable.') from error
+
+    buffer = BytesIO()
+    image.save(buffer, 'JPEG', quality=83)
+    return buffer.getvalue(), count
+
+
+def _page_response(data):
+    content, count = data
+    response = HttpResponse(content, content_type='image/jpeg')
+    response['X-Page-Count'] = str(count)
+    response['Cache-Control'] = 'private, max-age=300'
+    return response
+
+
+@require_safe
+@xframe_options_sameorigin
+@csp_replace({'frame-ancestors': [SELF]})
+def resource_preview(request, pk):
+    """Serve public PDFs inline for the same-origin resources viewer only."""
+    resource = get_object_or_404(Resource, pk=pk, is_public=True)
+    if resource.get_file_type() != 'PDF':
+        raise Http404('Document preview is only available for PDF files.')
+
+    page = request.GET.get('page')
+    if page is not None:
+        try:
+            number = int(page)
+            if not 1 <= number <= 999999:
+                raise ValueError
+        except ValueError as error:
+            raise Http404('Invalid page.') from error
+
+        # Check public access above, even on a cache hit.
+        version = resource.uploaded_at.timestamp()
+        if isinstance(resource.file.storage, FileSystemStorage):
+            try:
+                version = resource.file.storage.get_modified_time(resource.file.name).timestamp()
+            except OSError as error:
+                raise Http404('Document file is unavailable.') from error
+        key = f'pdf:{pk}:{version}:{hash(resource.file.name)}:{number}'
+        cache = caches['pdf_pages']
+        cached = cache.get(key)
+        if cached is not None:
+            return _page_response(cached)
+
+    try:
+        document = resource.file.open('rb')
+    except (OSError, ValueError):
+        raise Http404('Document file is unavailable.')
+
+    if page is not None:
+        rendered = _resource_page(document, number)
+        cache.set(key, rendered)
+        return _page_response(rendered)
+
+    response = FileResponse(
+        document,
+        as_attachment=request.GET.get("download") == "1",
+        filename=resource.file.name.rsplit('/', 1)[-1],
+        content_type='application/pdf',
+    )
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response
 
 
 def cannabis_country_detail(request, country_slug):
@@ -173,28 +184,4 @@ def cannabis_country_detail(request, country_slug):
     return render(request, 'core/cannabis_country_detail.html', {
         'evidence': evidence,
         'other_countries': other_countries
-    })
-
-
-@cache_page_unless_debug(60 * 10)
-def blog_list(request):
-    category = request.GET.get('category')
-    posts = BlogPost.objects.filter(is_published=True)
-    if category:
-        posts = posts.filter(category=category)
-    categories = BlogPost.CATEGORY_CHOICES
-    return render(request, 'core/blog_list.html', {
-        'posts': posts,
-        'categories': categories,
-        'current_category': category,
-    })
-
-
-def blog_detail(request, slug):
-    post = get_object_or_404(BlogPost, slug=slug, is_published=True)
-    BlogPost.objects.filter(pk=post.pk).update(views=F('views') + 1)
-    related_posts = BlogPost.objects.filter(is_published=True, category=post.category).exclude(id=post.id)[:3]
-    return render(request, 'core/blog_detail.html', {
-        'post': post,
-        'related_posts': related_posts,
     })

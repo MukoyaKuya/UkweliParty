@@ -1,0 +1,4 @@
+<span id="news-review-count" class="news-review-count" aria-live="polite"{% if update %} hx-swap-oob="outerHTML"{% endif %}>
+    {% if news_reviews.count %}<span aria-hidden="true">{{ news_reviews.count }}</span>{% endif %}
+    <span class="sr-only">{{ news_reviews.count }} awaiting review</span>
+</span>

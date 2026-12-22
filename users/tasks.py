@@ -1,10 +1,15 @@
 import logging
-from django.core.files.base import ContentFile
 import random
+from core.services.documents import save_document_once
 from core.utils.tasking import shared_task
 from users.models import Member
 
 logger = logging.getLogger(__name__)
+
+
+def membership_card_filename(member):
+    return f"ukweli_party_card_v2_{member.uuid}.pdf"
+
 
 @shared_task(autoretry_for=(Exception,), retry_backoff=True, retry_kwargs={'max_retries': 3})
 def seed_members_task(target_count=75000):
@@ -38,20 +43,29 @@ def seed_members_task(target_count=75000):
         
     return f"Seeding complete. Added approx {total_added} members. Total: {current_count}"
 
-@shared_task(autoretry_for=(Exception,), retry_backoff=True, retry_kwargs={'max_retries': 3})
+@shared_task(
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    retry_kwargs={"max_retries": 3},
+    acks_late=True,
+    reject_on_worker_lost=True,
+)
 def generate_member_card_task(member_uuid):
     """Background task to generate and save a member card."""
     try:
-        member = Member.objects.get(uuid=member_uuid)
+        member = Member.objects.filter(uuid=member_uuid).first()
+        if member is None:
+            return "Member unavailable"
         if member.membership_card:
-            return f"Card already exists for {member.full_name}"
+            return f"Card already exists for {member.uuid}"
         from .services import build_member_card_pdf
         buffer = build_member_card_pdf(member)
         
-        filename = f"roots_party_card_{member.id_number}.pdf"
-        member.membership_card.save(filename, ContentFile(buffer.read()), save=True)
-        
-        return f"Card generated and saved for {member.full_name}"
+        filename = membership_card_filename(member)
+        if not save_document_once(member, "membership_card", filename, buffer):
+            return "Card already exists or member unavailable"
+
+        return f"Card generated and saved for {member.uuid}"
     except Exception as e:
         logger.exception("Error generating member card for %s", member_uuid)
         raise

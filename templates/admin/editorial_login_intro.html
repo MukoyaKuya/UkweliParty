@@ -1,0 +1,20 @@
+{% load static %}
+<section class="editorial-intro" aria-labelledby="editorial-workspace-title">
+    <a class="editorial-brand" href="{% url 'home' %}" aria-label="Ukweli Party home">
+        <img src="{% static 'images/emblem-320.webp' %}" alt="" width="150" height="150">
+        <span>Ukweli<br>Party</span>
+    </a>
+    <div class="editorial-intro-copy">
+        <h2 id="editorial-workspace-title">Editorial <span>Workspace</span></h2>
+        <ul class="editorial-features" aria-label="Editorial tasks">
+            <li><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M17 30H7V5h15l6 6v4M22 5v7h6M12 14h7m-7 5h4m6 10-5 1 1-5 12-12 4 4z"/></svg>Create</li>
+            <li><svg viewBox="0 0 36 36" aria-hidden="true"><path d="m4 12 14-7 14 7-14 7zM4 18l14 7 14-7M4 24l14 7 14-7"/></svg>Manage</li>
+            <li><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 17 31 6l-9 25-5-10zM17 21 31 6"/></svg>Submit</li>
+        </ul>
+    </div>
+    <svg class="editorial-ribbon" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#007533" d="M0 0C245 172 450 212 1010 220H0Z"/>
+        <path fill="#fff" d="M0 66C220 190 454 216 786 220H0Z"/>
+        <path fill="#eb081b" d="M0 112C210 207 446 218 705 220H0Z"/>
+    </svg>
+</section>

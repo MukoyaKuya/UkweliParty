@@ -3,7 +3,6 @@ import os
 from django.core.management.base import BaseCommand
 from django.conf import settings
 from core.models_site_settings import SiteSettings
-from core.models import FloatingImage
 
 class Command(BaseCommand):
     help = 'Consolidated logo operations: check, resize, and status management.'
@@ -41,8 +40,6 @@ class Command(BaseCommand):
             self.logo_status()
         elif action == 'resize':
             self.resize_logo(force=options['force'])
-        elif action == 'remove-juagig':
-            self.remove_juagig()
         elif action == 'compress':
             self.compress_image(
                 input_path=options['input'], 
@@ -133,25 +130,6 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS(f"Resized image saved to {logo_path}. New size: {img.size}"))
             else:
                 self.stdout.write("Image is already small enough.")
-
-    def remove_juagig(self):
-        # ... (stays same)
-        george_images = FloatingImage.objects.filter(
-            name__icontains='george'
-        ) | FloatingImage.objects.filter(
-            name__icontains='wajackoyah'
-        )
-        
-        if george_images.exists():
-            count = george_images.count()
-            self.stdout.write(f"Found {count} FloatingImage(s) with 'george' or 'wajackoyah':")
-            for img in george_images:
-                self.stdout.write(f"  - {img.name} (ID: {img.id}, Active: {img.is_active})")
-            
-            george_images.update(is_active=False)
-            self.stdout.write(self.style.SUCCESS("Deactivated GEORGE WAJACKOYAH floating image(s)"))
-        else:
-            self.stdout.write("No GEORGE WAJACKOYAH floating image found")
 
     def compress_image(self, input_path, output_path=None, max_width=1200, fmt='WEBP'):
         if not os.path.exists(input_path):

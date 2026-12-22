@@ -1,138 +1,295 @@
 {% extends 'base.html' %}
+{% load static %}
 
+{% block title %}{% if folder_title %}{{ folder_title }} | {% endif %}Party Archives - Ukweli Party{% endblock %}
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/resource-folders.css' %}?v=3">
+{% endblock %}
 {% block content %}
-<div class="mt-8 mb-24 max-w-5xl mx-auto px-4">
-    
-    <header class="text-center mb-16">
-        <h1 class="text-6xl md:text-8xl font-black uppercase tracking-tighter leading-none mb-4">
-            Party <span class="text-white bg-roots-black px-4 transform -rotate-1 inline-block border-4 border-roots-red shadow-[8px_8px_0px_0px_#1a1a1a]">Archives</span>
-        </h1>
-        <p class="font-bold text-xl uppercase max-w-2xl mx-auto">
-            Knowledge is power. Download the manifesto, constitution, and propaganda.
-        </p>
-    </header>
-
-    {% if docs %}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {% for doc in docs %}
-        <div class="bg-white border-4 border-roots-black p-6 shadow-[8px_8px_0px_0px_#1a1a1a] hover:translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_#E60000] transition-all flex flex-col h-full group">
-            
-            <div class="flex items-start justify-between mb-4">
-                <div class="w-16 h-16 bg-gray-100 border-4 border-roots-black flex items-center justify-center text-2xl font-black uppercase">
-                    {{ doc.get_file_type }}
-                </div>
-                <span class="text-xs font-bold uppercase bg-gray-200 px-2 py-1">
-                    {{ doc.uploaded_at|date:"d M Y" }}
-                </span>
-            </div>
-            
-            <h3 class="text-2xl font-black uppercase leading-none mb-3 group-hover:text-roots-red transition-colors">
-                {{ doc.title }}
-            </h3>
-            
-            {% if doc.description %}
-            <p class="font-bold text-sm text-gray-600 mb-6 flex-grow border-l-4 border-gray-300 pl-3">
-                {{ doc.description }}
-            </p>
-            {% else %}
-            <div class="flex-grow"></div>
-            {% endif %}
-            
-            <div class="flex flex-col gap-2 mt-auto" hx-boost="false">
-                {% if doc.get_file_type == 'PDF' or doc.get_file_type == 'IMG' %}
-                <button onclick="openViewer('{{ doc.file.url }}', '{{ doc.get_file_type }}')" class="brutal-btn w-full text-center flex items-center justify-center gap-2 text-sm bg-white text-roots-black hover:bg-roots-black hover:text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                    </svg>
-                    View
-                </button>
-                {% endif %}
-                
-                <a href="{{ doc.file.url }}" download class="brutal-btn w-full text-center flex items-center justify-center gap-2 text-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                    </svg>
-                    Download
-                </a>
-            </div>
-            
+<div class="archive-browser" hx-boost="false">
+    <div class="archive-inner">
+        {% if not folder_title %}<header>
+            {% if folder_title %}<a class="archive-back" href="{% url 'resources' %}"><span aria-hidden="true">&larr;</span> All folders</a>{% endif %}
+            <h1>{{ folder_title|default:"Party Archives" }}</h1>
+            {% if not folder_title %}<p>Open a folder to browse its files.</p>{% else %}{% if folder_key == 'other' %}<p>General reference files, meeting agendas, event programmes, blank forms, press kits, and other useful party materials.</p>{% endif %}{% endif %}
+        </header>{% endif %}
+        {% if folder_title %}
+        <div class="archive-crumbs"><a href="{% url 'resources' %}">Party Archives</a><span aria-hidden="true">›</span><strong>{{ folder_title }}</strong></div>
+        <section class="archive-folder-summary">
+            <span class="archive-summary-icon" aria-hidden="true">📁</span>
+            <div><h1>{{ folder_title }}</h1><p>{{ docs|length }} file{{ docs|length|pluralize }}{% if folder_key == 'other' %} · General reference files, agendas, programmes, forms and press materials{% endif %}</p></div>
+        </section>
+        <div class="archive-detail-layout">
+        <section class="archive-panel archive-content-panel" aria-label="Files in {{ folder_title }}">
+            <div class="archive-toolbar"><a class="archive-back" href="{% url 'resources' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7M8 12h12"/></svg><span>Back to folders</span></a><label class="archive-search"><span aria-hidden="true">⌕</span><input id="resource-search" type="search" placeholder="Search in this folder" aria-label="Search in this folder"></label><span class="archive-view-toggle" aria-hidden="true">▦</span></div>
+            <div class="archive-caption">{{ folder_title }} <span>{{ docs|length }}</span></div>
+            <ul class="archive-list">
+                {% for doc in docs %}
+                <li class="archive-file" data-resource-card data-title="{{ doc.title|lower }}" data-description="{{ doc.description|lower }}" data-file-url="{% if doc.get_file_type == 'PDF' %}{% url 'resource_preview' doc.pk %}{% else %}{{ doc.file.url }}{% endif %}" data-file-type="{{ doc.get_file_type }}" data-file-title="{{ doc.title }}" data-download-url="{% if doc.get_file_type == 'PDF' %}{% url 'resource_preview' doc.pk %}?download=1{% else %}{{ doc.file.url }}{% endif %}" tabindex="0" role="button" aria-label="Select {{ doc.title }}">
+                    <span class="archive-type archive-type-{{ doc.get_file_type|lower }}" aria-hidden="true">
+                        {% if doc.get_file_type == 'PDF' %}<svg viewBox="0 0 32 36"><path d="M6 2h13l8 8v24H6z"/><path class="archive-type-fold" d="M19 2v9h8"/><text x="16" y="27" text-anchor="middle">PDF</text></svg>
+                        {% elif doc.get_file_type == 'DOC' %}<svg viewBox="0 0 32 36"><path d="M6 2h13l8 8v24H6z"/><path class="archive-type-fold" d="M19 2v9h8"/><text x="16" y="27" text-anchor="middle">W</text></svg>
+                        {% elif doc.get_file_type == 'IMG' %}<svg viewBox="0 0 32 36"><rect x="3" y="5" width="26" height="26" rx="4"/><circle cx="11" cy="13" r="3"/><path d="m5 27 8-8 5 5 4-4 6 7"/></svg>
+                        {% else %}<svg viewBox="0 0 32 36"><path d="M6 2h13l8 8v24H6z"/><path class="archive-type-fold" d="M19 2v9h8"/><text x="16" y="27" text-anchor="middle">FILE</text></svg>{% endif %}
+                    </span>
+                    <div class="archive-name">
+                        <strong>{{ doc.title }}</strong>
+                        <p><span class="archive-file-date">{{ doc.uploaded_at|date:"d M Y" }}</span></p>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="archive-empty">No public files in this folder yet. Resources added here will appear for members and supporters.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <aside class="archive-selection" id="resource-selection" aria-live="polite"><div class="archive-preview" id="resource-preview"><span class="archive-preview-placeholder">Select a file to preview</span></div><h2 id="resource-selected-title">Choose a file</h2><p id="resource-selected-meta">Preview and download details will appear here.</p><div class="archive-selection-actions"><button type="button" id="resource-view" class="archive-primary">View</button><a id="resource-download" class="archive-secondary" href="#" download>Download</a></div></aside>
         </div>
-        {% endfor %}
+        {% else %}
+        <nav class="archive-panel" aria-label="Resource folders">
+            <div class="archive-caption">Folders <span>{{ folders|length }}</span></div>
+            <ul class="archive-folder-grid">
+                {% for folder in folders %}
+                <li><a class="archive-folder" href="?folder={{ folder.key|urlencode }}">
+                    <svg viewBox="0 0 64 52" aria-hidden="true" focusable="false">
+                        <path class="archive-folder-body" fill="#075c32" d="M3 9a5 5 0 0 1 5-5h15l6 6h25a5 5 0 0 1 5 5v28H3Z"/>
+                        <rect class="archive-folder-paper" fill="#dbefe2" x="9" y="14" width="45" height="23" rx="2"/>
+                        <path class="archive-folder-front" fill="#16834a" d="M6 20h53a3 3 0 0 1 3 3.5l-3 20a5 5 0 0 1-5 4.5H10a5 5 0 0 1-5-4.5l-2-20A3 3 0 0 1 6 20Z"/>
+                    </svg>
+                    <strong>{{ folder.title }}</strong>
+                    <span>{{ folder.count }} file{{ folder.count|pluralize }}</span>
+                </a></li>
+                {% empty %}
+                <li class="archive-empty">No public resources yet.</li>
+                {% endfor %}
+            </ul>
+        </nav>
+        {% endif %}
     </div>
-    {% else %}
-    <div class="text-center py-20 border-4 border-dashed border-roots-black bg-gray-50">
-        <div class="flex justify-center mb-4">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" /></svg>
-        </div>
-        <h3 class="text-3xl font-black uppercase mb-2">Classified</h3>
-        <p class="font-bold text-xl">The archives are currently empty. Check back later.</p>
-    </div>
-    {% endif %}
-    
-    <div class="mt-16 text-center">
-        <a href="/" class="brutal-btn inline-block text-xl bg-white text-roots-black hover:bg-roots-black hover:text-white">
-            ← Back Home
-        </a>
-    </div>
-
 </div>
 
 <!-- Viewer Modal -->
-<div id="file-viewer" class="hidden fixed inset-0 z-[80] items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
-    <div class="relative w-full max-w-6xl h-[90vh] flex flex-col">
-        <!-- Close Button -->
-        <button onclick="closeViewer()" class="absolute -top-12 right-0 md:-right-12 bg-roots-red text-white border-4 border-roots-black h-12 w-12 flex items-center justify-center font-black text-xl hover:scale-110 transition-transform shadow-[4px_4px_0px_0px_#1a1a1a] z-50">
-            X
-        </button>
-        
-        <div class="bg-white border-4 border-roots-black h-full w-full p-2 md:p-4 shadow-[8px_8px_0px_0px_#1a1a1a] relative">
-            <embed id="viewer-embed" type="application/pdf" src="" class="w-full h-full border-2 border-roots-black bg-gray-100 hidden">
-            <img id="viewer-image" src="" class="hidden w-full h-full object-contain">
+<div id="file-viewer" class="hidden fixed inset-0 z-[80] items-center justify-center p-4 bg-black/90 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Document preview">
+    <div class="relative w-full max-w-6xl h-[90vh] flex flex-col gap-3">
+        <div class="resources-viewer-toolbar">
+            <button type="button" id="viewer-close" aria-label="Close document preview" class="resources-viewer-close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="viewer-frame" class="bg-white border-4 border-brand-black flex-1 min-h-0 w-full p-2 md:p-4 shadow-[8px_8px_0px_0px_#0A2218] relative">
+            <div id="viewer-embed" class="hidden">
+                <div class="pdf-controls">
+                    <button type="button" id="pdf-prev">Previous</button>
+                    <span id="pdf-status" role="status"></span>
+                    <button type="button" id="pdf-next">Next</button>
+                </div>
+                <div class="pdf-scroll" tabindex="0"><img id="pdf-page" alt=""></div>
+            </div>
+            <img id="viewer-image" src="" alt="Document preview" class="hidden w-full h-full object-contain">
             <div id="viewer-fallback" class="hidden absolute inset-0 flex items-center justify-center bg-white z-10">
-                 <p class="text-xl font-bold">Preview not available. <a id="fallback-link" href="#" class="text-roots-red underline">Download file</a></p>
+                 <p class="text-xl font-bold">Preview not available. <a id="fallback-link" href="#" class="text-brand-red underline">Download file</a></p>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    function openViewer(url, type) {
+    (() => {
+        const cards = [...document.querySelectorAll('[data-resource-card]')];
+        const preview = document.getElementById('resource-preview');
+        const search = document.getElementById('resource-search');
+        const selectedTitle = document.getElementById('resource-selected-title');
+        const selectedMeta = document.getElementById('resource-selected-meta');
+        const viewSelected = document.getElementById('resource-view');
+        const downloadSelected = document.getElementById('resource-download');
+        let selected = null;
+
+        function selectCard(card, reveal = false) {
+            if (!card) return;
+            selected = card;
+            cards.forEach((item) => item.classList.toggle('is-selected', item === card));
+            selectedTitle.textContent = card.dataset.fileTitle;
+            selectedMeta.textContent = card.querySelector('.archive-file-date')?.textContent || card.querySelector('.archive-name p')?.textContent || card.dataset.fileType;
+            downloadSelected.href = card.dataset.downloadUrl;
+            preview.replaceChildren();
+            const typeBadge = document.createElement('span');
+            typeBadge.className = `archive-preview-type archive-preview-type-${card.dataset.fileType.toLowerCase()}`;
+            typeBadge.textContent = card.dataset.fileType === 'DOC' ? 'W' : card.dataset.fileType;
+            typeBadge.setAttribute('aria-label', card.dataset.fileType === 'DOC' ? 'Word document' : `${card.dataset.fileType} file`);
+            preview.append(typeBadge);
+            if (card.dataset.fileType === 'IMG') {
+                const image = document.createElement('img');
+                image.src = card.dataset.fileUrl;
+                image.alt = card.dataset.fileTitle;
+                preview.append(image);
+            } else if (card.dataset.fileType === 'PDF') {
+                const cover = document.createElement('button');
+                cover.type = 'button';
+                cover.setAttribute('aria-label', 'View ' + card.dataset.fileTitle);
+                const image = new Image();
+                image.alt = 'First page of ' + card.dataset.fileTitle;
+                image.onerror = () => { cover.textContent = 'Preview unavailable. Use Download.'; };
+                image.src = card.dataset.fileUrl + '?page=1';
+                cover.append(image);
+                cover.onclick = () => viewSelected.click();
+                preview.append(cover);
+                if (reveal && matchMedia('(max-width: 900px)').matches) {
+                    document.getElementById('resource-selection').scrollIntoView({block:'center'});
+                }
+            } else {
+                const message = document.createElement('span');
+                message.className = 'archive-preview-placeholder';
+                message.textContent = card.dataset.fileType === 'DOC' ? 'Word document · download to open' : 'Preview is available by download';
+                preview.append(message);
+            }
+        }
+
+        cards.forEach((card) => {
+            card.addEventListener('click', (event) => {
+                if (!event.target.closest('a, button')) selectCard(card, true);
+            });
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectCard(card, true); }
+            });
+        });
+        if (cards.length) selectCard(cards[0]);
+        if (search) search.addEventListener('input', () => {
+            const query = search.value.trim().toLowerCase();
+            cards.forEach((card) => { card.hidden = !`${card.dataset.title} ${card.dataset.description}`.includes(query); });
+            if (selected?.hidden) selectCard(cards.find((card) => !card.hidden));
+        });
+        viewSelected?.addEventListener('click', () => {
+            if (selected) openViewer(selected.dataset.fileUrl, selected.dataset.fileType, selected.dataset.fileTitle);
+        });
+
         const modal = document.getElementById('file-viewer');
+        const frame = document.getElementById('viewer-frame');
         const embed = document.getElementById('viewer-embed');
         const img = document.getElementById('viewer-image');
         const fallback = document.getElementById('viewer-fallback');
-        
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        
-        // Reset
-        embed.classList.add('hidden');
-        img.classList.add('hidden');
-        fallback.classList.add('hidden');
-        
-        if (type === 'IMG') {
-            img.classList.remove('hidden');
-            img.src = url;
-        } else if (type === 'PDF') {
-            embed.classList.remove('hidden');
-            embed.src = url;
-        } else {
-             // Fallback for others if logic expands
-             fallback.classList.remove('hidden');
-             document.getElementById('fallback-link').href = url;
+        const closeButton = document.getElementById('viewer-close');
+        let opener = null;
+
+        const pageImage = document.getElementById('pdf-page');
+        const status = document.getElementById('pdf-status');
+        const prev = document.getElementById('pdf-prev');
+        const next = document.getElementById('pdf-next');
+        let pending, pageUrl;
+        const pages = new Map();
+
+        // Share in-flight requests and retain only the pages around the reader.
+        function loadPage(url, number, signal) {
+            if (!pages.has(number)) {
+                const task = fetch(url + '?page=' + number, {signal}).then(async response => {
+                    const count = Number(response.headers.get('X-Page-Count'));
+                    if (!response.ok || !count) throw new Error('Missing page');
+                    return {count, blob: await response.blob()};
+                });
+                pages.set(number, task);
+                task.catch(() => {
+                    if (pages.get(number) === task) pages.delete(number);
+                });
+            }
+            return pages.get(number);
         }
-    }
-    
-    function closeViewer() {
-        const modal = document.getElementById('file-viewer');
-        const embed = document.getElementById('viewer-embed');
-        const img = document.getElementById('viewer-image');
-        
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        embed.src = '';
-        img.src = '';
-    }
+
+        function resetPages() {
+            pending?.abort();
+            pages.clear();
+            pending = null;
+            pageImage.removeAttribute('src');
+            if (pageUrl) URL.revokeObjectURL(pageUrl);
+            pageUrl = null;
+        }
+
+        async function showPage(url, title, number) {
+            pending ??= new AbortController();
+            const {signal} = pending;
+            prev.disabled = next.disabled = true;
+            status.textContent = 'Loading...';
+            try {
+                const {count, blob} = await loadPage(url, number, signal);
+                if (signal.aborted) return;
+                if (pageUrl) URL.revokeObjectURL(pageUrl);
+                pageUrl = URL.createObjectURL(blob);
+                pageImage.src = pageUrl;
+                pageImage.alt = title + ', page ' + number;
+                pageImage.parentElement.scrollTop = 0;
+                status.textContent = number + ' / ' + count;
+                prev.disabled = number <= 1;
+                next.disabled = number >= count;
+                prev.onclick = () => showPage(url, title, number - 1);
+                next.onclick = () => showPage(url, title, number + 1);
+                for (const index of pages.keys()) {
+                    if (Math.abs(index - number) > 1) pages.delete(index);
+                }
+                if (number < count && !navigator.connection?.saveData) {
+                    loadPage(url, number + 1, signal);
+                }
+            } catch (error) {
+                if (signal.aborted) return;
+                embed.classList.add('hidden');
+                document.getElementById('fallback-link').href = url + '?download=1';
+                fallback.classList.remove('hidden');
+            }
+        }
+
+        function openViewer(url, type, title) {
+            opener = document.activeElement;
+            modal.setAttribute('aria-label', `Preview: ${title}`);
+            embed.title = `PDF preview: ${title}`;
+            embed.classList.add('hidden');
+            img.classList.add('hidden');
+            frame.classList.remove('resources-viewer-image-frame');
+            fallback.classList.add('hidden');
+            resetPages();
+            img.removeAttribute('src');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            if (type === 'IMG') {
+                img.alt = title;
+                img.src = url;
+                frame.classList.add('resources-viewer-image-frame');
+                img.classList.remove('hidden');
+            } else if (type === 'PDF') {
+                showPage(url, title, 1);
+                embed.classList.remove('hidden');
+            } else {
+                document.getElementById('fallback-link').href = url;
+                fallback.classList.remove('hidden');
+            }
+            closeButton.focus();
+        }
+
+        function closeViewer() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.removeProperty('overflow');
+            resetPages();
+            img.removeAttribute('src');
+            if (opener && typeof opener.focus === 'function') opener.focus();
+        }
+
+        document.querySelectorAll('[data-viewer-url]').forEach((button) => {
+            button.addEventListener('click', () => openViewer(
+                button.dataset.viewerUrl,
+                button.dataset.viewerType,
+                button.dataset.viewerTitle
+            ));
+        });
+        closeButton.addEventListener('click', closeViewer);
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) closeViewer();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeViewer();
+        });
+    })();
 </script>
 {% endblock %}

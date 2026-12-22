@@ -60,15 +60,34 @@ class MasterCheckEngineTests(TestCase):
             request=req,
             extra={"api_key": "sk-live-123", "safe_note": "ok"},
         )
-        post_data = ev.request_data.get("POST", {})
-        self.assertEqual(post_data["name"], ["Wanjiku"])
-        self.assertEqual(post_data["password"], "[REDACTED]")
-        self.assertEqual(post_data["csrfmiddlewaretoken"], "[REDACTED]")
-        self.assertEqual(post_data["mpesa_pin"], "[REDACTED]")
+        self.assertEqual(ev.request_data, {})
         self.assertNotIn("HTTP_COOKIE", ev.request_headers)
         self.assertNotIn("HTTP_AUTHORIZATION", ev.request_headers)
         self.assertEqual(ev.extra["api_key"], "[REDACTED]")
         self.assertEqual(ev.extra["safe_note"], "ok")
+
+    def test_request_secrets_do_not_reach_persisted_events(self):
+        from types import SimpleNamespace
+
+        req = self.rf.get("/resume/private-value/?token=private-value",
+                          HTTP_REFERER="https://example.org/private-value",
+                          HTTP_HX_CURRENT_URL="/private-value", HTTP_X_FORWARDED_FOR="192.0.2.1")
+        req.resolver_match = SimpleNamespace(route="resume/<str:token>/")
+        event = capture_exception(ValueError("private-value"), request=req)
+        event.refresh_from_db()
+        self.assertEqual(event.path, "/resume/<str:token>/")
+        self.assertEqual(event.query_string, "")
+        self.assertIsNone(event.ip_address)
+        self.assertNotIn("private-value", str(ErrorEvent.objects.values().get()))
+        self.assertNotIn("private-value", str(ErrorIssue.objects.values().get()))
+
+    def test_monitoring_failure_preserves_original_error(self):
+        from unittest.mock import patch
+
+        with patch.object(ErrorIssue.objects, "get_or_create", side_effect=RuntimeError("private-value")):
+            with self.assertLogs("core.monitoring") as logs:
+                self.assertIsNone(capture_exception(self._trigger_value_error()))
+        self.assertNotIn("private-value", str(logs.output))
 
     def test_capture_message_and_middleware_filtering(self):
         ev = capture_message("M-Pesa callback timeout", level="warning", culprit="finance/views.py")

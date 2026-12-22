@@ -1,15 +1,24 @@
-<div class="animate-bounce mb-6">
-    <div class="bg-roots-black text-white p-4 border-l-8 border-roots-red">
-        <p class="text-xl font-black uppercase">Card Ready, Comrade!</p>
+<div class="ukweli-card-ready-banner">
+    <span class="ukweli-card-ready-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+        </svg>
+    </span>
+    <div>
+        <strong>Your Membership Card is Ready</strong>
+        <small>Verified &bull; Member ID #{{ member.id }}</small>
     </div>
 </div>
 
-<a href="{{ member.membership_card.url }}" 
-   download 
-   class="block w-full bg-roots-red text-white text-center py-6 text-2xl font-black uppercase hover:bg-roots-black transition-all shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] border-4 border-roots-black">
-    Download Membership Card
+<a href="{% url 'download_card' member.uuid %}" download class="ukweli-card-dl-btn">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+    </svg>
+    <span>Download Membership Card</span>
 </a>
 
-<p class="mt-4 text-xs font-bold uppercase text-center opacity-50">
-    Member ID: #{{ member.id }}
-</p>
+<div class="ukweli-card-foot-links">
+    <a href="/events/">View Town Halls</a>
+    <span aria-hidden="true">&bull;</span>
+    <a href="/">Return Home</a>
+</div>

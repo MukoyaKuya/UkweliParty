@@ -1,0 +1,175 @@
+<section class="movement-video deferred-section" aria-labelledby="movement-video-heading">
+    <h2 id="movement-video-heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="14" height="14" rx="2.5"/>
+            <path d="m16 10 6-4v12l-6-4z"/>
+        </svg>
+        Watch Our Movement
+    </h2>
+    <div class="movement-video__body">
+        {% if party_video %}
+        <div class="movement-video__player">
+            {% if party_video.video_url %}
+            <iframe loading="lazy" src="{{ party_video.get_embed_url }}" title="{{ party_video.title }}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="origin" allowfullscreen></iframe>
+            {% elif party_video.video_file %}
+            <video controls playsinline preload="metadata" aria-label="{{ party_video.title }}"
+                {% if party_video.thumbnail %}poster="{{ party_video.thumbnail.url }}"{% endif %}
+                src="{{ party_video.video_file.url }}"></video>
+            {% else %}
+            <p>Video Coming Soon</p>
+            {% endif %}
+        </div>
+        <div class="movement-video__details">
+            <span class="movement-video__tag">Movement update</span>
+            <h3>{{ party_video.title }}</h3>
+            {% if party_video.description %}
+            <p>{{ party_video.description|linebreaksbr }}</p>
+            {% endif %}
+            {% if party_video.video_url %}
+            <a class="movement-video__watch" href="{{ party_video.video_url }}" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M14 0C2 0 1 1 0.5 5A42 42 0 0 0 .5 15C1 19 2 20 14 20s13-1 13.5-5a42 42 0 0 0 0-10C27 1 26 0 14 0ZM11 5.5v9l8-4.5z"/>
+                </svg>
+                {% if 'vimeo.com' in party_video.video_url %}Watch on Vimeo{% else %}Watch on YouTube{% endif %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12h16m-7-7 7 7-7 7"/>
+                </svg>
+            </a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="movement-video__empty">
+            <h3>Party Video Coming Soon</h3>
+            <p>Check back soon for exclusive party content and rallies</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+    .movement-video {
+        container-type: inline-size;
+        overflow: hidden;
+        background: #00572e;
+        border: 1px solid #bedacb;
+        border-radius: 18px;
+        box-shadow: 0 6px 20px rgb(0 49 26 / 8%);
+    }
+    #movement-video-heading {
+        display: flex;
+        align-items: center;
+        gap: .38em;
+        padding: .4em .62em .46em;
+        font-size: clamp(1.55rem, 3cqi, 2.65rem);
+        line-height: 1;
+        text-transform: uppercase;
+        font-weight: 800;
+        color: white;
+    }
+    #movement-video-heading svg { width: .82em; height: .82em; flex: none; }
+    .movement-video__body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+        align-items: center;
+        gap: 1.8cqi;
+        padding: 1.45cqi 1cqi 1.45cqi 2.15cqi;
+        background: white;
+        border-radius: 15px 15px 0 0;
+    }
+    .movement-video__player {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 9;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 9px;
+        background: #101b17;
+        color: white;
+        box-shadow: 0 4px 18px rgb(7 45 26 / 14%);
+    }
+    .movement-video__player :is(iframe, video) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .movement-video__details {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        justify-content: center;
+        align-self: stretch;
+        padding: clamp(1.1rem, 2cqi, 2.25rem);
+        border-radius: 18px;
+        border: 1px solid #e5ede9;
+        background: linear-gradient(145deg, #f5f9f7, white 68%);
+        overflow-wrap: anywhere;
+    }
+    .movement-video__tag {
+        border-radius: 999px;
+        padding: .5em 1.08em;
+        color: #00532b;
+        background: #c9f6d8;
+        font-size: clamp(.72rem, 1.08cqi, 1rem);
+        line-height: 1.25;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+    .movement-video h3 {
+        color: #003b24;
+        font-family: var(--theme-font-body, sans-serif) !important;
+        font-size: clamp(1.4rem, 2.75cqi, 2.85rem);
+        line-height: 1.09;
+        font-weight: 800;
+        letter-spacing: -.035em;
+        text-transform: uppercase;
+        text-wrap: balance;
+        margin-top: .44em;
+    }
+    .movement-video__details h3::after {
+        content: "";
+        display: block;
+        background: #e00023;
+        width: 2.15em;
+        height: .19em;
+        border-radius: 99px;
+        margin-top: .36em;
+    }
+    .movement-video__details p, .movement-video__empty p {
+        margin-top: .85em;
+        font-size: clamp(1rem, 1.44cqi, 1.35rem);
+        font-weight: 600;
+        line-height: 1.38;
+        color: #39434b;
+        max-width: 42ch;
+    }
+    .movement-video .movement-video__watch {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .72em;
+        padding: .9em 1.4em;
+        margin-top: 1.5em;
+        min-height: 46px;
+        background: #c4081b;
+        border-radius: 11px;
+        color: white;
+        font-size: clamp(.83rem, 1.16cqi, 1.1rem);
+        font-weight: 800;
+        text-transform: uppercase;
+        text-decoration: none;
+    }
+    .movement-video__watch svg { flex: none; width: 2em; height: 1.45em; }
+    .movement-video__watch svg:last-child { width: 1.15em; margin-left: .22em; }
+    .movement-video .movement-video__watch:hover { background: #a50516; }
+    .movement-video__watch:focus-visible { outline: 3px solid #006737; outline-offset: 4px; }
+    .movement-video__empty { grid-column: 1 / -1; text-align: center; padding: 2rem 1rem; }
+    .movement-video__empty p { margin-inline: auto; }
+    @container (max-width: 48rem) {
+        .movement-video__body { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; }
+        .movement-video__details { border-radius: 12px; }
+        .movement-video h3 { font-size: clamp(1.35rem, 5.4cqi, 2rem); }
+        .movement-video__details p { max-width: none; }
+    }
+    @container (max-width: 26rem) {
+        .movement-video .movement-video__watch { width: 100%; padding-inline: .65em; }
+    }
+</style>

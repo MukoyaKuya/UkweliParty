@@ -1,5 +1,4 @@
 from rest_framework import serializers
-from drf_spectacular.utils import extend_schema_field
 from core.models import Leader, Event, ManifestoItem
 
 class LeaderSerializer(serializers.ModelSerializer):
@@ -13,7 +12,7 @@ class LeaderSerializer(serializers.ModelSerializer):
 
 class EventSerializer(serializers.ModelSerializer):
     """Serializer for Event model."""
-    is_upcoming = serializers.ReadOnlyField()
+    is_upcoming = serializers.BooleanField(read_only=True)
     image = serializers.ImageField(required=False, allow_null=True)
     
     class Meta:

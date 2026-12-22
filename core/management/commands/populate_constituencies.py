@@ -321,7 +321,7 @@ def _generate_regional_profile(constituency_name, county_name):
     if key in COAST_COUNTIES:
         description = (
             f"{constituency_name} Constituency in {short_county} County is part of Kenya's vital coastal corridor, "
-            f"rich in maritime heritage, eco-tourism potential, and tropical agriculture. The Roots Party agenda "
+            f"rich in maritime heritage, eco-tourism potential, and tropical agriculture. The local agenda "
             f"for {constituency_name} focuses on unlocking the Blue Economy, resolving historical land injustices, "
             f"and building value-added coastal industries that put local families first."
         )
@@ -338,7 +338,7 @@ def _generate_regional_profile(constituency_name, county_name):
     elif key in ASAL_NORTH_COUNTIES:
         description = (
             f"{constituency_name} Constituency in {short_county} County holds vast untapped wealth in livestock, "
-            f"solar and wind energy, gum arabic, and dryland niche markets. The Roots Party rejects decades of "
+            f"solar and wind energy, gum arabic, and dryland niche markets. The local plan rejects decades of "
             f"marginalization and commits to turning {constituency_name} into a resilient, export-ready economic hub."
         )
         economic_focus = (
@@ -354,7 +354,7 @@ def _generate_regional_profile(constituency_name, county_name):
     elif key in CENTRAL_HIGHLAND_COUNTIES:
         description = (
             f"{constituency_name} Constituency in {short_county} County sits in Kenya's fertile highland belt, "
-            f"known for hardworking smallholder farmers and vibrant market towns. The Roots Party blueprint "
+            f"known for hardworking smallholder farmers and vibrant market towns. The local blueprint "
             f"liberates {constituency_name} farmers from cartels and low crop prices through agro-industrialization "
             f"and high-value industrial hemp diversification."
         )
@@ -371,7 +371,7 @@ def _generate_regional_profile(constituency_name, county_name):
     elif key in RIFT_AGRI_COUNTIES:
         description = (
             f"{constituency_name} Constituency in {short_county} County is a cornerstone of Kenya's agricultural, "
-            f"livestock, and eco-tourism heartland. The Roots Party agenda transforms {constituency_name} from "
+            f"livestock, and eco-tourism heartland. The local agenda transforms {constituency_name} from "
             f"raw-commodity production into a high-margin agro-processing, clean-energy, and sports-economy powerhouse."
         )
         economic_focus = (
@@ -387,7 +387,7 @@ def _generate_regional_profile(constituency_name, county_name):
     elif key in LAKE_WESTERN_COUNTIES:
         description = (
             f"{constituency_name} Constituency in {short_county} County is endowed with rich soils, abundant "
-            f"freshwater resources, and an energetic youth population. The Roots Party commits to reviving local "
+            f"freshwater resources, and an energetic youth population. The local plan commits to reviving local "
             f"agro-industries, modernizing markets, and turning {constituency_name} into a thriving Lake Basin trade hub."
         )
         economic_focus = (
@@ -403,7 +403,7 @@ def _generate_regional_profile(constituency_name, county_name):
     elif key in EASTERN_COUNTIES:
         description = (
             f"{constituency_name} Constituency in {short_county} County combines resilient dryland agriculture "
-            f"with growing logistics and industrial corridors. The Roots Party plan focuses on water security, "
+            f"with growing logistics and industrial corridors. The local plan focuses on water security, "
             f"drought-tolerant high-value crops, and youth manufacturing jobs across {constituency_name}."
         )
         economic_focus = (
@@ -418,7 +418,7 @@ def _generate_regional_profile(constituency_name, county_name):
         ]
     else:
         description = (
-            f"{constituency_name} Constituency in {short_county} County is an integral part of the Roots Party "
+            f"{constituency_name} Constituency in {short_county} County is an integral part of the local "
             f"grassroots movement for economic liberation. Our local agenda puts land, labour, and human dignity "
             f"at the center of constituency development."
         )

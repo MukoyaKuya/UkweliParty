@@ -9,7 +9,7 @@ class Vendor(models.Model):
     contact_phone = models.CharField(max_length=20, blank=True)
     contact_email = models.EmailField(blank=True)
     is_active = models.BooleanField(default=True, db_index=True)
-    is_verified = models.BooleanField(default=False, help_text="Verified/Official Roots Party vendor")
+    is_verified = models.BooleanField(default=False, help_text="Verified/Official Ukweli Party vendor")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -85,9 +85,9 @@ class VendorApplication(models.Model):
     county = models.ForeignKey('core.County', on_delete=models.SET_NULL, null=True, blank=True)
     constituency = models.CharField(max_length=100, blank=True)
     ward = models.CharField(max_length=100, blank=True)
-    location = models.CharField(max_length=200, help_text="Specific Address or Market (e.g. River Road, Cara House)")
-    product_categories = models.CharField(max_length=300, help_text="e.g., Apparel, Art, Accessories, CBD")
-    business_description = models.TextField(help_text="Describe what you sell and how it aligns with Roots Party values.")
+    location = models.CharField(max_length=200, help_text="Specific Address or Market (e.g. Koinange Street, Kenya House)")
+    product_categories = models.CharField(max_length=300, help_text="e.g., Apparel, Art, Accessories, Books")
+    business_description = models.TextField(help_text="Describe what you sell and how it aligns with Ukweli Party values.")
     social_links = models.TextField(blank=True, help_text="Links to your Instagram, Twitter, or Website")
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')

@@ -1,0 +1,99 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-site-copy.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin-mission.css' %}">
+<script defer src="{% static 'js/admin-mission.js' %}"></script>
+{% endblock %}
+{% block content %}
+<section class="copy-workspace mission-editor" aria-labelledby="home-mission-title">
+    <header class="copy-heading">
+        <a class="copy-back" href="{{ copy_url }}?section=home">← Home text</a>
+        <h1 id="home-mission-title">{{ title }}</h1>
+        <p>Edit the section below the homepage portrait. Saving publishes your changes immediately.</p>
+    </header>
+    <form method="post" enctype="multipart/form-data" id="mission-form">
+        {% csrf_token %}
+        {% if form.errors %}
+        <div role="alert" class="mission-alert">Check the highlighted fields before saving. If you selected an image, choose it again.{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="mission-layout">
+            <div class="mission-fields">
+                <section class="copy-panel" aria-labelledby="banner-title">
+                    <h2 id="banner-title">
+                        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 5-6 6 7"/>
+                        </svg>
+                        Second scroll banner
+                    </h2>
+                    <div class="mission-upload">
+                        <label for="{{ form.banner_image.id_for_label }}">Background image <small>Optional</small></label>
+                        {{ form.banner_image.errors }}
+                        {{ form.banner_image }}
+                        <p>Choose a wide landscape image. The edges may be cropped on smaller screens.</p>
+                        <button type="button" id="discard-upload" hidden>Undo selection</button>
+                    </div>
+                    {{ form.clear_banner.errors }}
+                    {% if current_banner_url %}
+                    <label class="mission-remove">{{ form.clear_banner }} {{ form.clear_banner.label }}</label>
+                    {% endif %}
+                    <details {% if form.heading.errors or form.kicker.errors or form.subtitle.errors %}open{% endif %}>
+                        <summary>Edit banner text</summary>
+                        {% for field in form %}
+                            {% if field.name == "heading" or field.name == "subtitle" or field.name == "kicker" %}
+                            <div>{{ field.label_tag }}{{ field.errors }}{{ field }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    </details>
+                </section>
+                <section class="copy-panel" aria-labelledby="mission-title">
+                    <h2 id="mission-title">
+                        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/>
+                        </svg>
+                        Mission card
+                    </h2>
+                    {% for field in form %}
+                        {% if field.name == "who_label" or field.name == "statement" %}
+                        <div>
+                            <div class="mission-label">{{ field.label_tag }}<small data-count="{{ field.name }}"></small></div>
+                            {{ field.errors }}{{ field }}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </section>
+            </div>
+            <aside class="copy-panel mission-preview">
+                <div class="mission-label">
+                    <h2>Preview</h2>
+                    <a href="{{ homepage_url }}" target="_blank" rel="noopener">View live section ↗</a>
+                </div>
+                <div class="mission-sample">
+                    <div class="mission-banner">
+                        <img id="mission-photo" {% if current_banner_url %}src="{{ current_banner_url }}"{% else %}hidden{% endif %} alt="">
+                        <div data-preview="kicker">{{ form.kicker.value }}</div>
+                        <strong data-preview="heading">{{ form.heading.value }}</strong>
+                        <div data-preview="subtitle">{{ form.subtitle.value }}</div>
+                    </div>
+                    <div class="mission-card">
+                        <span data-preview="who_label">{{ form.who_label.value }}</span>
+                        <p data-preview="statement">{{ form.statement.value }}</p>
+                    </div>
+                </div>
+                <p class="copy-muted" id="image-status" role="status">{% if current_banner_url %}Current banner image{% else %}Default green background{% endif %}</p>
+            </aside>
+        </div>
+        <footer class="copy-panel mission-actions">
+            <span id="mission-status" role="status">{% if form.errors %}Unsaved changes{% endif %}</span>
+            <button class="copy-primary" type="submit" name="action" value="save">Save changes</button>
+            {% if is_customized %}
+            <details>
+                <summary>Restore default text</summary>
+                <p>This replaces all banner and mission text. The saved image stays in place.</p>
+                <button class="copy-reset" type="submit" name="action" value="reset" formnovalidate>Confirm restore</button>
+            </details>
+            {% endif %}
+        </footer>
+    </form>
+</section>
+{% endblock %}

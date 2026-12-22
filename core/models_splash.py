@@ -1,5 +1,5 @@
 """
-Splash screen management model for Roots Party platform.
+Splash screen management model for Ukweli Party platform.
 Allows admins to manage the splash screen image directly.
 """
 import logging

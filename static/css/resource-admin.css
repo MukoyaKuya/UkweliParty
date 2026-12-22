@@ -1,0 +1,20 @@
+.resource-admin-quick-add { margin: 1.5rem 0 1.25rem; padding: 1.6rem; border: 1px solid rgb(148 163 184 / .22); border-radius: .9rem; background: linear-gradient(135deg, rgb(5 92 50 / .14), rgb(15 23 42 / .35)); }
+.resource-admin-quick-add__intro h2 { margin: 0; color: #f8fafc; font-size: 1.1rem; font-weight: 750; }
+.resource-admin-quick-add__intro p { margin: .25rem 0 1rem; color: #cbd5e1; font-size: .88rem; }
+.resource-admin-quick-add__folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.resource-admin-folder-link { display: flex; align-items: center; gap: 1rem; min-height: 7rem; padding: 1.15rem 1.25rem; border: 1px solid rgb(148 163 184 / .2); border-radius: .75rem; background: rgb(15 23 42 / .72); color: #e2e8f0; font-size: .92rem; font-weight: 650; text-decoration: none; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+.resource-admin-folder-icon { font-size: 2.6rem; line-height: 1; }
+.resource-admin-folder-copy { display: grid; gap: .2rem; }
+.resource-admin-folder-copy strong { color: #f8fafc; }
+.resource-admin-folder-copy small { color: #94a3b8; font-size: .75rem; font-weight: 450; }
+.resource-admin-folder-link:hover { transform: translateY(-1px); border-color: #22c55e; background: rgb(22 101 52 / .35); color: white; }
+.resource-admin-folder-arrow { margin-left: auto; color: #4ade80; font-size: 1.5rem; }
+.resource-admin-folder-view { margin: 1rem 0; padding: 1.1rem 1.25rem; border: 1px solid rgb(148 163 184 / .2); border-radius: .75rem; background: linear-gradient(135deg, rgb(5 92 50 / .16), rgb(15 23 42 / .45)); }
+.resource-admin-back { color: #86efac; font-size: .82rem; text-decoration: none; }
+.resource-admin-folder-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .8rem; }
+.resource-admin-folder-heading p { margin: 0; color: #94a3b8; font-size: .75rem; }
+.resource-admin-folder-heading h2 { margin: .15rem 0 0; color: white; font-size: 1.25rem; font-weight: 750; }
+.resource-admin-upload { display: inline-flex; align-items: center; justify-content: center; min-height: 2.7rem; padding: .55rem 1rem; border-radius: .55rem; background: #16a34a; color: white; font-size: .85rem; font-weight: 750; text-decoration: none; }
+.resource-admin-upload:hover { background: #15803d; color: white; }
+@media(max-width:1100px) { .resource-admin-quick-add__folders { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .resource-admin-quick-add { padding: .9rem; } .resource-admin-quick-add__folders { grid-template-columns: 1fr; } }

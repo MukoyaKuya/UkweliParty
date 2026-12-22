@@ -13,9 +13,9 @@ class CommerceViewsTest(TestCase):
         self.client = Client()
         self.county = County.objects.create(name="Nairobi County", slug="nairobi-county", code="047")
         self.vendor = Vendor.objects.create(
-            name="Roots Merch HQ",
-            slug="roots-merch-hq",
-            contact_email="merch@rootsparty.co.ke",
+            name="Ukweli Merch HQ",
+            slug="ukweli-merch-hq",
+            contact_email="merch@ukweliparty.org",
             is_active=True,
             is_verified=True,
         )
@@ -26,15 +26,15 @@ class CommerceViewsTest(TestCase):
         )
         self.p1 = Product.objects.create(
             vendor=self.vendor,
-            name="Roots Tee",
-            slug="roots-tee",
+            name="Ukweli Tee",
+            slug="ukweli-tee",
             price=Decimal("1500.00"),
             is_available=True,
         )
         self.p2 = Product.objects.create(
             vendor=self.vendor,
-            name="Roots Cap",
-            slug="roots-cap",
+            name="Ukweli Cap",
+            slug="ukweli-cap",
             price=Decimal("800.00"),
             is_available=True,
         )
@@ -48,15 +48,16 @@ class CommerceViewsTest(TestCase):
 
     def test_shop_lists_active_vendors_only(self):
         resp = self.client.get(reverse('shop'))
+        self.assertContains(resp, '2 COLLECTION ITEMS')
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Roots Merch HQ")
+        self.assertContains(resp, "Ukweli Merch HQ")
         self.assertNotContains(resp, "Inactive Shop")
 
     def test_vendor_detail_hides_unavailable_products(self):
         resp = self.client.get(reverse('vendor_detail', args=[self.vendor.slug]))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Roots Tee")
-        self.assertContains(resp, "Roots Cap")
+        self.assertContains(resp, "Ukweli Tee")
+        self.assertContains(resp, "Ukweli Cap")
         self.assertNotContains(resp, "Sold Out Jacket")
 
     def test_product_detail_prev_next_and_unavailable_404(self):

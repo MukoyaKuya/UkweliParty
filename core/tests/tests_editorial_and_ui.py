@@ -58,7 +58,7 @@ class ManifestoBriefsAndUITests(TestCase):
             slug="hemp-production-industry",
             excerpt="Why industrial hemp matters.",
             content="First paragraph of the article.\n\nSection Heading\nSecond paragraph of the article.",
-            author="Roots Desk",
+            author="Ukweli Desk",
         )
 
     def test_seed_manifesto_briefs_updates_standard_items_and_leaves_marijuana_untouched(self):
@@ -76,8 +76,12 @@ class ManifestoBriefsAndUITests(TestCase):
         self.assertEqual(resp.status_code, 200)
         html = resp.content.decode()
         self.assertIn("article-subheading", html)
-        self.assertIn("gp-toggle-btn", html)
-        self.assertIn("rp-rasta-beacon", html)
+        self.assertContains(resp, '<details class="manifesto-detail-panel manifesto-evidence" open>')
+        self.assertContains(resp, "Global examples")
+        self.assertContains(resp, "4 countries")
+        for evidence in self.infrastructure.evidence.all():
+            self.assertContains(resp, evidence.country)
+        self.assertContains(resp, 'href="/join/"')
 
     def test_manifesto_list_includes_join_movement_cta(self):
         resp = self.client.get("/manifesto/")
@@ -103,10 +107,10 @@ class ManifestoBriefsAndUITests(TestCase):
         self.assertIn("mobile-pill-nav", html)
         self.assertIn("mobile-more-sheet", html)
         self.assertIn("rp-tribes-badge", html)
-        self.assertIn("is-rasta-flag", html)
+        self.assertIn("ukweli-quote-card", html)
 
         sw = self.client.get("/sw.js")
         self.assertEqual(sw.status_code, 200)
         sw_text = sw.content.decode()
-        self.assertIn("roots-party-v7", sw_text)
+        self.assertIn("OFFLINE_URL", sw_text)
         self.assertIn("url.origin !== self.location.origin", sw_text)

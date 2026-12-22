@@ -1,32 +1,21 @@
+{% load static %}
     <!-- Official Footer -->
     <footer
-        class="bg-roots-black text-white border-t-8 border-roots-red mt-auto relative overflow-hidden xl:ml-64 transition-all">
+        class="bg-brand-black text-white border-t-8 border-brand-red mt-auto relative overflow-hidden xl:ml-64 transition-all">
         <!-- Newsletter Section -->
         <div class="border-b-4 border-white/20">
             <div class="container mx-auto px-6 md:px-12 py-12">
-                <div class="lg:flex items-center justify-between gap-12">
-                    <div class="max-w-2xl mb-8 lg:mb-0 w-full">
-                        <h3 class="text-2xl md:text-4xl font-black uppercase mb-3 leading-none">Sign up for our
-                            newsletter!</h3>
+                <div class="ukweli-newsletter">
+                    <div class="ukweli-newsletter-copy">
+                        <h3 class="text-2xl md:text-4xl font-black uppercase mb-3 leading-none">Sign up for our <span>newsletter!</span></h3>
                         <p class="font-bold text-gray-400 text-base md:text-lg">Get the latest updates from the movement directly to
                             your inbox.</p>
                     </div>
-                    <div hx-get="{% url 'newsletter_form' %}" hx-trigger="load" hx-swap="innerHTML"
-                        class="flex-1 w-full max-w-lg shrink-0">
-                        {# Cached pages must not embed a CSRF token: load the form from the uncached partial. #}
-                        <noscript>
-                            <form method="post" action="{% url 'subscribe' %}"
-                                class="flex flex-col sm:flex-row gap-2 sm:gap-0 w-full">
-                                {% csrf_token %}
-                                <input type="email" name="email" placeholder="Enter your email"
-                                    class="w-full bg-white text-roots-black px-6 py-4 font-bold uppercase focus:outline-none border-4 border-transparent focus:border-roots-red min-w-0"
-                                    required aria-label="Email Address">
-                                <button type="submit"
-                                    class="bg-roots-red text-white px-6 md:px-8 py-4 font-black uppercase border-4 border-roots-red hover:bg-white hover:text-roots-red transition-all whitespace-nowrap w-full sm:w-auto">
-                                    Sign Up
-                                </button>
-                            </form>
-                        </noscript>
+                    <div class="ukweli-newsletter-slot"
+                         hx-get="{% url 'newsletter_form' %}" hx-trigger="load once" hx-swap="innerHTML">
+                        {# Cached pages must not embed a CSRF token. #}
+                        {% include 'partials/newsletter_form.html' with deferred=True %}
+                        <a class="ukweli-newsletter-fallback" href="{% url 'newsletter_form' %}">Open newsletter signup form</a>
                     </div>
                 </div>
             </div>
@@ -37,29 +26,29 @@
                 <!-- Brand Info -->
                 <div class="space-y-6">
                     <div>
-                        <h2 class="text-4xl lg:text-5xl font-black uppercase leading-none mb-3">Roots Party<br><span
-                                class="text-roots-red">Of Kenya</span></h2>
-                        <p class="font-bold text-xl italic text-gray-200">"Tingiza Mti! Wakati ni Sasa!"</p>
+                        <h2 class="text-4xl lg:text-5xl font-black uppercase leading-none mb-3">Ukweli Party<br><span
+                                class="text-brand-red">Of Kenya</span></h2>
+                        <p class="font-bold text-xl italic text-gray-200">"Kazi na Haki! Nguvu kwa Mwananchi!"</p>
                     </div>
                     <p class="text-gray-400 font-medium leading-relaxed">
-                        The Roots Party of Kenya is committed to building a nation that is self-sufficient, prosperous,
-                        just, and inclusive. By addressing the core issues of corruption, economic independence, youth
-                        and women empowerment, inclusive governance, education, healthcare, and industrialization, we
-                        will create a Kenya where all Kenyans can thrive.
+                        The Ukweli Party is a social-democratic national political movement committed to forging a better,
+                        equitable, inclusive, and just Kenya. Grounded in truth, transparency, and justice (Ukweli, Uwazi
+                        na Haki), we champion active citizenship, full implementation of the 2010 Constitution, and
+                        people-centered governance that delivers dignity and prosperity for all Kenyans.
                     </p>
                 </div>
 
                 <!-- Contact Info -->
                 <div class="space-y-6">
-                    <h3 class="text-2xl font-black uppercase border-b-4 border-roots-red inline-block pb-1">Contact Us
+                    <h3 class="text-2xl font-black uppercase border-b-4 border-brand-red inline-block pb-1">Contact Us
                     </h3>
 
                     <div class="space-y-6 font-bold text-lg">
                         <div class="flex items-start gap-4">
                             <div
-                                class="w-8 h-8 rounded-full bg-roots-red/10 flex items-center justify-center flex-shrink-0 mt-1">
+                                class="w-8 h-8 rounded-full bg-brand-red/10 flex items-center justify-center flex-shrink-0 mt-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-roots-red">
+                                    stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-brand-red">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -68,10 +57,10 @@
                             </div>
                             <div>
                                 <p class="uppercase text-gray-500 text-xs tracking-widest mb-1">Headquarters</p>
-                                <p class="leading-tight">Cara House, Karen Road<br>Nairobi, Kenya</p>
-                                <a href="https://www.google.com/maps/search/?api=1&query=Cara+House,+Karen+Road,+Nairobi"
+                                <p class="leading-tight">Kenya House, 2nd Floor, Room 25<br>Koinange Street, Nairobi, Kenya</p>
+                                <a href="https://www.google.com/maps/search/?api=1&query=Kenya+House,+Koinange+Street,+Nairobi"
                                     target="_blank"
-                                    class="text-roots-red text-sm hover:text-white transition-colors mt-2 inline-flex items-center gap-1">
+                                    class="text-brand-red text-sm hover:text-white transition-colors mt-2 inline-flex items-center gap-1">
                                     Get Directions
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="2" stroke="currentColor" class="w-3 h-3">
@@ -84,9 +73,9 @@
 
                         <div class="flex items-start gap-4">
                             <div
-                                class="w-8 h-8 rounded-full bg-roots-red/10 flex items-center justify-center flex-shrink-0 mt-1">
+                                class="w-8 h-8 rounded-full bg-brand-red/10 flex items-center justify-center flex-shrink-0 mt-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-roots-red">
+                                    stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-brand-red">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                                 </svg>
@@ -99,41 +88,47 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Love & Courage SVG below Contact Us -->
+                    <div class="pt-4">
+                        <img width="950" height="430" src="{% get_media_prefix %}haki-na-kazi.svg" alt="Haki na Kazi - Ukweli Party"
+                            class="ukweli-footer-badge">
+                    </div>
                 </div>
 
                 <!-- Quick Links & Social -->
                 <div class="space-y-6">
-                    <h3 class="text-2xl font-black uppercase border-b-4 border-roots-red inline-block pb-1">Connect</h3>
+                    <h3 class="text-2xl font-black uppercase border-b-4 border-brand-red inline-block pb-1">Connect</h3>
 
                     <div class="grid grid-cols-2 gap-x-4 gap-y-3 font-bold uppercase text-sm">
                         <a href="{% url 'about' %}"
-                            class="hover:text-roots-red transition-colors flex items-center gap-2 group">
-                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-roots-red transition-colors"></span>
+                            class="hover:text-brand-red transition-colors flex items-center gap-2 group">
+                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-brand-red transition-colors"></span>
                             About Us
                         </a>
                         <a href="{% url 'manifesto' %}"
-                            class="hover:text-roots-red transition-colors flex items-center gap-2 group">
-                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-roots-red transition-colors"></span>
+                            class="hover:text-brand-red transition-colors flex items-center gap-2 group">
+                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-brand-red transition-colors"></span>
                             Manifesto
                         </a>
                         <a href="{% url 'join' %}"
-                            class="hover:text-roots-red transition-colors flex items-center gap-2 group">
-                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-roots-red transition-colors"></span>
+                            class="hover:text-brand-red transition-colors flex items-center gap-2 group">
+                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-brand-red transition-colors"></span>
                             Join Us
                         </a>
                         <a href="{% url 'shop' %}"
-                            class="hover:text-roots-red transition-colors flex items-center gap-2 group">
-                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-roots-red transition-colors"></span>
+                            class="hover:text-brand-red transition-colors flex items-center gap-2 group">
+                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-brand-red transition-colors"></span>
                             Shop
                         </a>
                         <a href="{% url 'events' %}"
-                            class="hover:text-roots-red transition-colors flex items-center gap-2 group">
-                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-roots-red transition-colors"></span>
-                            Rallies
+                            class="hover:text-brand-red transition-colors flex items-center gap-2 group">
+                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-brand-red transition-colors"></span>
+                            Town Halls
                         </a>
                         <a href="{% url 'donate' %}"
-                            class="hover:text-roots-red transition-colors flex items-center gap-2 group">
-                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-roots-red transition-colors"></span>
+                            class="hover:text-brand-red transition-colors flex items-center gap-2 group">
+                            <span class="w-1.5 h-1.5 bg-gray-600 group-hover:bg-brand-red transition-colors"></span>
                             Donate
                         </a>
                     </div>
@@ -141,38 +136,51 @@
                     <div class="pt-6 border-t font-medium border-white/10">
                         <p class="uppercase text-gray-500 text-xs tracking-widest mb-4 font-bold">Social Media</p>
                         <div class="flex gap-4">
-                            <a href="#"
-                                class="w-12 h-12 bg-white/5 flex items-center justify-center hover:bg-roots-red hover:text-white transition-all transform hover:-translate-y-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path
-                                        d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
+                            <a aria-label="X" href="https://x.com/{{ site_settings.twitter_handle|default:'UkweliParty'|cut:'@'|urlencode }}"
+                                class="w-12 h-12 bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-all transform hover:-translate-y-1">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                                 </svg>
                             </a>
-                            <a href="#"
-                                class="w-12 h-12 bg-white/5 flex items-center justify-center hover:bg-roots-red hover:text-white transition-all transform hover:-translate-y-1">
+                            <a aria-label="Facebook" href="{{ site_settings.facebook_url }}"
+                                class="w-12 h-12 bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-all transform hover:-translate-y-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor"
                                     viewBox="0 0 24 24">
                                     <path
                                         d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z" />
                                 </svg>
                             </a>
-                            <a href="#"
-                                class="w-12 h-12 bg-white/5 flex items-center justify-center hover:bg-roots-red hover:text-white transition-all transform hover:-translate-y-1">
+                            <a aria-label="Instagram" href="https://instagram.com/ukweliparty" target="_blank" rel="noopener"
+                                class="w-12 h-12 bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-all transform hover:-translate-y-1">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                            </a>
+                            <a aria-label="LinkedIn" href="https://linkedin.com" target="_blank" rel="noopener"
+                                class="w-12 h-12 bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-all transform hover:-translate-y-1">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3.5a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0ZM1.2 8h3.7v14H1.2zm6 0h3.6v1.9h.1A4 4 0 0 1 14.5 8c3.9 0 4.6 2.5 4.6 5.7V22h-3.8v-7.4c0-1.8 0-4-2.4-4s-2.8 1.9-2.8 3.9V22H7.2z"/></svg>
+                            </a>
+                            {% if site_settings.youtube_url %}
+                            <a aria-label="YouTube" href="{{ site_settings.youtube_url }}"
+                                class="w-12 h-12 bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-all transform hover:-translate-y-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor"
                                     viewBox="0 0 24 24">
                                     <path
                                         d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
                                 </svg>
                             </a>
+                            {% endif %}
                         </div>
+                    </div>
+                    <!-- Boni4Pres2027 SVG below Connect -->
+                    <div class="pt-4">
+                        <img width="1150" height="455" src="{% static 'images/boni4Pres2027-footer.svg' %}" alt="From the Office of Boniface Mwangi 2027"
+                            class="ukweli-footer-badge ukweli-footer-badge--boni">
                     </div>
                 </div>
             </div>
 
             <!-- Copyright -->
             <div class="border-t-4 border-white/10 mt-12 pt-8 text-center text-sm font-bold text-gray-500">
-                <p>Copyright © 2026 ROOTS PARTY OF KENYA - All Rights Reserved.</p>
+                <p>Copyright © 2026 UKWELI PARTY OF KENYA - All Rights Reserved.</p>
                 <div class="mt-2 text-xs">
                     <a href="{% url 'privacy_policy' %}" class="hover:text-white transition-colors">Privacy Policy</a> •
                     <a href="{% url 'terms_of_service' %}" class="hover:text-white transition-colors">Terms of

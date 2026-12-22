@@ -1,23 +1,42 @@
 """
-Cache utility functions for the Roots Party application.
+Cache utility functions for the Ukweli Party application.
 
 Provides helper functions for caching expensive database queries
 and managing cache invalidation.
 """
 
+from functools import wraps
+
 from django.core.cache import cache
 from django.conf import settings
 from django.views.decorators.cache import cache_page
+from django.views.decorators.gzip import gzip_page
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
 from typing import List, Dict, Any, Optional
 
 
-def cache_page_unless_debug(timeout: int):
+def cache_page_unless_debug(timeout: int, key_prefix="ukweli-public-v4"):
     """Keep production page caching, but avoid stale templates during local development."""
-    if settings.DEBUG:
-        return lambda view_func: view_func
-    return cache_page(timeout)
+    def decorate(view):
+        # Cache gzip and identity separately via GZipMiddleware's Vary header.
+        cached = cache_page(timeout, key_prefix=key_prefix)(gzip_page(view))
+
+        @wraps(view)
+        def serve(request, *args, **kwargs):
+            if settings.DEBUG:
+                return view(request, *args, **kwargs)
+            # Flash messages and signed-in responses belong to one visitor.
+            if settings.SESSION_COOKIE_NAME in request.COOKIES or "messages" in request.COOKIES:
+                from django.utils.cache import add_never_cache_headers
+                response = view(request, *args, **kwargs)
+                add_never_cache_headers(response)
+                return response
+            return cached(request, *args, **kwargs)
+
+        return serve
+
+    return decorate
 
 
 def get_cached_aspirants(timeout: int = 300) -> List[Dict[str, Any]]:
@@ -133,36 +152,39 @@ def get_dashboard_stats(timeout: int = 900) -> Dict[str, Any]:
     from core.models import Event
     from aspirants.models import AspirantRegistration
 
-    today = timezone.now().date()
+    now = timezone.localtime()
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    tomorrow = today + timezone.timedelta(days=1)
     week_ago = today - timezone.timedelta(days=7)
-
-    total_members = Member.objects.filter(is_coordinator_applicant=False).count()
-    total_coordinators = Member.objects.filter(is_coordinator_applicant=True).count()
-    new_members_today = Member.objects.filter(created_at__date=today, is_coordinator_applicant=False).count()
-    new_members_week = Member.objects.filter(created_at__date__gte=week_ago, is_coordinator_applicant=False).count()
+    regular = Q(is_coordinator_applicant=False)
+    created_today = Q(created_at__gte=today, created_at__lt=tomorrow)
+    created_week = Q(created_at__gte=week_ago)
+    members = Member.objects.aggregate(
+        total_members=Count('pk', filter=regular),
+        total_coordinators=Count('pk', filter=Q(is_coordinator_applicant=True)),
+        new_members_today=Count('pk', filter=regular & created_today),
+        new_members_week=Count('pk', filter=regular & created_week),
+    )
 
     total_donations_amount = (
         Donation.objects.filter(status='COMPLETED').aggregate(Sum('amount'))['amount__sum'] or 0
     )
     upcoming_events_count = Event.objects.filter(date__gte=timezone.now()).count()
 
-    total_aspirants = AspirantRegistration.objects.count()
-    new_aspirants_today = AspirantRegistration.objects.filter(created_at__date=today).count()
-    new_aspirants_week = AspirantRegistration.objects.filter(created_at__date__gte=week_ago).count()
+    aspirants = AspirantRegistration.objects.aggregate(
+        total_aspirants=Count('pk'),
+        new_aspirants_today=Count('pk', filter=created_today),
+        new_aspirants_week=Count('pk', filter=created_week),
+    )
     aspirants_by_position = list(
         AspirantRegistration.objects.values('position').annotate(count=Count('id')).order_by('-count')
     )
 
     result = {
-        'total_members': total_members,
-        'total_coordinators': total_coordinators,
-        'new_members_today': new_members_today,
-        'new_members_week': new_members_week,
+        **members,
         'total_donations_amount': total_donations_amount,
         'upcoming_events_count': upcoming_events_count,
-        'total_aspirants': total_aspirants,
-        'new_aspirants_today': new_aspirants_today,
-        'new_aspirants_week': new_aspirants_week,
+        **aspirants,
         'aspirants_by_position': aspirants_by_position,
     }
     cache.set(cache_key, result, timeout)
@@ -206,7 +228,7 @@ def get_cached_blog_posts(limit: int = 10, timeout: int = 600) -> List[Dict[str,
     Returns:
         List of blog post dictionaries
     """
-    cache_key = f'blog:posts:latest:{limit}:v1'
+    cache_key = f'blog:posts:latest:{limit}:v2'
     result = cache.get(cache_key)
     
     if result is None:
@@ -256,21 +278,21 @@ _ASPIRANT_CACHE_KEYS = [
     'aspirants:all:v1',
     'aspirants:verified:v1',
     'counties:stats:v1',
-    'counties:page_stats:v1',
+    'counties:page_stats:v2',
     'dashboard:stats:v1',
     'home:stats:v1',
 ]
 _CONTENT_CACHE_KEYS = [
     'manifesto:items:v1',
     'leaders:all:v1',
-    'blog:posts:latest:10:v1',
-    'blog:posts:latest:5:v1',
-    'blog:posts:latest:3:v1',
+    'blog:posts:latest:10:v2',
+    'blog:posts:latest:5:v2',
+    'blog:posts:latest:3:v2',
 ]
 _HOME_CACHE_KEYS = ['home:stats:v1']
 _COUNTY_CACHE_KEYS = [
     'counties:stats:v1',
-    'counties:page_stats:v1',
+    'counties:page_stats:v2',
     'dashboard:stats:v1',
     'home:stats:v1',
 ]

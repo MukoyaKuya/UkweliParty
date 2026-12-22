@@ -17,9 +17,12 @@ urlpatterns = [
     path('mps/county/<slug:slug>/', views.mp_county_detail, name='mp_county_detail'),
     path('mps/candidate/<slug:constituency_slug>/', views.mp_candidate_detail, name='mp_candidate_detail'),
     
+    path("download/photo/<uuid:uuid>/", views.download_application_photo, name="download_application_photo"),
+
     # PDF Downloads (Staff only)
     path('download/profile/<uuid:uuid>/', views.download_aspirant_pdf, name='download_aspirant_pdf'),
     path('download/profile/<uuid:uuid>/status/', views.check_aspirant_profile_status, name='check_aspirant_profile_status'),
+    path('download/report/<int:report_id>/', views.download_saved_report, name='download_saved_report'),
     path('download/report/', views.download_aspirants_list_pdf, name='download_aspirants_list_pdf'),
     path('download/report/<int:report_id>/status/', views.check_aspirant_report_status, name='check_aspirant_report_status'),
 ]

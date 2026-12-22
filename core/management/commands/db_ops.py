@@ -29,7 +29,7 @@ class Command(BaseCommand):
         job_parser.add_argument('--env', type=str, default='env_vars.txt', help='Path to env_vars.txt')
         
         # Subcommand: migrate-vendors
-        subparsers.add_parser('migrate-vendors', help='Migrate orphan products to the official Roots vendor')
+        subparsers.add_parser('migrate-vendors', help='Migrate orphan products to the official Ukweli vendor')
         
         # Subcommand: seed-manifesto
         subparsers.add_parser('seed-manifesto', help='Populate core manifesto items and evidence')
@@ -175,8 +175,8 @@ class Command(BaseCommand):
         filtered_env = {k: v for k, v in env_vars.items() if k in essential_keys}
         env_str = ",".join([f"{k}={str(v).replace(',', r'\,')}" for k, v in filtered_env.items()])
         
-        job_name = "migrate-db-roots-minimal"
-        image = "gcr.io/gen-lang-client-0549116861/roots-party"
+        job_name = "migrate-db-ukweli-minimal"
+        image = "gcr.io/gen-lang-client-0549116861/ukweli-party"
         
         cmd = [
             "gcloud", "run", "jobs", "create", job_name,
@@ -190,7 +190,7 @@ class Command(BaseCommand):
     def migrate_vendors(self):
         from commerce.models import Vendor, Product
         vendor, created = Vendor.objects.get_or_create(
-            name="Roots Official",
+            name="Ukweli Official",
             defaults={
                 'description': "Official merchandise.",
                 'is_active': True

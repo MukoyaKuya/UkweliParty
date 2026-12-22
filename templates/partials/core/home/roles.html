@@ -1,0 +1,155 @@
+{% load static %}
+<!-- Ukweli Aspirants Section -->
+            <div class="ukweli-aspirants-wrap">
+                <!-- Section Header -->
+                <div class="ukweli-aspirants-header">
+                    <div>
+                        <div class="ukweli-tricolor-bar" aria-hidden="true">
+                            <span class="ukweli-tri-green"></span>
+                            <span class="ukweli-tri-red"></span>
+                            <span class="ukweli-tri-black"></span>
+                        </div>
+                        <h2 class="ukweli-aspirants-title">
+                            <span class="ukweli-asp-green">Ukweli</span>
+                            <span class="ukweli-asp-red">Aspirants</span>
+                        </h2>
+                        <p class="ukweli-aspirants-sub">Leaders for a just, people-first republic.</p>
+                    </div>
+                    <div class="aspirant-actions">
+                        <a href="{% url 'join' %}" class="ukweli-aspirants-join">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="9" cy="8" r="3"/>
+                                <path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m4-12v6m-3-3h6"/>
+                            </svg>
+                            Join Party
+                        </a>
+                        <a href="{% url 'aspirants:aspirant_registration' %}" class="ukweli-aspirants-join aspirant-register">Register As Aspirant</a>
+                    </div>
+                </div>
+
+                <!-- 6 Constitutional Role Cards -->
+                <div class="ukweli-aspirants-grid">
+                    <!-- 1. President -->
+                    <a href="{% url 'aspirants:role_detail' 'president' %}" class="ukweli-role-card group">
+                        <!-- Subtle Flag Watermark -->
+                        <svg class="ukweli-role-wm" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                            <path d="M14 8h4v48h-4V8zm6 2c10-4 18 4 28 0v22c-10 4-18-4-28 0V10z" />
+                        </svg>
+                        <div class="ukweli-role-head">
+                            <img class="ukweli-role-icon" src="{% static 'images/aspirants/president.webp' %}" width="256" height="256" alt="" loading="lazy" decoding="async">
+                            <h3 class="ukweli-role-title">President</h3>
+                        </div>
+                        <p class="ukweli-role-desc">
+                            Commander-in-Chief. The symbol of national unity and economic liberation.
+                        </p>
+                        <span class="ukweli-role-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <!-- 2. Governor -->
+                    <a href="{% url 'aspirants:role_detail' 'governor' %}" class="ukweli-role-card group">
+                        <!-- Subtle Hills Watermark -->
+                        <svg class="ukweli-role-wm" viewBox="0 0 80 56" fill="currentColor" aria-hidden="true">
+                            <path d="M2 46 Q20 22 40 36 T78 30 L78 52 L2 52 Z" opacity="0.7" />
+                            <path d="M12 46 Q34 12 58 34 T78 40 L78 52 L12 52 Z" />
+                        </svg>
+                        <div class="ukweli-role-head">
+                            <img class="ukweli-role-icon" src="{% static 'images/aspirants/governor.webp' %}" width="256" height="256" alt="" loading="lazy" decoding="async">
+                            <h3 class="ukweli-role-title">Governor</h3>
+                        </div>
+                        <p class="ukweli-role-desc">
+                            County CEO. The driver of local economic zones and resource management.
+                        </p>
+                        <span class="ukweli-role-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <!-- 3. Senator -->
+                    <a href="{% url 'aspirants:role_detail' 'senator' %}" class="ukweli-role-card group">
+                        <!-- Subtle Capitol Dome Watermark -->
+                        <svg class="ukweli-role-wm" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                            <path d="M31 6h2v6a16 16 0 0 1 15 16H16A16 16 0 0 1 31 12V6zM12 31h40v4H12v-4zm4 7h6v14h-6V38zm13 0h6v14h-6V38zm13 0h6v14h-6V38zM10 54h44v4H10v-4z" />
+                        </svg>
+                        <div class="ukweli-role-head">
+                            <img class="ukweli-role-icon" src="{% static 'images/aspirants/senator.webp' %}" width="256" height="256" alt="" loading="lazy" decoding="async">
+                            <h3 class="ukweli-role-title">Senator</h3>
+                        </div>
+                        <p class="ukweli-role-desc">
+                            The Protector. Ensures counties get their fair revenue share and oversight.
+                        </p>
+                        <span class="ukweli-role-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <!-- 4. Woman Rep -->
+                    <a href="{% url 'aspirants:role_detail' 'woman-rep' %}" class="ukweli-role-card group">
+                        <!-- Subtle People Watermark -->
+                        <svg class="ukweli-role-wm" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                            <circle cx="32" cy="18" r="8" /><path d="M18 52c0-9 6-15 14-15s14 6 14 15H18z" />
+                            <circle cx="14" cy="24" r="5" opacity="0.7" /><path d="M5 52c0-7 4-11 9-11 2 0 4 .5 5 1.5C17 45 16 48 16 52H5z" opacity="0.7" />
+                            <circle cx="50" cy="24" r="5" opacity="0.7" /><path d="M48 52c0-4-1-7-3-9.5 1-1 3-1.5 5-1.5 5 0 9 4 9 11H48z" opacity="0.7" />
+                        </svg>
+                        <div class="ukweli-role-head">
+                            <img class="ukweli-role-icon" src="{% static 'images/aspirants/woman-rep.webp' %}" width="256" height="256" alt="" loading="lazy" decoding="async">
+                            <h3 class="ukweli-role-title">Woman Rep</h3>
+                        </div>
+                        <p class="ukweli-role-desc">
+                            Equity Champion. Focusing on women, youth, and PWD empowerment.
+                        </p>
+                        <span class="ukweli-role-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <!-- 5. MP -->
+                    <a href="{% url 'aspirants:role_detail' 'mp' %}" class="ukweli-role-card group">
+                        <!-- Subtle Gavel Watermark -->
+                        <svg class="ukweli-role-wm" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                            <path d="M26 10l14 14-6 6-14-14 6-6zm-8 10l12 12-4 4-12-12 4-4zm16 14l20 18-5 5-20-18 5-5zM10 50h24v5H10v-5z" />
+                        </svg>
+                        <div class="ukweli-role-head">
+                            <img class="ukweli-role-icon" src="{% static 'images/aspirants/mp.webp' %}" width="256" height="256" alt="" loading="lazy" decoding="async">
+                            <h3 class="ukweli-role-title">MP</h3>
+                        </div>
+                        <p class="ukweli-role-desc">
+                            Legislator. Making laws for liberation and overseeing national funds.
+                        </p>
+                        <span class="ukweli-role-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <!-- 6. MCA -->
+                    <a href="{% url 'aspirants:role_detail' 'mca' %}" class="ukweli-role-card group">
+                        <!-- Subtle Community Homes Watermark -->
+                        <svg class="ukweli-role-wm" viewBox="0 0 72 56" fill="currentColor" aria-hidden="true">
+                            <path d="M18 14L6 25h4v18h16V25h4L18 14zm34-4L36 24h5v19h22V24h5L52 10z" />
+                        </svg>
+                        <div class="ukweli-role-head">
+                            <img class="ukweli-role-icon" src="{% static 'images/aspirants/mca.webp' %}" width="256" height="256" alt="" loading="lazy" decoding="async">
+                            <h3 class="ukweli-role-title">MCA</h3>
+                        </div>
+                        <p class="ukweli-role-desc">
+                            Ward Representative. Your voice at the grassroots regarding local development.
+                        </p>
+                        <span class="ukweli-role-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+            </div>

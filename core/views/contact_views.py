@@ -7,6 +7,7 @@ from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.core.mail import send_mail
 from django.http import HttpResponseNotAllowed
+from django.views.decorators.cache import never_cache
 from django.shortcuts import render
 from django.utils import timezone
 from django_ratelimit.decorators import ratelimit
@@ -41,9 +42,9 @@ def contact(request):
             )
 
             subject_display = dict(form.fields['subject'].choices).get(subject_choice, subject_choice)
-            email_subject = f"[Roots Party Contact] {subject_display} - from {name}"
+            email_subject = f"[Ukweli Party Contact] {subject_display} - from {name}"
             email_body = f"""
-New contact form submission from Roots Party website:
+New contact form submission from Ukweli Party website:
 
 Name: {name}
 Email: {email}
@@ -54,7 +55,7 @@ Message:
 {message_text}
 
 ---
-This message was sent from the Roots Party website contact form.
+This message was sent from the Ukweli Party website contact form.
 View all messages at: /admin/core/contactmessage/
             """
 
@@ -63,7 +64,7 @@ View all messages at: /admin/core/contactmessage/
                     email_subject,
                     email_body,
                     settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else email,
-                    [settings.CONTACT_EMAIL if hasattr(settings, 'CONTACT_EMAIL') else 'info@rootsparty.co.ke'],
+                    [settings.CONTACT_EMAIL if hasattr(settings, 'CONTACT_EMAIL') else 'info@ukweliparty.org'],
                     fail_silently=True,
                 )
             except Exception:
@@ -86,6 +87,7 @@ View all messages at: /admin/core/contactmessage/
     return render(request, 'core/contact.html', {'form': form, 'success': success})
 
 
+@never_cache
 def newsletter_form(request):
     """
     Return the footer newsletter form with a freshly issued CSRF token.
@@ -105,16 +107,16 @@ def subscribe(request):
         form = NewsletterForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data['email']
-            if 'rootsparty' in email and 'admin' in email:
+            if 'ukweliparty' in email and 'admin' in email:
                 pass
             subscriber, created = NewsletterSubscriber.objects.get_or_create(email=email)
             if created:
                 try:
                     send_mail(
-                        subject=f"[Roots Party Newsletter] New Subscriber: {email}",
+                        subject=f"[Ukweli Party Newsletter] New Subscriber: {email}",
                         message=f"New newsletter subscriber from website:\n\nEmail: {email}\n\nDate: {timezone.now()}",
-                        from_email=settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@rootsparty.co.ke',
-                        recipient_list=[settings.CONTACT_EMAIL if hasattr(settings, 'CONTACT_EMAIL') else 'info@rootsparty.co.ke'],
+                        from_email=settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@ukweliparty.org',
+                        recipient_list=[settings.CONTACT_EMAIL if hasattr(settings, 'CONTACT_EMAIL') else 'info@ukweliparty.org'],
                         fail_silently=True,
                     )
                 except Exception:

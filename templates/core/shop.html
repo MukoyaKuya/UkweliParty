@@ -1,81 +1,60 @@
 {% extends 'base.html' %}
 
-
 {% block content %}
-<div class="mt-8 mb-24 max-w-6xl mx-auto">
-    
-    <header class="text-center mb-12">
-        <h1 class="text-6xl md:text-8xl font-black uppercase tracking-tighter leading-none mb-4">
-            Roots <span class="text-roots-red bg-white border-4 border-roots-black px-4 transform rotate-1 inline-block rounded-lg shadow-[3px_3px_0px_0px_#1a1a1a]">Shop</span>
-        </h1>
-        <p class="font-bold text-xl uppercase">Own the revolution.</p>
+<style>
+.shop-page { width:min(94%,1160px); margin:24px auto 48px; padding:clamp(22px,4vw,48px); border:1px solid #dce8df; border-radius:22px; background:#fff; color:#12291e; }
+.shop-header { display:flex; justify-content:space-between; align-items:end; gap:24px; padding-bottom:22px; margin-bottom:28px; border-bottom:1px solid #dce8df; }
+.shop-header h1 { margin:0; font-size:clamp(30px,4vw,46px); line-height:1.1; font-weight:750; letter-spacing:-.04em; }
+.shop-header h1 span { color:#08743c; }
+.shop-header p { margin:8px 0 0; color:#607168; font-size:1rem; }
+.shop-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:22px; }
+.shop-product { overflow:hidden; display:flex; flex-direction:column; min-width:0; border:1px solid #dce8df; border-radius:16px; background:#fff; box-shadow:0 8px 24px rgba(10,50,30,.06); transition:transform .2s ease,box-shadow .2s ease; }
+.shop-product:hover { transform:translateY(-3px); box-shadow:0 14px 30px rgba(10,50,30,.12); }
+.shop-product__image { position:relative; display:grid; place-items:center; aspect-ratio:4/3; overflow:hidden; background:#f2f7f3; }
+.shop-product__image img { width:100%; height:100%; object-fit:cover; transition:transform .35s ease; }
+.shop-product:hover .shop-product__image img { transform:scale(1.035); }
+.shop-product__placeholder { color:#8a9b90; font-size:2.5rem; }
+.shop-product__price { position:absolute; right:14px; bottom:14px; padding:8px 12px; border-radius:10px; background:#fff; color:#085c2e; box-shadow:0 3px 12px #10291b20; font-weight:750; }
+.shop-product__body { display:flex; flex:1; flex-direction:column; align-items:flex-start; padding:20px; }
+.shop-product__body h2 { margin:0; color:#10291b; font-size:1.2rem; line-height:1.35; font-weight:700; }
+.shop-product__body p { flex:1; margin:9px 0 20px; color:#58675e; font-size:.94rem; line-height:1.6; }
+.shop-order { display:inline-flex; align-items:center; justify-content:center; gap:9px; width:100%; padding:12px 16px; border-radius:10px; background:#08743c; color:#fff; font-weight:700; text-decoration:none; transition:background .18s ease; }
+.shop-order:hover { background:#065c2e; }
+.shop-empty { padding:clamp(36px,7vw,72px) 20px; border:1px solid #dce8df; border-radius:16px; background:#f5f9f6; text-align:center; }
+.shop-empty h2 { margin:0 0 8px; color:#10291b; font-size:1.5rem; font-weight:700; }
+.shop-empty p { margin:0; color:#607168; }
+@media(max-width:640px){.shop-header{align-items:flex-start;flex-direction:column}.shop-page{width:calc(100% - 24px);padding:20px;margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.shop-product,.shop-product__image img{transition:none}}
+</style>
+<main class="shop-page">
+    <header class="shop-header">
+        <div><h1>Ukweli <span>Shop</span></h1><p>Wear your support for the movement.</p></div>
     </header>
 
     {% if products %}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+    <div class="shop-grid">
         {% for product in products %}
-        <div class="border-4 border-roots-black bg-white rounded-lg shadow-[3px_3px_0px_0px_#1a1a1a] flex flex-col group hover:-translate-y-2 hover:translate-x-2 hover:shadow-[4px_4px_0px_0px_#E60000] transition-all duration-300 overflow-hidden relative">
-            
-            <!-- Image Container with Overlay -->
-            <div class="h-72 md:h-80 border-b-4 border-roots-black overflow-hidden relative rounded-t-lg bg-gradient-to-br from-gray-100 to-gray-200">
+        <article class="shop-product">
+            <div class="shop-product__image">
                 {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async">
                 {% else %}
-                <div class="w-full h-full flex items-center justify-center font-black uppercase text-gray-400 text-3xl group-hover:scale-105 transition-transform duration-500">
-                    📦
-                </div>
+                <span class="shop-product__placeholder" aria-hidden="true">◈</span>
                 {% endif %}
-                
-                <!-- Price Badge - Enhanced -->
-                <div class="absolute top-3 right-3 bg-roots-red text-white font-black text-lg md:text-xl px-3 py-2 border-2 border-roots-black rounded-lg shadow-[2px_2px_0px_0px_#1a1a1a] transform rotate-3 group-hover:rotate-0 group-hover:scale-110 transition-all duration-300 z-10">
-                    <div class="text-xs font-bold opacity-90 uppercase tracking-wider mb-0.5">KES</div>
-                    <div class="leading-none">{{ product.price|floatformat:0 }}</div>
-                </div>
-                
-                <!-- Hover Overlay Badge -->
-                <div class="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
-                    <div class="bg-roots-black/90 backdrop-blur-sm text-white px-4 py-2 rounded-lg border-2 border-white/20">
-                        <p class="text-xs font-black uppercase tracking-wider">Tap to Order</p>
-                    </div>
-                </div>
+                <span class="shop-product__price">KES {{ product.price|floatformat:0 }}</span>
             </div>
-            
-            <!-- Content Section -->
-            <div class="p-6 md:p-7 flex-grow flex flex-col bg-white">
-                <!-- Product Name -->
-                <h3 class="text-2xl md:text-3xl font-black uppercase leading-tight mb-3 group-hover:text-roots-red transition-colors duration-300">
-                    {{ product.name }}
-                </h3>
-                
-                <!-- Description -->
-                <p class="text-sm md:text-base font-bold text-gray-700 mb-5 flex-grow leading-relaxed line-clamp-3">
-                    {{ product.description|truncatewords:25|default:"Premium Roots Party merchandise. Show your support for the movement!" }}
-                </p>
-                
-                <!-- Action Button - Enhanced -->
-                <a href="https://wa.me/254700000000?text=I%20am%20interested%20in%20buying%20{{ product.name|urlencode }}%20for%20KES%20{{ product.price }}" target="_blank" class="brutal-btn w-full text-center flex items-center justify-center gap-2 py-3.5 text-base md:text-lg font-black group-hover:bg-roots-black group-hover:text-white transition-all duration-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 md:w-6 md:h-6">
-                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-8.683-2.031-9.672-.272-.099-.47-.149-.669-.149-.198 0-.42.001-.643.001-.223 0-.585.085-.89.42-.305.334-1.171 1.143-1.171 2.788 0 1.649 1.201 3.243 1.368 3.468.166.223 2.364 3.612 5.728 5.066 2.399 1.034 2.888.828 3.408.778.52-.05 1.758-.718 2.006-1.411.248-.693.248-1.288.173-1.412-.074-.124-.272-.199-.57-.347z"/>
-                    </svg>
-                    <span>Order Now</span>
+            <div class="shop-product__body">
+                <h2>{{ product.name }}</h2>
+                <p>{{ product.description|truncatewords:25|default:"Official Ukweli Party merchandise." }}</p>
+                <a href="https://wa.me/254700000000?text=I%20am%20interested%20in%20buying%20{{ product.name|urlencode }}%20for%20KES%20{{ product.price }}" target="_blank" rel="noopener noreferrer" class="shop-order">
+                    <span>Order on WhatsApp</span><span aria-hidden="true">→</span>
                 </a>
             </div>
-        </div>
+        </article>
         {% endfor %}
     </div>
     {% else %}
-    <div class="text-center py-20 border-4 border-dashed border-roots-black rounded-lg">
-        <h2 class="text-3xl font-black uppercase mb-2">Shop Coming Soon</h2>
-        <p class="font-bold text-xl">We are printing the shirts. Stay tuned.</p>
-    </div>
+    <div class="shop-empty"><h2>Shop coming soon</h2><p>New Ukweli merchandise will be available here soon.</p></div>
     {% endif %}
-
-    <div class="mt-12 text-center">
-        <a href="/" class="brutal-btn inline-block text-xl">
-            ← Back Home
-        </a>
-    </div>
-
-</div>
+</main>
 {% endblock %}

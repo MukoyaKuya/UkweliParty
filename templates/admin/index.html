@@ -1,0 +1,98 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}{% if request.user.is_superuser %}Platform overview{% else %}Editorial dashboard{% endif %} | {{ site_title }}{% endblock %}
+{% block branding %}{% include 'unfold/helpers/site_branding.html' %}{% endblock %}
+{% block content_title %}{% if request.user.is_superuser %}Platform overview{% else %}Editorial dashboard{% endif %}{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin-overview.css' %}?v=3">{% endblock %}
+{% block nav-global-side %}
+    {% if request.user.is_superuser %}
+    <details class="news-review-bell">
+        <summary aria-label="Newswire review notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
+            {% include 'admin/core/blogpost/review_notification_count.html' %}
+        </summary>
+        <div class="news-review-menu" id="news-review-menu"
+             hx-get="{% url 'admin:core_blogpost_review_notifications' %}" hx-trigger="every 30s" hx-swap="innerHTML">
+            {% include 'admin/core/blogpost/review_notification_list.html' %}
+        </div>
+    </details>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="platform-overview">
+{% if not request.user.is_superuser %}
+    <header class="overview-header"><h1>Newswire</h1></header>
+    <section class="overview-card">
+        <h2>Write and submit articles</h2>
+        <p>Add a cover image or video, save your draft, then choose “Submit drafts for review” from the article list.</p>
+        <div class="mt-4 flex flex-wrap gap-4">
+            <a class="underline" href="{% url 'admin:core_blogpost_add' %}">New article</a>
+            <a class="underline" href="{% url 'admin:core_blogpost_changelist' %}?editorial_state=draft">Drafts</a>
+            <a class="underline" href="{% url 'admin:core_blogpost_changelist' %}?editorial_state=review">Awaiting review</a>
+        </div>
+    </section>
+{% else %}
+    <header class="overview-header">
+        <h1>Platform overview</h1>
+        <p>Membership, fundraising, applications, and engagement.</p>
+        <a class="application-review-link" href="{% url 'admin:core_blogpost_changelist' %}?editorial_state=review">Newswire review queue <span aria-hidden="true">→</span></a>
+    </header>
+    {% if overview.trends or overview.breakdowns or overview.applications %}
+    <div class="overview-layout{% if overview.applications and overview.trends or overview.applications and overview.breakdowns %} overview-layout-with-panel{% endif %}">
+        {% if overview.trends or overview.breakdowns %}
+        <div class="overview-grid">
+            {% for chart in overview.trends %}
+                <section class="overview-card" data-tone="{{ chart.tone }}">
+                    <h2>{{ chart.title }}</h2>
+                    <p>{{ chart.detail }}</p>
+                    <strong class="overview-total">{% if chart.currency %}{{ chart.currency }} {% endif %}{{ chart.total|floatformat:'-2g' }}</strong>
+                    <svg class="overview-line" viewBox="0 0 500 120" aria-hidden="true" focusable="false">
+                        <path class="overview-gridlines" d="M10 16H490 M10 48H490 M10 80H490 M10 112H490"/>
+                        <polyline points="{{ chart.points }}" vector-effect="non-scaling-stroke"/>
+                    </svg>
+                    <div class="overview-axis"><span>{{ chart.start|date:'j M' }}</span><span>{{ chart.end|date:'j M' }}</span></div>
+                    <details class="overview-data">
+                        <summary>View daily values</summary>
+                        <table><thead><tr><th scope="col">Date</th><th scope="col">{{ chart.currency|default:'Registrations' }}</th></tr></thead>
+                            <tbody>{% for day, value in chart.rows %}<tr><th scope="row">{{ day|date:'j M Y' }}</th><td>{{ value|floatformat:'-2g' }}</td></tr>{% endfor %}</tbody>
+                        </table>
+                    </details>
+                </section>
+            {% endfor %}
+            {% for chart in overview.breakdowns %}
+                <section class="overview-card" data-tone="{{ chart.tone }}">
+                    <h2>{{ chart.title }}</h2>
+                    <p>{{ chart.detail }}</p>
+                    <ul class="overview-bars">
+                        {% for row in chart.rows %}
+                            <li>
+                                <div><span>{{ row.label }}</span><strong>{{ row.value|floatformat:'0g' }}</strong></div>
+                                <meter min="0" max="100" value="{{ row.percent }}" aria-hidden="true"></meter>
+                            </li>
+                        {% empty %}
+                            <li>No data yet.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if overview.applications %}
+            {% include 'admin/aspirants/overview_panel.html' with panel=overview.applications %}
+        {% endif %}
+    </div>
+    {% else %}
+        <p class="overview-card">Analytics appear here when your account has permission to view the underlying records.</p>
+    {% endif %}
+    <details class="overview-card overview-management">
+        <summary>Admin tools and recent actions</summary>
+        <div class="flex flex-col lg:flex-row lg:gap-8">
+            <div class="grow">{% include 'unfold/helpers/app_list_default.html' %}</div>
+            {% include 'unfold/helpers/history.html' %}
+        </div>
+    </details>
+{% endif %}
+</div>
+{% endblock %}

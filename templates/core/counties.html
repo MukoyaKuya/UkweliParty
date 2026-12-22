@@ -1,53 +1,50 @@
 {% extends 'base.html' %}
 
-{% block title %}Nationwide Presence - Roots Party{% endblock %}
+{% block title %}Nationwide Presence - Ukweli Party{% endblock %}
 
 {% block content %}
-<div class="mt-8 mb-24 max-w-7xl mx-auto px-4">
+<div class="counties-page mt-8 mb-24 max-w-7xl mx-auto px-4">
     
-    <!-- Header (Reverted to Brutalist Style) -->
-    <div class="text-center mb-12">
-        <div class="inline-block bg-roots-black text-white px-6 py-3 font-black text-xl uppercase transform -rotate-2 border-4 border-roots-red shadow-[8px_8px_0px_0px_#E60000] mb-4">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8 inline mr-2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-            </svg>
-            {{ page_content.title|default:"Nationwide Presence" }}
+    <header class="counties-hero">
+        <div class="counties-hero__copy">
+            <p class="counties-hero__eyebrow">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+                {{ page_content.title|default:"Nationwide Presence" }}
+            </p>
+            <h1 class="counties-hero__title">
+                {% if page_content.subtitle %}
+                    {{ page_content.subtitle }}
+                {% else %}
+                    Ukweli <span>Across Kenya</span>
+                {% endif %}
+            </h1>
+            <p class="counties-hero__intro">
+                {{ page_content.content|default:"We are building a grassroots movement in every village, ward, and county."|linebreaksbr }}
+            </p>
         </div>
-        <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-[0.85] mb-4">
-            {% if page_content.subtitle %}
-                {{ page_content.subtitle }}
-            {% else %}
-                Roots <span class="text-roots-red">Across Kenya</span>
-            {% endif %}
-        </h1>
-        <p class="text-xl font-bold text-gray-700 max-w-2xl mx-auto mb-8">
-            {{ page_content.content|default:"We are building a grassroots movement in every village, ward, and county."|linebreaksbr }}
-        </p>
-        
-        <a href="{% url 'county_map' %}" class="inline-flex items-center bg-roots-black text-white px-8 py-4 font-black uppercase text-xl border-4 border-roots-red shadow-[6px_6px_0px_0px_#E60000] hover:bg-roots-red hover:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 transition-all">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            View Interactive Map
+        <a href="{% url 'county_map' %}" class="counties-hero__map-link">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20V6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 4v13.5M15.5 6.5V20" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span>Explore county map</span>
+            <span class="counties-hero__arrow" aria-hidden="true">→</span>
         </a>
-    </div>
+        <div class="counties-hero__decoration" aria-hidden="true"></div>
+    </header>
 
     <!-- Stats Dashboard (Reverted to Brutalist Style) -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-        <div class="bg-roots-black text-white p-6 border-4 border-roots-red shadow-[6px_6px_0px_0px_#1a1a1a]">
+        <div class="bg-brand-black text-white p-6 border-4 border-brand-red shadow-[6px_6px_0px_0px_#0A2218]">
             <p class="text-4xl font-black">{{ stats.total }}</p>
             <p class="font-bold text-sm uppercase text-gray-400">Total Counties</p>
         </div>
-        <div class="bg-green-600 text-white p-6 border-4 border-roots-black shadow-[6px_6px_0px_0px_#1a1a1a]">
+        <div class="bg-green-600 text-white p-6 border-4 border-brand-black shadow-[6px_6px_0px_0px_#0A2218]">
             <p class="text-4xl font-black">{{ stats.active }}</p>
             <p class="font-bold text-sm uppercase text-green-100">Active Presence</p>
         </div>
-        <div class="bg-amber-500 text-black p-6 border-4 border-roots-black shadow-[6px_6px_0px_0px_#1a1a1a]">
+        <div class="bg-amber-500 text-black p-6 border-4 border-brand-black shadow-[6px_6px_0px_0px_#0A2218]">
             <p class="text-4xl font-black">{{ stats.growing }}</p>
             <p class="font-bold text-sm uppercase text-amber-900">Growing Fast</p>
         </div>
-        <div class="bg-white text-roots-black p-6 border-4 border-roots-black shadow-[6px_6px_0px_0px_#E60000]">
+        <div class="bg-white text-brand-black p-6 border-4 border-brand-black shadow-[6px_6px_0px_0px_#11B24B]">
             <p class="text-4xl font-black">{{ stats.total_members }}+</p>
             <p class="font-bold text-sm uppercase text-gray-600">Registered Members</p>
         </div>
@@ -55,7 +52,7 @@
 
 
     <!-- Search & Filter Controls (Kept as it adds utility, but styled to match) -->
-    <div class="sticky top-4 z-30 bg-white border-4 border-roots-black p-4 mb-12 flex flex-col md:flex-row gap-4 items-center justify-between shadow-[8px_8px_0px_0px_#1a1a1a]">
+    <div class="sticky top-4 z-30 bg-white border-4 border-brand-black p-4 mb-12 flex flex-col md:flex-row gap-4 items-center justify-between shadow-[8px_8px_0px_0px_#0A2218]">
         <!-- Search -->
         <div class="relative w-full md:w-96">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -64,13 +61,13 @@
                 </svg>
             </div>
             <input type="text" id="county-search" 
-                class="block w-full pl-10 pr-3 py-3 border-2 border-gray-200 focus:outline-none focus:border-roots-red focus:ring-0 font-bold uppercase placeholder-gray-400" 
+                class="block w-full pl-10 pr-3 py-3 border-2 border-gray-200 focus:outline-none focus:border-brand-red focus:ring-0 font-bold uppercase placeholder-gray-400" 
                 placeholder="Find Your County...">
         </div>
 
         <!-- Filter Tabs -->
         <div class="flex flex-wrap gap-2 justify-center" id="status-filters">
-            <button class="filter-btn active px-4 py-2 font-black text-xs uppercase border-2 border-roots-black bg-roots-black text-white hover:bg-roots-red hover:border-roots-red transition-all" data-filter="all">
+            <button class="filter-btn active px-4 py-2 font-black text-xs uppercase border-2 border-brand-black bg-brand-black text-white hover:bg-brand-red hover:border-brand-red transition-all" data-filter="all">
                 All
             </button>
             <button class="filter-btn px-4 py-2 font-black text-xs uppercase border-2 border-gray-200 bg-gray-100 text-gray-500 hover:bg-white hover:border-green-600 hover:text-green-600 transition-all" data-filter="active">
@@ -110,7 +107,7 @@
                 <div class="flex justify-between items-start mb-4">
                     <div>
                         <span class="text-xs font-bold text-gray-400 block mb-1">CODE {{ county.code|default:"000" }}</span>
-                        <h3 class="font-black text-2xl uppercase tracking-tight leading-none group-hover:text-roots-red transition-colors">
+                        <h3 class="font-black text-2xl uppercase tracking-tight leading-none group-hover:text-brand-red transition-colors">
                             {{ county.name }}
                         </h3>
                     </div>
@@ -120,7 +117,7 @@
                 <!-- Coordinator -->
                 {% if county.coordinator_name %}
                 <div class="mb-6 p-3 bg-gray-50 rounded-lg flex items-center gap-3 border-2 border-gray-100">
-                    <div class="w-8 h-8 rounded-full bg-roots-black text-white flex items-center justify-center flex-shrink-0 font-bold text-xs">
+                    <div class="w-8 h-8 rounded-full bg-brand-black text-white flex items-center justify-center flex-shrink-0 font-bold text-xs">
                         {{ county.coordinator_name|slice:":1" }}
                     </div>
                     <div class="overflow-hidden">
@@ -129,8 +126,8 @@
                     </div>
                 </div>
                 {% else %}
-                <div class="mb-6 p-3 bg-red-50 rounded-lg border-2 border-dashed border-red-200 text-center hover:bg-red-100 transition-colors">
-                    <a href="/join/" class="text-xs font-bold text-roots-red uppercase hover:underline">Apply to Coordinate</a>
+                <div class="mb-6 p-3 bg-red-50 rounded-lg border-2 border-dashed border-red-200 text-center hover:bg-emerald-50 transition-colors">
+                    <a href="/join/" class="text-xs font-bold text-brand-red uppercase hover:underline">Apply to Coordinate</a>
                 </div>
                 {% endif %}
 
@@ -138,7 +135,7 @@
                 <div class="flex justify-between items-end border-t-2 border-gray-100 pt-4">
                     <div>
                         <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">Membership</p>
-                        <p class="font-black text-2xl text-roots-black">{{ county.members_count }}</p>
+                        <p class="font-black text-2xl text-brand-black">{{ county.members_count }}</p>
                     </div>
                     <div class="text-right">
                         <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">Offices</p>
@@ -162,14 +159,14 @@
 </div>
 
 <!-- CTA (Reverted to Brutalist Style) -->
-<div class="bg-roots-red text-white p-8 md:p-12 text-center border-4 border-roots-black mb-12 shadow-[12px_12px_0px_0px_#1a1a1a]">
-    <h2 class="text-3xl md:text-5xl font-black uppercase mb-4">Lead The Roots Revolution in Your County</h2>
-    <p class="text-xl font-bold mb-8 max-w-2xl mx-auto">We are looking for brave coordinators to lead the grassroots movement. Are you ready to Tingiza Mti?</p>
+<div class="bg-brand-red text-white p-8 md:p-12 text-center border-4 border-brand-black mb-12 shadow-[12px_12px_0px_0px_#0A2218]">
+    <h2 class="text-3xl md:text-5xl font-black uppercase mb-4">Lead The Ukweli Revolution in Your County</h2>
+    <p class="text-xl font-bold mb-8 max-w-2xl mx-auto">We are looking for brave coordinators to lead the grassroots movement. Are you ready to Nguvu kwa Mwananchi?</p>
     <div class="flex flex-col md:flex-row gap-4 justify-center">
-        <a href="{% url 'join_coordinator' %}" class="bg-roots-black text-white px-8 py-4 font-black uppercase text-xl border-4 border-white hover:bg-white hover:text-roots-black transition-all">
+        <a href="{% url 'join_coordinator' %}" class="bg-brand-black text-white px-8 py-4 font-black uppercase text-xl border-4 border-white hover:bg-white hover:text-brand-black transition-all">
             Become a Coordinator
         </a>
-        <a href="/contact/?subject=volunteering" class="bg-white text-roots-black px-8 py-4 font-black uppercase text-xl border-4 border-roots-black hover:bg-roots-black hover:text-white transition-all">
+        <a href="/contact/?subject=volunteering" class="bg-white text-brand-black px-8 py-4 font-black uppercase text-xl border-4 border-brand-black hover:bg-brand-black hover:text-white transition-all">
             Contact Support
         </a>
     </div>
@@ -206,13 +203,13 @@
             btn.addEventListener('click', function() {
                 // Remove active class from all
                 filterBtns.forEach(b => {
-                    b.classList.remove('bg-roots-black', 'text-white', 'border-roots-black');
+                    b.classList.remove('bg-brand-black', 'text-white', 'border-brand-black');
                     b.classList.add('bg-gray-100', 'text-gray-500', 'border-gray-200');
                 });
                 
                 // Add active to clicked
                 this.classList.remove('bg-gray-100', 'text-gray-500', 'border-gray-200');
-                this.classList.add('bg-roots-black', 'text-white', 'border-roots-black');
+                this.classList.add('bg-brand-black', 'text-white', 'border-brand-black');
                 
                 currentFilter = this.dataset.filter;
                 filterCounties();
@@ -220,4 +217,26 @@
         });
     });
 </script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .counties-hero { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 2rem; min-height: 230px; overflow: hidden; margin: 0 0 2rem; padding: clamp(1.6rem, 3.2vw, 2.7rem) clamp(1.6rem, 4vw, 3.25rem); isolation: isolate; border: 1px solid #d5e4da; border-radius: 1.25rem; background: linear-gradient(115deg, #064f2e 0%, #086438 66%, #0b7441 100%); box-shadow: 0 12px 30px rgba(7, 68, 38, .12); color: #fff; }
+    .counties-hero__copy { position: relative; z-index: 2; max-width: 760px; }
+    .counties-hero__eyebrow { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .8rem; color: #c6f2d4; font-size: .75rem; font-weight: 650; letter-spacing: .12em; line-height: 1.3; text-transform: uppercase; }
+    .counties-hero__eyebrow svg { width: 1.15rem; height: 1.15rem; }
+    .counties-hero__title { margin: 0; color: #fff; font-family: inherit; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 650; letter-spacing: -.045em; line-height: 1.08; }
+    .counties-hero__title span { color: #8be0a5; }
+    .counties-hero__intro { max-width: 650px; margin: .8rem 0 0; color: rgba(255,255,255,.84); font-size: clamp(.98rem, 1.35vw, 1.12rem); font-weight: 400; line-height: 1.65; }
+    .counties-hero__map-link { position: relative; z-index: 2; display: inline-flex; flex: 0 0 auto; align-items: center; gap: .65rem; padding: .85rem 1.1rem; border: 1px solid rgba(255,255,255,.45); border-radius: .7rem; background: rgba(255,255,255,.1); color: #fff; font-size: .92rem; font-weight: 650; text-decoration: none; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+    .counties-hero__map-link:hover { transform: translateY(-1px); border-color: #fff; background: rgba(255,255,255,.18); }
+    .counties-hero__map-link svg { width: 1.2rem; height: 1.2rem; }
+    .counties-hero__arrow { margin-left: .25rem; color: #a5edb9; font-size: 1.2rem; }
+    .counties-hero__decoration { position: absolute; z-index: 0; right: -3rem; top: -6rem; width: 21rem; height: 21rem; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.07) 0 34%, transparent 35%); box-shadow: 0 0 0 2rem rgba(255,255,255,.025), 0 0 0 4rem rgba(255,255,255,.02); }
+    @media (max-width: 760px) {
+        .counties-hero { align-items: flex-start; flex-direction: column; gap: 1.25rem; min-height: 0; margin-bottom: 1.5rem; }
+        .counties-hero__map-link { padding: .72rem .9rem; }
+        .counties-hero__decoration { right: -10rem; top: -8rem; }
+    }
+</style>
 {% endblock %}

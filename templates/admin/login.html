@@ -1,0 +1,77 @@
+{% load static i18n %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% if editorial_login %}Editorial log in{% else %}Log in{% endif %} | Ukweli Party</title>
+    <link rel="icon" href="{% static 'images/favicon.png' %}">
+    <link rel="stylesheet" href="{% static 'css/admin-login.css' %}?v=6">
+    {% if editorial_login %}<link rel="stylesheet" href="{% static 'css/editorial-login.css' %}?v=3">{% endif %}
+    <script defer src="{% static 'js/admin-login.js' %}?v=1"></script>
+    {{ form.media }}
+</head>
+<body>
+<a class="skip-link" href="#login-form">Skip to login</a>
+<main class="login-layout{% if editorial_login %} editorial-login-layout{% endif %}">
+    {% if editorial_login %}
+    {% include 'admin/editorial_login_intro.html' %}
+    {% else %}
+    <a class="party-brand" href="{% url 'home' %}" aria-label="Ukweli Party home">
+        <img src="{% static 'images/emblem-320.webp' %}" alt="" width="160" height="160">
+        <span>Ukweli<br class="brand-break"> Party</span>
+    </a>
+    <svg class="login-ribbon" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#00532b" d="M0 0C300 76 445 147 905 151c253 3 372-24 535-89v98H0Z"/>
+        <path fill="#fff" d="M0 70c189 17 316 70 490 90H0Zm1160 90c117-16 191-55 280-62v24c-101 4-170 20-280 38Z"/>
+        <path fill="#ec0a20" d="M0 96c157 7 287 47 424 64H0Z"/>
+    </svg>
+    {% endif %}
+    <section class="login-panel" aria-labelledby="login-title">
+        <div class="login-card">
+            <h1 id="login-title">{% if editorial_login %}Editor Sign In{% else %}Log In{% endif %}</h1>
+            {% if editorial_login %}<p class="editorial-login-subtitle">Access the Ukweli Party editorial system.</p>{% endif %}
+            {% if form.non_field_errors %}<div class="login-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {% if user.is_authenticated %}<p class="login-errors" role="alert">You’re already signed in. Enter your credentials to sign in as a different user.</p>{% endif %}
+            <form action="{% if editorial_login %}{% url 'editorial_login' %}{% else %}{{ app_path }}{% endif %}" method="post" id="login-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+                <label class="sr-only" for="id_username">{% if editorial_login %}Username or email{% else %}{{ form.username.label }}{% endif %}</label>
+                <div class="input-shell">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 22v-3a9 9 0 0 1 18 0v3"/></svg>
+                    <input type="text" name="username" id="id_username" value="{{ form.username.value|default_if_none:'' }}" placeholder="{% if editorial_login %}Username or email{% else %}Username{% endif %}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="{{ form.username.field.max_length|default:150 }}" required {% if form.username.errors %}aria-invalid="true" aria-describedby="username-errors"{% endif %}>
+                </div>
+                {% if form.username.errors %}<div id="username-errors" class="field-errors">{{ form.username.errors }}</div>{% endif %}
+                <label class="sr-only" for="id_password">{{ form.password.label }}</label>
+                <div class="input-shell">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V6a5 5 0 0 1 10 0v4m-5 5v3"/></svg>
+                    <input type="password" name="password" id="id_password" placeholder="Password" autocomplete="current-password" required {% if form.password.errors %}aria-invalid="true" aria-describedby="password-errors"{% endif %}>
+                    <button class="password-toggle" type="button" aria-label="Show password" aria-controls="id_password" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg></button>
+                </div>
+                {% if form.password.errors %}<div id="password-errors" class="field-errors">{{ form.password.errors }}</div>{% endif %}
+                {% if not editorial_login %}<button class="login-submit" type="submit">Log In <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>{% endif %}
+                {% url 'admin_password_reset' as reset_url %}
+                {% url 'admin:admin_password_reset' as unfold_reset_url %}
+                <div class="login-help">
+                    {% if editorial_login %}<label class="editorial-remember">{{ form.remember_me }} Remember me</label>{% endif %}
+                    <a href="{% if reset_url %}{{ reset_url }}{% elif unfold_reset_url %}{{ unfold_reset_url }}{% else %}{% url 'contact' %}{% endif %}">Forgot password?</a>
+                </div>
+                {% if editorial_login %}<button class="login-submit" type="submit">Sign In <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>{% endif %}
+            </form>
+            {% if not editorial_login %}
+            <p class="account-help">
+                <a href="{% url 'contact' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 11-6m5 0v8m-4-4h8M2 21h10"/></svg>
+                    Request access
+                </a>
+            </p>
+            <p class="login-switch">
+                <a href="{% url 'editorial_login' %}">Editorial login</a>
+            </p>
+            {% endif %}
+        </div>
+    </section>
+</main>
+</body>
+</html>

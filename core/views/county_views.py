@@ -2,6 +2,7 @@
 County-related views: counties list, map, and county detail.
 """
 import re
+from collections import Counter
 
 from django.core.cache import cache
 from django.db.models import Case, When, Value, IntegerField
@@ -87,17 +88,19 @@ def counties(request):
     except PageContent.DoesNotExist:
         page_content = None
 
-    stats = cache.get('counties:page_stats:v1')
-    if not stats:
-        stats = {
-            'total': all_counties.count(),
-            'active': all_counties.filter(presence_status='active').count(),
-            'growing': all_counties.filter(presence_status='growing').count(),
-            'starting': all_counties.filter(presence_status='starting').count(),
-            'planned': all_counties.filter(presence_status='planned').count(),
-            'total_members': Member.objects.count(),
-        }
-        cache.set('counties:page_stats:v1', stats, 300)
+    all_counties = list(all_counties.only(
+        'name', 'code', 'slug', 'presence_status', 'members_count',
+        'coordinator_name', 'offices_count',
+    ))
+    counts = Counter(county.presence_status for county in all_counties)
+    stats = {
+        'total': len(all_counties),
+        'active': counts['active'],
+        'growing': counts['growing'],
+        'starting': counts['starting'],
+        'planned': counts['planned'],
+        'total_members': cache.get_or_set('counties:page_stats:v2', Member.objects.count, 300),
+    }
 
     return render(request, 'core/counties.html', {
         'counties': all_counties,

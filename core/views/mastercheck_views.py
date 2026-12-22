@@ -1,6 +1,9 @@
 from datetime import timedelta
 
 from django.contrib import messages
+from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import PermissionDenied
+from django.views.decorators.cache import never_cache
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,7 +14,9 @@ from core.models_monitoring import ErrorEvent, ErrorIssue
 from core.monitoring import capture_exception, get_system_health
 
 
+@never_cache
 @staff_member_required
+@permission_required('core.view_errorissue', raise_exception=True)
 def mastercheck_dashboard(request):
     status_filter = request.GET.get("status", "unresolved")
     level_filter = request.GET.get("level", "all")
@@ -56,7 +61,10 @@ def mastercheck_dashboard(request):
     )
 
 
+@never_cache
 @staff_member_required
+@permission_required('core.view_errorissue', raise_exception=True)
+@permission_required('core.view_errorevent', raise_exception=True)
 def mastercheck_issue_detail(request, pk):
     issue = get_object_or_404(ErrorIssue, pk=pk)
     events = list(issue.events.select_related("user").order_by("-timestamp")[:25])
@@ -79,8 +87,11 @@ def mastercheck_issue_detail(request, pk):
     )
 
 
+@never_cache
 @staff_member_required
+@permission_required('core.view_errorissue', raise_exception=True)
 @require_POST
+@permission_required('core.change_errorissue', raise_exception=True)
 def mastercheck_issue_action(request, pk):
     issue = get_object_or_404(ErrorIssue, pk=pk)
     action = request.POST.get("action", "")
@@ -99,6 +110,8 @@ def mastercheck_issue_action(request, pk):
         issue.save(update_fields=["notes"])
         messages.success(request, "Saved investigation notes.")
     elif action == "delete":
+        if not request.user.has_perm('core.delete_errorissue'):
+            raise PermissionDenied
         title = issue.exception_type
         issue.delete()
         messages.success(request, f"Deleted issue '{title}'.")
@@ -110,8 +123,11 @@ def mastercheck_issue_action(request, pk):
     return redirect("mastercheck_issue_detail", pk=issue.pk)
 
 
+@never_cache
 @staff_member_required
+@permission_required('core.view_errorissue', raise_exception=True)
 @require_POST
+@permission_required('core.add_errorevent', raise_exception=True)
 def mastercheck_test_error(request):
     try:
         raise RuntimeError("MasterCheck diagnostic test exception — error capture verified.")
@@ -130,8 +146,11 @@ def mastercheck_test_error(request):
     return redirect("mastercheck_dashboard")
 
 
+@never_cache
 @staff_member_required
+@permission_required('core.view_errorissue', raise_exception=True)
 @require_POST
+@permission_required('core.delete_errorevent', raise_exception=True)
 def mastercheck_prune(request):
     cutoff = timezone.now() - timedelta(days=30)
     deleted_count, _ = ErrorEvent.objects.filter(timestamp__lt=cutoff).delete()

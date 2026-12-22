@@ -1,81 +1,161 @@
 {% extends 'base.html' %}
 {% load static cropping thumbnail %}
 
-{% block title %}Roots Party - Tribes of The People{% endblock %}
+{% block title %}Ukweli Party - Communities &amp; Workers of Kenya{% endblock %}
 
 {% block content %}
-<div class="relative min-h-screen overflow-hidden">
-    <!-- Decorative background -->
-    <div class="absolute inset-0 bg-gradient-to-b from-white via-gray-50/50 to-white opacity-90 pointer-events-none"></div>
-    <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px); background-size: 40px 40px;"></div>
-
-    <!-- Header Section -->
-    <header class="relative pt-12 pb-8 md:pt-20 md:pb-12 px-4 text-center">
-        <div class="max-w-4xl mx-auto">
-            <p class="text-xs md:text-sm font-black uppercase tracking-[0.3em] text-roots-red mb-4">Letters from Wajackoyah</p>
-            <h1 class="text-4xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter leading-[0.95] mb-6">
-                Tribes of <span class="text-white bg-roots-black px-3 md:px-4 transform -rotate-1 inline-block border-4 border-roots-black shadow-[4px_4px_0px_0px_#E60000]">The People</span>
-            </h1>
-            <p class="text-lg md:text-xl font-bold text-gray-700 max-w-2xl mx-auto leading-relaxed italic">
-                "We are not divided by ethnicity, but united by our labor and our struggle. Find your professional tribe and read our plan for you."
-            </p>
-            <div class="mt-6 h-1 w-24 bg-roots-red mx-auto"></div>
-        </div>
-    </header>
-
-    <!-- Tribes Grid -->
-    <section class="relative container mx-auto px-4 pb-24 max-w-7xl">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            
-            {% for tribe in tribes %}
-            <a href="{{ tribe.get_absolute_url }}" class="group block">
-                <article class="h-full flex flex-col bg-white border-4 border-roots-black p-6 md:p-8 shadow-[8px_8px_0px_0px_#1a1a1a] hover:shadow-[12px_12px_0px_0px_#E60000] hover:-translate-y-1 hover:translate-x-1 transition-all duration-200 relative overflow-hidden">
-                    {% if tribe.image %}
-                    <div class="absolute inset-0 z-0">
-                        <img src="{% cropped_thumbnail tribe 'cropping' %}" alt="" class="w-full h-full object-cover opacity-[0.08] group-hover:opacity-[0.12] transition-opacity duration-300" role="presentation">
-                        <div class="absolute inset-0 bg-gradient-to-t from-white via-white/95 to-transparent"></div>
-                    </div>
-                    {% endif %}
-                    
-                    <div class="relative z-10 flex flex-col flex-grow">
-                        <div class="w-14 h-14 md:w-16 md:h-16 border-2 border-roots-black bg-roots-red/10 flex items-center justify-center mb-5 text-roots-black group-hover:bg-roots-red group-hover:text-white transition-colors duration-200 [&_svg]:w-8 [&_svg]:h-8 md:[&_svg]:w-9 md:[&_svg]:h-9">
-                            {{ tribe.icon|safe }}
-                        </div>
-                        
-                        <h2 class="text-xl md:text-2xl font-black uppercase tracking-tight text-roots-black mb-3 group-hover:text-roots-red transition-colors">
-                            {{ tribe.title }}
-                        </h2>
-                        
-                        <p class="text-gray-600 font-bold text-base md:text-lg flex-grow leading-relaxed mb-6">
-                            {{ tribe.intro|truncatewords:24 }}
-                        </p>
-                        
-                        <span class="inline-flex items-center justify-center gap-2 w-full bg-roots-black text-white font-black py-4 border-2 border-roots-black uppercase tracking-wider text-sm group-hover:bg-roots-red group-hover:border-roots-red transition-all duration-200 shadow-[3px_3px_0px_0px_#E60000]">
-                            Read Letter
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 group-hover:translate-x-1 transition-transform">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                            </svg>
-                        </span>
-                    </div>
-                </article>
-            </a>
-            {% endfor %}
-
-            <!-- Coming Soon Card -->
-            <div class="flex flex-col items-center justify-center text-center border-4 border-dashed border-roots-black bg-gray-50 p-8 md:p-10 min-h-[320px] hover:bg-gray-100 transition-colors group/soon">
-                <div class="w-16 h-16 border-4 border-roots-black bg-white flex items-center justify-center mb-5 text-gray-400 group-hover/soon:text-roots-red group-hover/soon:border-roots-red transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-10 h-10">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
+<main class="tribes-page relative min-h-screen overflow-hidden bg-white">
+    <div class="tribes-page__inner relative mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
+        <nav class="tribes-breadcrumb" aria-label="Breadcrumb"><span>Ukweli Party</span><span aria-hidden="true">›</span><strong>Civic Charter</strong></nav>
+        <header class="tribes-hero">
+            <div class="tribes-hero__content">
+                <p class="tribes-eyebrow"><span class="tribes-hero__badge-icon" aria-hidden="true">⚖</span> Civic Charter</p>
+                <h1 class="tribes-hero__title">Voices of <span>the people</span></h1>
+                <p class="tribes-hero__intro">We are united by our work and our shared hopes for Kenya. Explore plans shaped around the people and professions that move our country forward.</p>
+            </div>
+            <div class="tribes-hero__people" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="tribes-hero__flag" aria-hidden="true"></div>
+        </header>
+        {% if tribes %}
+        <section aria-label="Professional tribes">
+            <div class="tribes-section-heading">
+                <div>
+                    <p class="tribes-section-heading__eyebrow">Find your community</p>
+                    <h2>Plans for every part of Kenya</h2>
                 </div>
-                <h3 class="text-xl md:text-2xl font-black uppercase text-gray-600 mb-2">More Coming Soon</h3>
-                <p class="font-bold text-gray-500 text-sm md:text-base max-w-[200px]">
-                    Do you represent a tribe?<br>
-                    <a href="{% url 'contact' %}" class="text-roots-red hover:text-roots-black underline underline-offset-2 font-black transition-colors">Contact us</a> to get listed.
-                </p>
+                <span class="tribes-count">{{ tribes|length }} {% if tribes|length == 1 %}community{% else %}communities{% endif %}</span>
             </div>
 
-        </div>
-    </section>
-</div>
+            <div class="tribes-grid">
+                {% for tribe in tribes %}
+                <a href="{{ tribe.get_absolute_url }}" class="tribe-card group">
+                    {% if tribe.image %}
+                    <div class="tribe-card__image">
+                        <img src="{% cropped_thumbnail tribe 'cropping' %}" alt="">
+                    </div>
+                    {% else %}
+                    <div class="tribe-card__icon" aria-hidden="true">{{ tribe.icon|safe }}</div>
+                    {% endif %}
+                    <div class="tribe-card__body">
+                        <p class="tribe-card__label">Community plan</p>
+                        <h3>{{ tribe.title }}</h3>
+                        <p class="tribe-card__description">{{ tribe.intro|truncatewords:24 }}</p>
+                        <span class="tribe-card__link">
+                            Explore the plan
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12h15m0 0-7-7m7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                    </div>
+                </a>
+                {% endfor %}
+
+                <aside class="tribes-invite">
+                    <div class="tribes-invite__icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="M12 5v14m7-7H5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </div>
+                    <div>
+                        <p class="tribes-invite__eyebrow">Help us grow</p>
+                        <h3>Represent a community?</h3>
+                        <p>Get in touch to help shape a plan for your profession or community.</p>
+                        <a href="{% url 'contact' %}">Contact our team <span aria-hidden="true">→</span></a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+        {% else %}
+        <section class="tribes-empty" aria-labelledby="tribes-empty-title">
+            <div class="tribes-empty__icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M10 8h18l10 10v21H10zM28 8v11h10M16 26h16M16 32h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="35" r="7" fill="currentColor"/><path d="M35 31v4l2.5 1.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="tribes-empty__copy">
+                <p class="tribes-empty__eyebrow">Civic Charter</p>
+                <h2 id="tribes-empty-title">Community plans are on the way</h2>
+                <p class="tribes-empty__description">We’re preparing practical plans shaped around the people and professions that make Kenya work. If you represent a community, help us bring its priorities into the conversation.</p>
+                <a href="{% url 'contact' %}" class="tribes-empty__action">Talk to our team <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="tribes-empty__note"><span></span> More community plans will appear here</div>
+        </section>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tribes-page { color: #14251d; background: #fff; }
+    .tribes-page__pattern { display: none; }
+    .tribes-page__inner { min-height: calc(100vh - 2rem); }
+    .tribes-breadcrumb { display: flex; align-items: center; gap: .65rem; margin: 0 0 1rem; color: #68756d; font-size: .88rem; }
+    .tribes-breadcrumb strong { color: #183327; font-weight: 650; }
+    .tribes-breadcrumb > span:nth-child(2) { color: #98a69d; font-size: 1.2rem; }
+    .tribes-hero { position: relative; min-height: 225px; display: flex; align-items: center; overflow: hidden; margin: 0 0 1.5rem; padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.25rem); border-radius: 1.35rem; isolation: isolate; background: radial-gradient(ellipse at 82% 55%, rgba(12, 104, 57, .55), transparent 36%), linear-gradient(115deg, #00391f, #00542d 68%, #003b22); color: #fff; }
+    .tribes-hero__content { position: relative; z-index: 2; max-width: 690px; }
+    .tribes-eyebrow { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .8rem; color: #e9fff0; font-size: .72rem; font-weight: 650; letter-spacing: .1em; line-height: 1.3; text-transform: uppercase; }
+    .tribes-hero__badge-icon { display: grid; width: 1.5rem; height: 1.5rem; place-items: center; border-radius: 50%; background: rgba(255,255,255,.14); font-size: 1rem; }
+    .tribes-hero__title { margin: 0; color: #fff; font-family: inherit; font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 650; letter-spacing: -.04em; line-height: 1.08; }
+    .tribes-hero__title span { color: #75d995; }
+    .tribes-hero__intro { max-width: 650px; margin: .75rem 0 0; color: rgba(255,255,255,.86); font-size: clamp(.94rem, 1.2vw, 1.05rem); line-height: 1.6; }
+    .tribes-hero__people { position: absolute; z-index: 0; right: 5%; top: 8%; width: 260px; height: 195px; opacity: .12; }
+    .tribes-hero__people:before { content: ''; position: absolute; left: 92px; top: 0; width: 68px; height: 68px; border-radius: 50%; background: #a5e6b4; box-shadow: -88px 50px 0 -12px #a5e6b4, 88px 50px 0 -12px #a5e6b4; }
+    .tribes-hero__people:after { content: ''; position: absolute; left: 57px; top: 82px; width: 140px; height: 110px; border-radius: 90px 90px 12px 12px; background: #a5e6b4; box-shadow: -78px 27px 0 -19px #a5e6b4, 78px 27px 0 -19px #a5e6b4; }
+    .tribes-hero__flag { position: absolute; z-index: 1; right: -1px; bottom: -1px; width: min(46%, 560px); height: 105px; overflow: hidden; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+    .tribes-hero__flag:before { content: ''; position: absolute; inset: 0; background: #08723b; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+    .tribes-hero__flag:after { content: ''; position: absolute; inset: 0; background: linear-gradient(165deg, #101512 0 18%, #fff 18% 23%, #c91d2b 23% 70%, #fff 70% 75%, #08723b 75% 100%); clip-path: polygon(100% 0, 100% 73%, 29% 100%, 0 100%); }
+    .tribes-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: 0 0 1.25rem; }
+    .tribes-section-heading__eyebrow { margin-bottom: .25rem; }
+    .tribes-section-heading h2 { margin: 0; color: #14251d; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 850; letter-spacing: -.035em; }
+    .tribes-count { padding: .5rem .8rem; border: 1px solid #dce9e1; border-radius: 999px; background: #fff; color: #52665a; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+    .tribes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.25rem; align-items: stretch; }
+    .tribe-card { display: flex; min-height: 100%; flex-direction: column; overflow: hidden; border: 1px solid #dce9e1; border-radius: 1.2rem; background: #fff; box-shadow: 0 8px 24px rgba(15, 55, 34, .055); text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .tribe-card:hover { transform: translateY(-4px); border-color: #9ac9aa; box-shadow: 0 16px 34px rgba(15, 75, 43, .12); }
+    .tribe-card__image { height: 170px; overflow: hidden; background: #edf5ef; }
+    .tribe-card__image img { width: 100%; height: 100%; object-fit: cover; }
+    .tribe-card__icon { display: grid; width: 3.75rem; height: 3.75rem; margin: 1.35rem 1.35rem 0; place-items: center; border-radius: 1rem; background: #eaf6ee; color: #08723b; }
+    .tribe-card__icon svg { width: 1.8rem; height: 1.8rem; }
+    .tribe-card__body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 1.35rem; }
+    .tribe-card__label { margin-bottom: .45rem; font-size: .68rem; }
+    .tribe-card h3 { margin: 0; color: #14251d; font-size: 1.2rem; font-weight: 650; line-height: 1.3; }
+    .tribe-card__description { margin: .7rem 0 1.25rem; color: #5d6b63; font-size: .95rem; line-height: 1.6; }
+    .tribe-card__link { display: inline-flex; align-items: center; gap: .5rem; margin-top: auto; color: #08723b; font-size: .9rem; font-weight: 800; }
+    .tribe-card__link svg { width: 1rem; transition: transform .2s ease; }
+    .tribe-card:hover .tribe-card__link svg { transform: translateX(3px); }
+    .tribes-invite { display: flex; align-items: flex-start; gap: 1rem; padding: 1.5rem; border: 1px dashed #a9cdb5; border-radius: 1.2rem; background: rgba(239, 248, 242, .82); }
+    .tribes-invite__icon { display: grid; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; place-items: center; border-radius: .85rem; background: #dff1e5; color: #08723b; }
+    .tribes-invite__icon svg { width: 1.4rem; }
+    .tribes-invite__eyebrow { margin-bottom: .35rem; font-size: .67rem; }
+    .tribes-invite h3 { margin: 0; color: #14251d; font-size: 1.1rem; font-weight: 850; }
+    .tribes-invite p:not(.tribes-invite__eyebrow) { margin: .45rem 0 .8rem; color: #5d6b63; font-size: .9rem; line-height: 1.55; }
+    .tribes-invite a { color: #08723b; font-size: .9rem; font-weight: 800; text-decoration: none; }
+    .tribes-invite a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .tribes-invite a span { padding-left: .2rem; }
+    .tribes-empty { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; padding: clamp(1.5rem, 3vw, 2.3rem); border: 1px solid #e0e7e2; border-radius: 1.3rem; background: #fff; box-shadow: 0 10px 28px rgba(12, 73, 43, .045); }
+    .tribes-empty__icon { display: grid; width: 5rem; height: 5rem; place-items: center; border-radius: 1.1rem; background: #eaf6ee; color: #08723b; }
+    .tribes-empty__icon svg { width: 3rem; }
+    .tribes-empty__copy { padding-left: 1.5rem; border-left: 1px solid #e0e7e2; }
+    .tribes-empty__eyebrow { margin: 0 0 .35rem; color: #08723b; font-size: .72rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+    .tribes-empty h2 { margin: 0; color: #14251d; font-family: inherit; font-size: clamp(1.25rem, 2.4vw, 1.65rem); font-weight: 600; letter-spacing: -.02em; }
+    .tribes-empty__description { max-width: 720px; margin: .55rem 0 1rem; color: #5d6b63; line-height: 1.6; }
+    .tribes-empty__action { display: inline-flex; align-items: center; gap: .55rem; padding: .7rem 1rem; border-radius: .75rem; background: #08723b; color: #fff; font-size: .9rem; font-weight: 800; text-decoration: none; transition: background .2s ease, transform .2s ease; }
+    .tribes-empty__action:hover { transform: translateY(-1px); background: #055b2e; }
+    .tribe-card h3, .tribes-section-heading h2 { font-family: inherit; font-weight: 600; }
+    .tribes-empty__note { display: flex; align-items: center; gap: .55rem; color: #68756d; font-size: .8rem; white-space: nowrap; }
+    .tribes-empty__note span { width: .5rem; height: .5rem; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 4px #e6f4e9; }
+    @media (max-width: 760px) {
+        .tribes-page__inner { padding-top: 1.5rem; padding-bottom: 2.5rem; }
+        .tribes-hero { min-height: 195px; margin-bottom: 1.1rem; }
+        .tribes-hero__people { right: -10%; transform: scale(.78); transform-origin: center right; }
+        .tribes-empty { grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; }
+        .tribes-empty__icon { width: 3.5rem; height: 3.5rem; }
+        .tribes-empty__icon svg { width: 2.2rem; }
+        .tribes-empty__copy { padding-left: 1rem; }
+        .tribes-empty__note { grid-column: 2; }
+    }
+    @media (max-width: 480px) {
+        .tribes-section-heading { align-items: flex-start; flex-direction: column; }
+        .tribes-hero { min-height: 215px; }
+        .tribes-hero__flag { width: 66%; height: 72px; }
+        .tribes-empty { grid-template-columns: 1fr; justify-items: start; }
+        .tribes-empty__copy { padding: 0; border: 0; }
+        .tribes-empty__note { grid-column: 1; }
+    }
+</style>
 {% endblock %}

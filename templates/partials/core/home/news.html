@@ -1,0 +1,492 @@
+{% load cropping cropping_extras %}
+
+<section class="home-newswire" aria-labelledby="home-newswire-title">
+    <div class="home-newswire__heading">
+        <div class="home-newswire__title-wrap">
+            <span class="home-newswire__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h8" />
+                </svg>
+            </span>
+            <div>
+                <h2 id="home-newswire-title">Ukweli Newswire</h2>
+            </div>
+        </div>
+        <a href="{% url 'blog_list' %}" class="home-newswire__view-all">
+            <span>Visit newsroom</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+        </a>
+    </div>
+
+    <div class="home-newswire__body">
+        {% if latest_posts %}
+            <div class="home-newswire__articles">
+                {% with post=latest_posts.0 %}
+                    <a href="{% url 'blog_detail' post.slug %}" class="home-newswire__article">
+                        {% if post.image %}
+                            <img src="{% safe_cropped_thumbnail post "cropping" scale=1 %}" alt="" loading="lazy">
+                        {% else %}
+                            <span class="home-newswire__article-placeholder" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11ZM4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h8" /></svg>
+                            </span>
+                        {% endif %}
+                        <span class="home-newswire__article-content">
+                            <span class="home-newswire__category">{{ post.get_category_display }}</span>
+                            <span class="home-newswire__article-title">{{ post.title }}</span>
+                            <span class="home-newswire__excerpt">{{ post.excerpt|truncatewords:26 }}</span>
+                            <span class="home-newswire__footer">
+                                {% include "partials/core/home/news_date.html" %}
+                                <span class="home-newswire__read">Read more
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6 6 6-6 6"/>
+                                    </svg>
+                                </span>
+                            </span>
+                        </span>
+                    </a>
+                {% endwith %}
+                {% if latest_posts|length > 1 %}
+                <aside class="wire-updates" aria-labelledby="wire-updates-title">
+                    <h3 id="wire-updates-title">More updates</h3>
+                    <div class="wire-updates__list">
+                        {% for post in latest_posts|slice:"1:4" %}
+                        <a class="wire-update" href="{% url 'blog_detail' post.slug %}">
+                            {% if post.image %}
+                            <img src="{% safe_cropped_thumbnail post 'cropping' scale=1 %}" alt="" loading="lazy">
+                            {% endif %}
+                            <span>
+                                <strong>{{ post.title }}</strong>
+                                {% include "partials/core/home/news_date.html" %}
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </aside>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="home-newswire__empty">
+                <span class="home-newswire__empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h5" />
+                    </svg>
+                </span>
+                <div class="home-newswire__empty-copy">
+                    <p class="home-newswire__empty-label">The newsroom is getting ready</p>
+                    <p>Party updates, announcements and stories from across Kenya will appear here.</p>
+                </div>
+                <div class="home-newswire__empty-actions">
+                    <a href="{% url 'manifesto' %}" class="home-newswire__empty-cta">
+                        <span>Explore Manifesto</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </a>
+                    <a href="{% url 'events' %}" class="home-newswire__empty-link">Town Halls</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+    .home-newswire {
+        container-type: inline-size;
+        --wire-ink: #092820;
+        --wire-text: #394442;
+        --wire-bg: white;
+        --wire-line: #e2eae5;
+        --wire-soft: #eef5f0;
+        --wire-link: #006333;
+        margin-top: clamp(16px, 2vw, 24px);
+        overflow: hidden;
+        border: 1px solid #d9e7df;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 14px 34px rgba(9, 54, 32, .07);
+    }
+    .home-newswire__heading {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 12px 24px;
+        color: #fff;
+        background: #00572e;
+    }
+    .home-newswire__title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .home-newswire__icon {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        flex: 0 0 auto;
+        border: 1px solid rgba(255, 255, 255, .28);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, .14);
+    }
+    .home-newswire__icon svg { width: 23px; height: 23px; }
+    .home-newswire__heading h2 {
+        margin: 0;
+        color: #fff;
+        font-family: var(--theme-font-heading, inherit);
+        font-size: clamp(22px, 2.2vw, 29px);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -.01em;
+        text-transform: uppercase;
+    }
+    .home-newswire__view-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 9px 22px;
+        border: 1.5px solid #fff;
+        border-radius: 99px;
+        color: #fff;
+        background: rgba(255, 255, 255, .08);
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+    .home-newswire__view-all svg { width: 16px; height: 16px; transition: transform .18s ease; }
+    .home-newswire__view-all:hover,
+    .home-newswire__view-all:focus-visible {
+        color: #075c31;
+        background: #fff;
+    }
+    .home-newswire__view-all:hover svg { transform: translateX(2px); }
+
+    .home-newswire__body {
+        padding: clamp(14px, 1.65cqi, 28px);
+        background: var(--wire-bg);
+        border-radius: 18px 18px 0 0;
+    }
+    .home-newswire__heading { box-shadow: 0 20px #00572e; }
+    .home-newswire__body { position: relative; }
+    .home-newswire__empty {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border: 1px solid #ddebe2;
+        border-radius: 15px;
+        background: linear-gradient(115deg, #f8fcf9, #eef7f1);
+    }
+    .home-newswire__empty-icon,
+    .home-pathway__icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+    }
+    .home-newswire__empty-icon {
+        width: 50px;
+        height: 50px;
+        border: 1px solid #cde5d5;
+        border-radius: 14px;
+        color: #08743c;
+        background: #fff;
+        box-shadow: 0 6px 14px rgba(8, 92, 46, .08);
+    }
+    .home-newswire__empty-icon svg { width: 24px; height: 24px; }
+    .home-newswire__empty-copy p { margin: 0; color: #52635b; font-size: 13.5px; line-height: 1.5; }
+    .home-newswire__empty-copy .home-newswire__empty-label {
+        margin-bottom: 3px;
+        color: #10271b;
+        font-size: 15.5px;
+        font-weight: 800;
+    }
+    .home-newswire__empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .home-newswire__empty-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: #085c2e;
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background .18s ease, transform .18s ease;
+    }
+    .home-newswire__empty-cta svg { width: 15px; height: 15px; }
+    .home-newswire__empty-cta:hover { background: #064724; transform: translateY(-1px); }
+    .home-newswire__empty-link {
+        color: #085c2e;
+        font-size: 12.5px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        padding: 6px 8px;
+        border-radius: 8px;
+    }
+    .home-newswire__empty-link:hover { color: #c81e25; text-decoration: underline; text-underline-offset: 3px; }
+
+    .home-newswire__articles {
+        display: grid;
+        grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr);
+        gap: clamp(18px, 1.8cqi, 32px);
+        align-items: start;
+        overflow-wrap: anywhere;
+    }
+    .home-newswire__article:only-child { grid-column: 1 / -1; }
+    .home-newswire__article {
+        display: grid;
+        grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+        gap: clamp(16px, 1.6cqi, 28px);
+        align-self: stretch;
+        color: var(--wire-ink);
+        text-decoration: none;
+    }
+    .home-newswire__article > img, .home-newswire__article-placeholder {
+        display: grid;
+        place-items: center;
+        align-self: center;
+        width: 100%;
+        aspect-ratio: 1.24;
+        max-height: 32rem;
+        object-fit: contain;
+        border-radius: 16px;
+        color: var(--wire-link);
+        background: var(--wire-soft);
+    }
+    .home-newswire__article-placeholder svg { width: 52px; height: 52px; }
+    .home-newswire__article-content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: .55rem 0 1rem;
+        gap: clamp(12px, 1.1cqi, 20px);
+    }
+    .home-newswire__category {
+        padding: .42em .95em;
+        border-radius: 99px;
+        background: #e5f5ea;
+        color: #00582c;
+        font-size: clamp(.72rem, 1cqi, .94rem);
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+    .home-newswire__article-title {
+        font-size: clamp(1.55rem, 2.62cqi, 2.85rem);
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -.04em;
+        text-wrap: balance;
+    }
+    .home-newswire__excerpt { color: var(--wire-text); font-size: clamp(.95rem, 1.28cqi, 1.25rem); line-height: 1.47; font-weight: 500; }
+    .home-newswire__footer { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: auto; width: 100%; }
+    .home-newswire__date, .home-newswire__read { display: inline-flex; align-items: center; gap: .6em; font-size: clamp(.78rem, 1cqi, .98rem); }
+    .home-newswire__date { color: var(--wire-text); font-weight: 500; }
+    .home-newswire__footer svg, .wire-update svg { width: 1.2em; height: 1.2em; flex: none; }
+    .home-newswire__read {
+        border-radius: 99px;
+        color: var(--wire-link);
+        border: 1px solid currentColor;
+        padding: .7em 1.4em;
+        font-weight: 800;
+    }
+    .home-newswire__article:is(:hover,:focus-visible) .home-newswire__read { background: #00572e; color: white; }
+    .wire-updates { border-radius: 18px; background: var(--wire-soft); box-shadow: 0 2px 5px #122d2117; }
+    #wire-updates-title {
+        padding: 1.1em 1.2em .8em;
+        font: 800 clamp(.9rem, 1.15cqi, 1.15rem)/1.3 var(--theme-font-body, sans-serif) !important;
+        color: var(--wire-ink);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .wire-updates__list { position: relative; background: var(--wire-bg); border-radius: 16px; padding: .35rem 1.25cqi; }
+    .wire-updates__list::before { content: ""; position: absolute; left: 1.3rem; top: -1px; width: 52px; height: 2px; background: var(--wire-link); }
+    .wire-update { display: flex; align-items: center; gap: 1cqi; padding: 1cqi 0; color: var(--wire-ink); text-decoration: none; }
+    .wire-update + .wire-update { border-top: 1px solid var(--wire-line); }
+    .wire-update img { width: 36%; aspect-ratio: 16 / 9; object-fit: contain; background: var(--wire-soft); border-radius: 10px; flex: none; }
+    .wire-update strong { display: block; font-size: clamp(.88rem, 1.12cqi, 1.12rem); font-weight: 800; line-height: 1.25; }
+    .wire-update .home-newswire__date { margin-top: .65em; font-size: clamp(.72rem, .92cqi, .9rem); }
+    .wire-update:hover strong { color: var(--wire-link); text-decoration: underline; text-underline-offset: 3px; }
+    .wire-update:focus-visible { outline: 2px solid var(--wire-link); outline-offset: 3px; }
+    @container (max-width: 62rem) {
+        .home-newswire__articles { grid-template-columns: minmax(0, 1fr); }
+        .wire-updates__list { padding: 4px 16px; }
+        .wire-update { gap: 14px; padding: 12px 0; }
+        .wire-update img { width: min(32%, 140px); }
+    }
+    @container (max-width: 39rem) {
+        .home-newswire__article { grid-template-columns: minmax(0, 1fr); }
+        .home-newswire__article-content { padding: 0; }
+        .home-newswire__heading { gap: 8px; padding: 12px; }
+        .home-newswire__title-wrap { gap: 8px; }
+        .home-newswire__article > img { aspect-ratio: auto; max-height: 60vh; }
+    }
+    @container (max-width: 24rem) {
+        .home-newswire__icon { display: none; }
+        .home-newswire__heading h2 { font-size: 19px; }
+    }
+
+    /* Pathway Cards */
+    .home-pathways {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(16px, 2vw, 28px);
+    }
+    .home-pathway {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+        padding: 20px 22px;
+        overflow: hidden;
+        border: 1px solid #dce8e1;
+        border-top: 3px solid #08743c;
+        border-radius: 17px;
+        color: #17241c;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fcf9 100%);
+        text-decoration: none;
+        box-shadow: 0 8px 22px rgba(9, 54, 32, .05);
+        transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .home-pathway--join {
+        border-top-color: #c81e25;
+        background: linear-gradient(135deg, #ffffff 0%, #fff9f9 100%);
+    }
+    .home-pathway:hover {
+        transform: translateY(-3px);
+        border-color: #9cc9aa;
+        box-shadow: 0 14px 28px rgba(9, 54, 32, .1);
+    }
+    .home-pathway--join:hover {
+        border-color: #f1a7aa;
+        box-shadow: 0 14px 28px rgba(200, 30, 37, .1);
+    }
+    .home-pathway__icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        color: #08743c;
+        background: #e8f4ec;
+        transition: transform .2s ease;
+    }
+    .home-pathway--join .home-pathway__icon {
+        color: #c81e25;
+        background: #fdecec;
+    }
+    .home-pathway:hover .home-pathway__icon { transform: scale(1.05); }
+    .home-pathway__icon svg { width: 25px; height: 25px; }
+    .home-pathway__copy { display: flex; min-width: 0; flex-direction: column; }
+    .home-pathway__eyebrow {
+        margin-bottom: 3px;
+        color: #08743c;
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+    .home-pathway--join .home-pathway__eyebrow { color: #c81e25; }
+    .home-pathway__title {
+        color: #10291b;
+        margin-top: 4px;
+        font-size: 21px;
+        font-weight: 750;
+        line-height: 1.25;
+    }
+    .home-pathway__description { margin-top: 4px; color: #5b6961; font-size: 13px; line-height: 1.48; }
+    .home-pathway__arrow {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        margin-left: auto;
+        place-items: center;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        color: #fff;
+        background: #08743c;
+        transition: transform .2s ease, background-color .2s ease;
+    }
+    .home-pathway__arrow svg { width: 17px; height: 17px; }
+    .home-pathway--join .home-pathway__arrow { background: #c81e25; }
+    .home-pathway:hover .home-pathway__arrow { transform: translateX(3px); }
+
+    /* Midnight Theme Support */
+    html[data-theme="midnight"] .home-newswire {
+        --wire-bg: #16221c;
+        --wire-soft: #21382c;
+        --wire-line: #354f40;
+        --wire-ink: #edf7ef;
+        --wire-text: #c0d6ca;
+        --wire-link: #96edb9;
+    }
+    html[data-theme="midnight"] .home-newswire,
+    html[data-theme="midnight"] .home-newswire__article,
+    html[data-theme="midnight"] .home-pathway {
+        background: #16221c;
+        border-color: #2b3f33;
+        color: #edf7ef;
+    }
+    html[data-theme="midnight"] .home-newswire__empty {
+        background: #131e18;
+        border-color: #2b3f33;
+    }
+    html[data-theme="midnight"] .home-newswire__empty-copy .home-newswire__empty-label,
+    html[data-theme="midnight"] .home-newswire__article-title,
+    html[data-theme="midnight"] .home-pathway__title { color: #edf7ef; }
+    html[data-theme="midnight"] .home-newswire__empty-copy p,
+    html[data-theme="midnight"] .home-newswire__excerpt,
+    html[data-theme="midnight"] .home-pathway__description { color: #9cb4a6; }
+
+    .home-newswire__article:focus-visible,
+    .home-newswire__view-all:focus-visible,
+    .home-newswire__empty-cta:focus-visible,
+    .home-newswire__empty-link:focus-visible,
+    .home-pathway:focus-visible { outline: 3px solid #ee2624; outline-offset: 3px; }
+
+    @media (max-width: 860px) {
+        .home-newswire__empty { grid-template-columns: auto minmax(0, 1fr); }
+        .home-newswire__empty-actions { grid-column: 2; }
+    }
+    @media (max-width: 600px) {
+        .home-newswire { border-radius: 15px; }
+        .home-newswire__heading { align-items: center; padding: 15px 16px; }
+        .home-newswire__icon { width: 38px; height: 38px; }
+        .home-newswire__view-all { padding: 7px 10px; font-size: 12px; }
+        .home-newswire__body { padding: 14px; }
+        .home-newswire__empty { grid-template-columns: 1fr; justify-items: start; gap: 12px; padding: 16px; }
+        .home-newswire__empty-actions { grid-column: 1; }
+        .home-pathways { grid-template-columns: 1fr; }
+        .home-pathway { padding: 17px; gap: 13px; }
+        .home-pathway__icon { width: 44px; height: 44px; }
+        .home-pathway__title { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .home-newswire__article,
+        .home-newswire__empty-cta,
+        .home-pathway,
+        .home-pathway__icon,
+        .home-pathway__arrow,
+        .home-newswire__view-all,
+        .home-newswire__view-all svg { transition: none; }
+        .home-newswire__article:hover,
+        .home-newswire__empty-cta:hover,
+        .home-pathway:hover { transform: none; }
+    }
+</style>

@@ -1,0 +1,100 @@
+name: Django quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ukweli_ci
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ukweli_ci
+      DB_USER: postgres
+      DB_PASSWORD: ci
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      REDIS_URL: redis://127.0.0.1:6379/0
+      DEBUG: 'True'
+      ALLOWED_HOSTS: localhost,testserver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: python scripts/release_source.py
+      - run: python -m pip install -c requirements-constraints.txt -r requirements.txt -r requirements-quality.txt
+      - name: Check refactored modules
+        run: |
+          modules="scripts/release_source.py core/views/content_views.py core/home_sections.py core/views/home_views.py aspirants/nomination_fees.py config/preview_settings.py config/preview_urls.py scripts/tunnel.py core/tests/test_preview_media.py scripts/local_recovery_drill.py core/management/commands/verify_private_storage.py core/tests/test_private_storage_probe.py core/views/editorial.py core/storage.py users/storage.py config/admin_ui.py config/cache.py config/database.py core/utils/request.py core/selectors.py core/views/health.py core/tests/test_operations.py users/registration.py users/forms.py users/views.py users/selectors.py scripts/check_production_storage_config.py"
+          python -m ruff check $modules
+          python -m ruff format --check $modules
+          python -m mypy
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py migrate --noinput
+      - run: python manage.py test --noinput
+      - run: node --check templates/sw.js
+      - run: node --check static/js/home.js
+      - run: node --check performance/load.cjs
+      - name: Check production settings
+        env:
+          DEBUG: 'False'
+          SECRET_KEY: ${{ github.run_id }}-ephemeral-ci-only-secret-key-for-production-checks-839542
+          CELERY_TASK_ALWAYS_EAGER: 'False'
+          PRIVATE_MEDIA_BUCKET_NAME: ukweli-ci-private
+          GS_BUCKET_NAME: ukweli-ci-public
+          ALLOWED_HOSTS: localhost,testserver
+          CSRF_TRUSTED_ORIGINS: https://localhost
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Reject unsafe production media bucket configuration
+        run: python scripts/check_production_storage_config.py
+      - name: Process a queued card using disposable local storage
+        env:
+          DEBUG: 'True'
+          SECRET_KEY: ${{ github.run_id }}-ephemeral-ci-only-secret-key-for-worker-checks-839542
+          CELERY_TASK_ALWAYS_EAGER: 'False'
+        run: python manage.py shell < scripts/ci_worker.py
+      - run: docker build -t ukweli-ci .
+      - name: Restore disposable database and documents
+        shell: pwsh
+        run: ./scripts/recovery_drill.ps1 -Image ukweli-ci
+      - name: Check keyboard navigation and accessible names in Chrome
+        run: |
+          npm ci --ignore-scripts
+          docker run -d --rm --name browser-ci -p 127.0.0.1:18967:8080 -e DEBUG=True -e RUN_MIGRATIONS=true -e ALLOWED_HOSTS=127.0.0.1 ukweli-ci
+          trap 'docker stop browser-ci' EXIT
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:18967/ready/
+          docker exec browser-ci python manage.py shell -c "from core.models import County; County.objects.get_or_create(name='Mombasa', defaults={'slug':'mombasa','code':1})"
+          node scripts/browser.cjs
+      - name: Audit installed runtime dependencies
+        run: |
+          docker run --rm --entrypoint pip ukweli-ci freeze > "$RUNNER_TEMP/runtime.txt"
+          python -m venv "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit/bin/python" -m pip install pip-audit==2.10.1
+          "$RUNNER_TEMP/audit/bin/pip-audit" --disable-pip --no-deps -r "$RUNNER_TEMP/runtime.txt"
+          npm audit --omit=dev --audit-level=high
+      - name: Reject local data and credentials in the image
+        run: |
+          docker run --rm --entrypoint sh ukweli-ci -c '
+            test ! -e /app/.env &&
+            test ! -e /app/db.sqlite3 &&
+            test ! -d /app/media &&
+            test ! -d /app/private_media &&
+            test ! -d /app/secrets &&
+            test -z "$(find /app -type f \( -name "*.pem" -o -name "*.key" -o -name "*.sql" -o -name "service-account*.json" \) -print -quit)"
+          '

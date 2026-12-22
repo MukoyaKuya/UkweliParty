@@ -1,92 +1,66 @@
 {% extends 'base.html' %}
-{% load cropping thumbnail cropping_extras %}
+{% load static cropping_extras %}
 
-{% block title %}News & Updates - Roots Party{% endblock %}
+{% block title %}Ukweli Newswire | News & Updates – Ukweli Party{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/newsroom.css' %}?v=6">
+{% endblock %}
 
 {% block content %}
-<div class="mt-8 mb-24 max-w-6xl mx-auto px-4">
-    
-    <!-- Header -->
-    <div class="text-center mb-12">
-        <div class="inline-block bg-roots-black text-white px-6 py-3 font-black text-xl uppercase transform -rotate-2 border-4 border-roots-red rounded-lg shadow-[3px_3px_0px_0px_#E60000] mb-4">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8 inline mr-2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z" />
-            </svg>
-            News & Updates
-        </div>
-        <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-[0.85] mb-4">
-            Party <span class="text-roots-red">News</span>
-        </h1>
-        <p class="text-xl font-bold text-gray-700 max-w-2xl mx-auto">
-            Stay informed with the latest updates from the Roots Party movement.
-        </p>
-    </div>
-
-    <!-- Category Filters -->
-    <div class="flex flex-wrap gap-2 justify-center mb-8">
-        <a href="/news/" class="px-4 py-2 font-bold uppercase text-sm border-4 border-roots-black {% if not current_category %}bg-roots-black text-white{% else %}bg-white hover:bg-gray-100{% endif %} transition-all">
-            All
-        </a>
-        {% for cat_code, cat_label in categories %}
-        <a href="/news/?category={{ cat_code }}" class="px-4 py-2 font-bold uppercase text-sm border-4 border-roots-black {% if current_category == cat_code %}bg-roots-black text-white{% else %}bg-white hover:bg-gray-100{% endif %} transition-all">
-            {{ cat_label }}
-        </a>
+<section class="newsroom" aria-labelledby="newsroom-title">
+    <header class="nr-header">
+        <h1 id="newsroom-title">Ukweli <span>Newswire</span></h1>
+        <form role="search" action="{% url 'blog_list' %}" method="get">
+            {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+            <input type="search" name="q" value="{{ query }}" placeholder="Search news" aria-label="Search news" maxlength="100">
+            <button type="submit" aria-label="Search">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </form>
+    </header>
+    <nav class="nr-tabs" aria-label="News categories">
+        <a href="{% url 'blog_list' %}" {% if not current_category and not query %}aria-current="page"{% endif %}>All news</a>
+        {% for code, label in categories %}
+        <a href="?category={{ code }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if current_category == code %}aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
-    </div>
-
-    {% if posts %}
-    <!-- News Grid -->
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {% for post in posts %}
-        <article class="bg-white border-4 border-roots-black shadow-[8px_8px_0px_0px_#1a1a1a] hover:shadow-[12px_12px_0px_0px_#E60000] transition-all group">
-            {% if post.image %}
-            <div class="aspect-video overflow-hidden border-b-4 border-roots-black relative bg-black">
-                <img src="{% safe_cropped_thumbnail post "cropping" scale=1 %}" alt="{{ post.title }}" loading="lazy" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">
-                {% if post.video_url or post.video_file %}
-                <div class="absolute inset-0 flex items-center justify-center bg-black/30">
-                    <div class="w-12 h-12 bg-roots-red rounded-full flex items-center justify-center border-2 border-white shadow-lg relative z-10">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="white" class="w-6 h-6 ml-1">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" />
-                        </svg>
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-            {% endif %}
-            <div class="p-5 relative">
-                <!-- Sticker -->
-                <div class="absolute -top-3 -right-2 bg-yellow-400 text-roots-black font-black uppercase text-[10px] px-2 py-1 transform rotate-12 border-2 border-roots-black rounded-md shadow-[1px_1px_0px_0px_#000000] z-10">
-                    Official
-                </div>
-                
-                <div class="flex items-center gap-3 mb-3">
-                    <span class="bg-roots-red text-white px-2 py-1 text-xs font-black uppercase">{{ post.get_category_display }}</span>
-                    <span class="text-sm font-bold text-gray-500">{{ post.created_at|date:"M d, Y" }}</span>
-                </div>
-                <h2 class="text-2xl font-black uppercase mb-2 group-hover:text-roots-red transition-colors">{{ post.title }}</h2>
-                <p class="text-gray-700 font-medium mb-4">{{ post.excerpt }}</p>
-                <div class="flex items-center justify-between">
-                    <span class="text-sm font-bold text-gray-500">{{ post.read_time }}</span>
-                    <a href="/news/{{ post.slug }}/" class="font-black uppercase text-sm text-roots-red hover:underline flex items-center gap-1">
-                        Read More
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </article>
-        {% endfor %}
-    </div>
-    {% else %}
-    <!-- Empty State -->
-    <div class="text-center py-16 bg-gray-100 border-4 border-roots-black">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 mx-auto text-gray-400 mb-4">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z" />
-        </svg>
-        <h3 class="text-2xl font-black uppercase mb-2">No News Yet</h3>
-        <p class="text-gray-600 font-bold">Check back soon for party updates and announcements!</p>
+    </nav>
+    {% if query %}
+    <div class="nr-results">
+        <span>{{ posts.paginator.count }} result{{ posts.paginator.count|pluralize }} for “{{ query }}”</span>
+        <a href="{% url 'blog_list' %}{% if current_category %}?category={{ current_category }}{% endif %}">Clear search</a>
     </div>
     {% endif %}
-</div>
+    {% for post in posts %}
+    <article class="nr-story{% if forloop.first and posts.number == 1 and not query %} nr-lead{% endif %}">
+        {% if post.image %}
+        <div class="nr-photo">
+            <img src="{% safe_cropped_thumbnail post 'cropping' %}" alt="" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+        </div>
+        {% endif %}
+        <div class="nr-copy">
+            <div class="nr-meta">
+                <span data-category="{{ post.category }}">{{ post.get_category_display }}</span>
+                <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"j F Y" }}</time>
+                <span>{{ post.read_time }}</span>
+            </div>
+            <h2><a href="{% url 'blog_detail' post.slug %}">{{ post.title }}</a></h2>
+            {% if post.excerpt %}<p>{{ post.excerpt|truncatewords:32 }}</p>{% endif %}
+            <span class="nr-action" aria-hidden="true">
+                {% if post.video_url or post.video_file %}Watch video{% else %}Read article{% endif %}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 12h16m-6-6 6 6-6 6"/>
+                </svg>
+            </span>
+        </div>
+    </article>
+    {% empty %}
+    <div class="nr-empty">
+        <h2>{% if query %}No matching articles{% elif current_category %}No articles in this category yet{% else %}No articles yet{% endif %}</h2>
+        {% if query or current_category %}<a href="{% url 'blog_list' %}">View all news</a>{% endif %}
+    </div>
+    {% endfor %}
+    {% include 'partials/pagination.html' %}
+</section>
 {% endblock %}

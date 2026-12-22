@@ -1,6 +1,7 @@
 import uuid
 from django.conf import settings
 from django.db import models
+from core.storage import private_document_storage
 from django.utils import timezone
 from django.utils.text import slugify
 from django_ckeditor_5.fields import CKEditor5Field
@@ -10,7 +11,7 @@ from .models_monitoring import ErrorEvent, ErrorIssue
 
 class Leader(models.Model):
     name = models.CharField(max_length=100)
-    slug = models.SlugField(unique=True, help_text="URL friendly name, e.g. george-wajackoyah", blank=True)
+    slug = models.SlugField(unique=True, help_text="URL friendly name, e.g. alex-kamau", blank=True)
     role = models.CharField(max_length=100, help_text="e.g. Party Leader, Deputy Party Leader")
     nickname = models.CharField(max_length=100, blank=True, help_text="e.g. The Fifth")
     image = models.ImageField(upload_to='leaders/')
@@ -143,9 +144,24 @@ class GatePass(models.Model):
 
 
 class Resource(models.Model):
+    CATEGORY_CHOICES = [
+        ('party_docs', 'Official Party Documents'),
+        ('financial', 'Financial Reports'),
+        ('aspirants', 'Aspirant Resources'),
+        ('campaign', 'Campaign & Support Materials'),
+        ('branding', 'Party Branding'),
+        ('other', 'Other'),
+    ]
+
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True, help_text="Brief description of the document")
     file = models.FileField(upload_to='resources/')
+    category = models.CharField(
+        max_length=20,
+        choices=CATEGORY_CHOICES,
+        default='other',
+        help_text='Choose the public folder where this file should appear. Use Other for meeting agendas, event programmes, blank forms, press kits, or general reference files.',
+    )
     uploaded_at = models.DateTimeField(auto_now_add=True)
     is_public = models.BooleanField(default=True)
     
@@ -222,7 +238,7 @@ class BlogPost(models.Model):
     ]
     
     title = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True, blank=True)
+    slug = models.SlugField(max_length=70, unique=True, blank=True)
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='news', db_index=True)
     excerpt = models.TextField(max_length=300, help_text="Short summary for list views")
     content = models.TextField(help_text="Full article content (supports markdown)")
@@ -233,9 +249,10 @@ class BlogPost(models.Model):
     cropping = ImageRatioField('image', '800x450', free_crop=True, help_text="Crop for optimal display (default 16:9, but flexible)")
     video_url = models.URLField(blank=True, null=True, help_text="YouTube or Vimeo URL")
     video_file = models.FileField(upload_to='blog/videos/', blank=True, null=True, help_text="Upload video file (MP4, etc.)")
-    author = models.CharField(max_length=100, default="Roots Party Media")
+    author = models.CharField(max_length=100, default="Ukweli Party Media")
     is_featured = models.BooleanField(default=False, help_text="Show on homepage", db_index=True)
     is_published = models.BooleanField(default=True, db_index=True)
+    review_submitted_at = models.DateTimeField(null=True, blank=True, editable=False)
     views = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -250,7 +267,7 @@ class BlogPost(models.Model):
     
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title)
+            self.slug = slugify(self.title)[:self._meta.get_field("slug").max_length].rstrip("-")
         super().save(*args, **kwargs)
         from .cache_utils import invalidate_home_cache, invalidate_content_cache
         invalidate_home_cache()
@@ -324,7 +341,7 @@ class Constituency(models.Model):
     slug = models.SlugField(unique=True, blank=True)
     county = models.ForeignKey(County, on_delete=models.CASCADE, related_name='constituencies')
     description = models.TextField(blank=True, help_text="Overview of the constituency")
-    economic_focus = models.TextField(blank=True, help_text="Local economic priorities and Roots Party agenda")
+    economic_focus = models.TextField(blank=True, help_text="Local economic priorities and Ukweli Party agenda")
     key_priorities = models.TextField(blank=True, help_text="Line-separated constituency priorities")
 
     class Meta:
@@ -434,7 +451,7 @@ class PartyReport(models.Model):
         ('financial_summary', 'Financial Summary'),
     ]
     report_type = models.CharField(max_length=50, choices=REPORT_TYPES)
-    pdf_file = models.FileField(upload_to='reports/', null=True, blank=True)
+    pdf_file = models.FileField(storage=private_document_storage, upload_to='reports/', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
 
@@ -479,14 +496,14 @@ class FloatingImage(models.Model):
 
 
 class Tribe(models.Model):
-    """Model for dynamic Tribe content (Letters from Wajackoyah)"""
+    """Model for dynamic Tribe content (Community letters)"""
     title = models.CharField(max_length=200)
     slug = models.SlugField(unique=True)
     intro = models.TextField(help_text="Short drop-cap introduction")
     content = CKEditor5Field(help_text='Full letter content', config_name='extends')
     image = models.ImageField(upload_to='tribes/', blank=True, null=True, help_text="Featured image for the tribe page")
     cropping = ImageRatioField('image', '800x450', free_crop=True, help_text="Crop for optimal display")
-    color_class = models.CharField(max_length=50, help_text="Tailwind class e.g. text-roots-green")
+    color_class = models.CharField(max_length=50, help_text="Tailwind class e.g. text-brand-green")
     icon = models.TextField(help_text="SVG code for the icon")
     order = models.IntegerField(default=0, help_text="Display order")
     

@@ -1,13 +1,10 @@
-const CACHE_NAME = 'roots-party-v7';
+﻿const CACHE_NAME = 'ukweli-party-v4';
 const OFFLINE_URL = '/offline/';
-// Never served from Cache Storage: these responses carry CSRF tokens that must
-// match the visitor's current cookie, so they must always come from the network.
-const NEVER_CACHE = ['/newsletter-form/', '/subscribe/'];
 const CORE_ASSETS = [
-  '/',
   OFFLINE_URL,
   '/manifest.json',
-  '/static/css/output.css?v=20261205-1',
+  '/static/css/output.css?v=20261214-brand4',
+  '/static/css/themes.css?v=20261214-brand4',
   '/static/fonts/oswald-latin.woff2',
   '/static/fonts/oswald-latin-ext.woff2',
   '/static/vendor/htmx/htmx.min.js',
@@ -34,7 +31,7 @@ self.addEventListener('activate', event => {
     caches.keys()
       .then(cacheNames => Promise.all(
         cacheNames
-          .filter(cacheName => cacheName !== CACHE_NAME)
+          .filter(cacheName => /^(ukweli|roots)[-_]party[-_]/i.test(cacheName) && cacheName !== CACHE_NAME)
           .map(cacheName => caches.delete(cacheName))
       ))
       .then(() => self.clients.claim())
@@ -50,56 +47,12 @@ self.addEventListener('fetch', event => {
   // directly so the service worker's connect-src CSP never blocks them.
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept /media/ uploads/thumbnails or large /static/geojson/ boundaries
-  if (url.pathname.startsWith('/media/') || url.pathname.startsWith('/static/geojson/')) return;
-
-  if (NEVER_CACHE.some(path => url.pathname.startsWith(path))) {
-    event.respondWith(fetch(event.request));
-    return;
-  }
-
+  // Keep personalized HTML, status responses and downloads out of Cache Storage.
   if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
-          return response;
-        })
-        .catch(() => caches.match(event.request)
-          .then(cached => cached || caches.match('/') || caches.match(OFFLINE_URL)))
-    );
+    event.respondWith(fetch(event.request, { cache: 'no-cache' }).catch(() => caches.match(OFFLINE_URL)));
     return;
   }
-
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(event.request).then(cached => {
-        const networkFetch = fetch(event.request)
-          .then(response => {
-            if (response && response.status === 200) {
-              const responseToCache = response.clone();
-              caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
-            }
-            return response;
-          })
-          .catch(() => cached || Response.error());
-
-        return cached || networkFetch;
-      })
-    );
-    return;
+  if (CORE_ASSETS.includes(url.pathname + url.search)) {
+    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
   }
-
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        if (response && (response.ok || response.type === 'opaque')) {
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request).then(cached => cached || Response.error()))
-  );
 });

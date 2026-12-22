@@ -2,8 +2,11 @@ import os
 import sys
 from pathlib import Path
 
-import dj_database_url
 from dotenv import load_dotenv
+
+from .admin_ui import CKEDITOR_5_CONFIGS as CKEDITOR_5_CONFIGS
+from .admin_ui import UNFOLD as UNFOLD
+from .database import database_settings
 
 # Load .env file
 load_dotenv()
@@ -16,8 +19,9 @@ mimetypes.add_type("image/jpeg", ".jfif", True)
 def setup_cloud_logging():
     if os.environ.get('GOOGLE_CLOUD_PROJECT') and not os.environ.get('DEBUG', 'False') == 'True':
         try:
-            import google.cloud.logging
-            client = google.cloud.logging.Client()
+            import importlib
+            cloud_logging = importlib.import_module('google.cloud.logging')
+            client = cloud_logging.Client()
             client.setup_logging()
             print("✅ Google Cloud Logging configured")
         except Exception as e:
@@ -82,7 +86,7 @@ else:
     ]
 
 # Site Base URL (Used for absolute links and embeds)
-SITE_BASE_URL = os.environ.get('SITE_BASE_URL', 'http://127.0.0.1:8080' if DEBUG else 'https://rootsparty.co.ke')
+SITE_BASE_URL = os.environ.get('SITE_BASE_URL', 'http://127.0.0.1:8080' if DEBUG else 'https://ukweliparty.org')
 
 
 # Application definition
@@ -122,10 +126,9 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 10,
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.BasicAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny',
+        'rest_framework.permissions.IsAuthenticated',
     ],
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
     'DEFAULT_THROTTLE_CLASSES': [
@@ -137,13 +140,12 @@ REST_FRAMEWORK = {
         'user': '1000/hour',  # Authenticated users: 1000 requests per hour
     },
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_VERSIONING_CLASS': 'rest_framework.versioning.URLPathVersioning',
 }
 
 # DRF Spectacular Settings (API Documentation)
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Roots Party API',
-    'DESCRIPTION': 'API documentation for the Roots Party of Kenya platform',
+    'TITLE': 'Ukweli Party API',
+    'DESCRIPTION': 'API documentation for the Ukweli Party of Kenya civic platform',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'SCHEMA_PATH_PREFIX': '/api/v[0-9]',
@@ -171,73 +173,41 @@ TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT', '1'))
 RATELIMIT_USE_CACHE = 'default'
 RATELIMIT_ENABLE = True
 
-# Cache Configuration
-if os.environ.get('REDIS_URL'):
-    # Production: Use Redis for high-performance caching
-    CACHES = {
-        'default': {
-            'BACKEND': 'django_redis.cache.RedisCache',
-            'LOCATION': os.environ.get('REDIS_URL'),
-            'OPTIONS': {
-                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-                'CONNECTION_POOL_KWARGS': {
-                    'max_connections': 50,
-                    'retry_on_timeout': True,
-                },
-                'SOCKET_CONNECT_TIMEOUT': 5,
-                'SOCKET_TIMEOUT': 5,
-                'COMPRESSOR': 'django_redis.compressors.zlib.ZlibCompressor',
-                'IGNORE_EXCEPTIONS': True,  # Will not crash if Redis is down
-            },
-            'KEY_PREFIX': 'roots_party',
-            'VERSION': 2,
-            'TIMEOUT': 300,  # Default 5 minutes
-        }
-    }
-    
-    # Use Redis for session storage (faster than DB)
-    SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-    SESSION_CACHE_ALIAS = 'default'
-    
-elif DEBUG:
-    # Development: Use in-memory cache (or Redis if available via docker-compose)
-    CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-            'LOCATION': 'unique-snowflake',
-            'VERSION': 2,
-        }
-    }
-else:
-    # Fallback: Dummy cache (no caching) if Redis unavailable
-    # This is safer than database cache which requires table creation
-    CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
-        }
-    }
+from .cache import cache_settings
 
-# Ratelimit: DummyCache does not support atomic operations required for rate limiting.
-# Disable rate limiting when using DummyCache to avoid misleading behavior.
-if CACHES['default']['BACKEND'] == 'django.core.cache.backends.dummy.DummyCache':
-    RATELIMIT_ENABLE = False
+TESTING = 'test' in sys.argv
+REDIS_URL = os.environ.get('REDIS_URL', '').strip()
+CACHES = cache_settings(REDIS_URL, debug=DEBUG, testing=TESTING)
+# Keep rendered PDF pages separate from rate limits and shared Redis.
+CACHES["pdf_pages"] = {
+    "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    "LOCATION": "pdf-pages",
+    "TIMEOUT": 300,
+    "OPTIONS": {"MAX_ENTRIES": 48},
+}
+# Keep registration ownership durable across cache outages and evictions.
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
 # Celery Configuration
-CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', os.environ.get('REDIS_URL', 'redis://localhost:6379/0'))
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL') or REDIS_URL or 'redis://localhost:6379/0'
 CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', CELERY_BROKER_URL)
+if TESTING:
+    CELERY_BROKER_URL = 'memory://'
+    CELERY_RESULT_BACKEND = 'cache+memory://'
+    CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'Africa/Nairobi'
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60  # 30 minutes
-# Run tasks inline unless a Celery worker is actually deployed. No worker runs on
-# Cloud Run today, so queued tasks (member cards, gate passes, PDFs) would never
-# execute. Set CELERY_TASK_ALWAYS_EAGER=False only once a worker consumes the queue.
+# Development and tests run inline. Production uses the configured worker unless
+# the operator explicitly selects inline execution for a staged rollout.
 CELERY_TASK_ALWAYS_EAGER = (
-    'test' in sys.argv
-    or DEBUG
-    or os.environ.get('CELERY_TASK_ALWAYS_EAGER', 'True') == 'True'
+    TESTING
+    or os.environ.get("CELERY_TASK_ALWAYS_EAGER", str(DEBUG)).lower() == "true"
 )
 
 # Proxy & Security Settings (Critical for Cloud Run + Nginx)
@@ -302,15 +272,16 @@ CONTENT_SECURITY_POLICY = {
             "https://maps.googleapis.com",
         ],
         "frame-src": [
-            SELF,
+            SELF, "https://storage.googleapis.com",
             "https://www.youtube.com",
             "https://www.youtube-nocookie.com",
+            "https://player.vimeo.com",
             "https://www.google.com",         # reCAPTCHA widget
         ],
         "media-src": [SELF, "https://storage.googleapis.com"],
         "worker-src": [SELF],
         "object-src": [NONE],
-        "frame-ancestors": [SELF],
+        "frame-ancestors": [NONE],
         "base-uri": [SELF],
         "form-action": [SELF],
     },
@@ -328,6 +299,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'core.editorial_access.AdminRoleMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     
@@ -342,8 +314,14 @@ TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [BASE_DIR / 'templates'],
-        'APP_DIRS': True,
         'OPTIONS': {
+            'builtins': ['core.templatetags.platform_copy'],
+            'loaders': [
+                ('core.site_copy_loader.Loader', [
+                    'django.template.loaders.filesystem.Loader',
+                    'django.template.loaders.app_directories.Loader',
+                ]),
+            ],
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
@@ -357,45 +335,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-
-# Use DATABASE_URL env var if set (e.g. Cloud Run), otherwise fall back to discrete vars or sqlite
-if os.environ.get('DATABASE_URL'):
-    DATABASES = {
-        'default': dj_database_url.config(conn_max_age=600, ssl_require=True)
-    }
-else:
-    # Use PostgreSQL if configured, else default to SQLite for dev
-    DB_ENGINE = os.environ.get('DB_ENGINE', 'django.db.backends.sqlite3')
-    DB_NAME = os.environ.get('DB_NAME', BASE_DIR / 'db.sqlite3')
-    DB_USER = os.environ.get('DB_USER', '')
-    DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
-    DB_HOST = os.environ.get('DB_HOST', '')
-    DB_PORT = os.environ.get('DB_PORT', '')
-
-    if DB_ENGINE == 'django.db.backends.postgresql':
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.postgresql',
-                'NAME': DB_NAME,
-                'USER': DB_USER,
-                'PASSWORD': DB_PASSWORD,
-                'HOST': DB_HOST,
-                'PORT': DB_PORT,
-            }
-        }
-    else:
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.sqlite3',
-                'NAME': BASE_DIR / 'db.sqlite3',
-            }
-        }
-
-# Persistent connections (e.g., 60s) to reuse DB connections between requests
-# This is crucial for high-concurrency environments to reduce overhead.
-DATABASES['default'].setdefault('CONN_MAX_AGE', 60)
+DATABASES = {'default': database_settings(os.environ, BASE_DIR)}
 
 
 # Password validation
@@ -442,6 +382,8 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+PRIVATE_MEDIA_ROOT = Path(os.environ.get("PRIVATE_MEDIA_ROOT") or BASE_DIR / "private_media")
+PRIVATE_MEDIA_BUCKET_NAME = os.environ.get('PRIVATE_MEDIA_BUCKET_NAME', '')
 
 # STORAGES Configuration (Django 4.2+)
 STORAGES = {
@@ -464,7 +406,7 @@ if DEBUG:
 WHITENOISE_COMPRESS_OFFLINE = True  # Pre-compress static files
 WHITENOISE_COMPRESS_OFFLINE_MANIFEST = "staticfiles.json"
 WHITENOISE_USE_FINDERS = DEBUG  # Only use finders in development
-WHITENOISE_MAX_AGE = 31536000  # 1 year cache for static files (immutable)
+WHITENOISE_MAX_AGE = 300  # Unhashed paths may change between releases.
 WHITENOISE_ALLOW_ALL_ORIGINS = False  # Security: only allow same-origin
 WHITENOISE_SKIP_COMPRESS_EXTENSIONS = ('jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', 'tgz', 'bz2', 'tbz', 'xz', 'br', 'swf', 'flv', 'woff', 'woff2')
 WHITENOISE_ADD_HEADERS_FUNCTION = None  # Use default headers
@@ -472,6 +414,13 @@ WHITENOISE_ADD_HEADERS_FUNCTION = None  # Use default headers
 
 # Persistent Storage (Google Cloud Storage) for production
 GS_BUCKET_NAME = os.environ.get('GS_BUCKET_NAME')
+if not DEBUG and (not GS_BUCKET_NAME or not PRIVATE_MEDIA_BUCKET_NAME):
+    raise ValueError('Production requires separate public and private media buckets')
+if GS_BUCKET_NAME and PRIVATE_MEDIA_BUCKET_NAME == GS_BUCKET_NAME:
+    raise ValueError('PRIVATE_MEDIA_BUCKET_NAME must differ from GS_BUCKET_NAME')
+if not DEBUG and not TESTING and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+    raise ValueError("Production requires PostgreSQL")
+
 if GS_BUCKET_NAME:
     STORAGES["default"]["BACKEND"] = "storages.backends.gcloud.GoogleCloudStorage"
     GS_DEFAULT_ACL = None  # Use bucket policy
@@ -484,8 +433,8 @@ if GS_BUCKET_NAME:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Allow embedding in frames (required for PDF viewer)
-X_FRAME_OPTIONS = 'SAMEORIGIN'
+# The PDF viewer loads media directly. Application pages cannot be framed.
+X_FRAME_OPTIONS = 'DENY'
 
 # Email Configuration
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
@@ -494,8 +443,8 @@ EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Roots Party <info@rootsparty.co.ke>')
-CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'info@rootsparty.co.ke')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Ukweli Party <info@ukweliparty.org>')
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'info@ukweliparty.org')
 
 # Location APIs
 GOOGLE_MAPS_API_KEY = os.environ.get('GOOGLE_MAPS_API_KEY', '')
@@ -517,295 +466,3 @@ if SENTRY_DSN:
         send_default_pii=False,
         traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0')),
     )
-
-# Unfold Admin Configuration
-from django.urls import reverse_lazy
-from django.templatetags.static import static
-
-UNFOLD = {
-    "SITE_TITLE": "ROOTS PARTY",
-    "SITE_HEADER": "ROOTS PARTY",
-    "SITE_URL": "/",
-    "DASHBOARD_CALLBACK": "core.views.dashboard_callback",
-    
-    # Site Logo
-    "SITE_LOGO": lambda request: static("images/roots_party_logo.png"),
-    
-    # Theme: Roots Red/Black/White
-    "COLORS": {
-        "primary": {
-            "50": "254 242 242",
-            "100": "254 226 226",
-            "200": "254 202 202",
-            "300": "252 165 165",
-            "400": "248 113 113",
-            "500": "239 68 68",    # Base Red
-            "600": "220 38 38",
-            "700": "185 28 28",
-            "800": "153 27 27",
-            "900": "127 29 29",
-            "950": "69 10 10",
-        },
-    },
-    
-    "THEME": "dark",
-    
-    # Custom CSS
-    "STYLES": [
-        lambda request: static("css/admin_custom.css"),
-    ],
-    
-    "SIDEBAR": {
-        "show_search": True,
-        "show_all_applications": False,
-        "navigation": [
-            {
-                "title": "Navigation",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "Dashboard",
-                        "icon": "dashboard",
-                        "link": reverse_lazy("admin:index"),
-                    },
-                    {
-                        "title": "View Site",
-                        "icon": "public",
-                        "link": "/",
-                        "new_tab": True,
-                    },
-                    {
-                        "title": "Analytics",
-                        "icon": "analytics",
-                        "link": "/analytics/",
-                    },
-                    {
-                        "title": "MasterCheck",
-                        "icon": "bug_report",
-                        "link": "/mastercheck/",
-                    },
-                ],
-            },
-            {
-                "title": "Content Management",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "Blog Posts",
-                        "icon": "article",
-                        "link": reverse_lazy("admin:core_blogpost_changelist"),
-                    },
-                    {
-                        "title": "Page Content",
-                        "icon": "description",
-                        "link": reverse_lazy("admin:core_pagecontent_changelist"),
-                    },
-                    {
-                        "title": "Gallery",
-                        "icon": "collections",
-                        "link": reverse_lazy("admin:core_gallerypost_changelist"),
-                    },
-                    {
-                        "title": "Manifesto",
-                        "icon": "menu_book",
-                        "link": reverse_lazy("admin:core_manifestoitem_changelist"),
-                    },
-                    {
-                        "title": "Home Videos",
-                        "icon": "videocam",
-                        "link": reverse_lazy("admin:core_homevideo_changelist"),
-                    },
-                     {
-                        "title": "Carousel Images",
-                        "icon": "view_carousel",
-                        "link": reverse_lazy("admin:core_carouselimage_changelist"),
-                    },
-                    {
-                        "title": "Floating Images",
-                        "icon": "image",
-                        "link": reverse_lazy("admin:core_floatingimage_changelist"),
-                    },
-                ],
-            },
-            {
-                "title": "People & Party",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "Leaders",
-                        "icon": "groups",
-                        "link": reverse_lazy("admin:core_leader_changelist"),
-                    },
-                     {
-                        "title": "Leadership Roles",
-                        "icon": "badge",
-                        "link": reverse_lazy("admin:aspirants_leadershiprole_changelist"),
-                    },
-                    {
-                        "title": "Aspirants",
-                        "icon": "person_search",
-                        "link": reverse_lazy("admin:aspirants_aspirant_changelist"),
-                    },
-                    {
-                        "title": "Aspirant Applications",
-                        "icon": "how_to_reg",
-                        "link": reverse_lazy("admin:aspirants_aspirantregistration_changelist"),
-                    },
-                    {
-                        "title": "Members",
-                        "icon": "person",
-                        "link": reverse_lazy("admin:users_member_changelist"),
-                    },
-                    {
-                        "title": "Coordinators (Applicants)",
-                        "icon": "assignment_ind",
-                        "link": reverse_lazy("admin:users_coordinatorapplicant_changelist"),
-                    },
-                    {
-                        "title": "Constituencies",
-                        "icon": "map",
-                        "link": reverse_lazy("admin:core_constituency_changelist"),
-                    },
-                    {
-                        "title": "Counties",
-                        "icon": "location_on",
-                        "link": reverse_lazy("admin:core_county_changelist"),
-                    },
-                ],
-            },
-             {
-                "title": "Operations & Commerce",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "Events",
-                        "icon": "event",
-                        "link": reverse_lazy("admin:core_event_changelist"),
-                    },
-                    {
-                        "title": "Gate Passes",
-                        "icon": "qr_code",
-                        "link": reverse_lazy("admin:core_gatepass_changelist"),
-                    },
-                    {
-                        "title": "Vendors",
-                        "icon": "store",
-                        "link": reverse_lazy("admin:commerce_vendor_changelist"),
-                    },
-                    {
-                        "title": "Vendor Applications",
-                        "icon": "how_to_reg",
-                        "link": reverse_lazy("admin:commerce_vendorapplication_changelist"),
-                    },
-                    {
-                        "title": "Vendor Reports",
-                        "icon": "report",
-                        "link": reverse_lazy("admin:commerce_vendorreport_changelist"),
-                    },
-                    {
-                        "title": "Products",
-                        "icon": "shopping_bag",
-                        "link": reverse_lazy("admin:commerce_product_changelist"),
-                    },
-                    {
-                         "title": "Donations",
-                         "icon": "paid",
-                         "link": reverse_lazy("admin:finance_donation_changelist"),
-                    },
-                ],
-            },
-            {
-                "title": "System & Settings",
-                "separator": True,
-                "items": [
-                    {
-                        "title": "Site Settings & Logo",
-                        "icon": "settings",
-                        "link": reverse_lazy("admin:core_sitesettings_change", args=[1]),
-                    },
-                    {
-                        "title": "Users & Groups",
-                        "icon": "settings_accessibility",
-                        "link": reverse_lazy("admin:auth_user_changelist"),
-                    },
-                     {
-                        "title": "Contact Messages",
-                        "icon": "mail",
-                        "link": reverse_lazy("admin:core_contactmessage_changelist"),
-                    },
-                    {
-                        "title": "Newsletter Subscribers",
-                        "icon": "forward_to_inbox",
-                        "link": reverse_lazy("admin:core_newslettersubscriber_changelist"),
-                    },
-                    {
-                        "title": "Resources (Docs)",
-                        "icon": "folder",
-                        "link": reverse_lazy("admin:core_resource_changelist"),
-                    },
-                ],
-            },
-        ],
-    },
-}
-
-# CKEditor 5 Configuration
-CKEDITOR_5_CONFIGS = {
-    'default': {
-        'toolbar': ['heading', '|', 'bold', 'italic', 'link',
-                   'bulletedList', 'numberedList', 'blockQuote', 'imageUpload', ],
-    },
-    'extends': {
-        'blockToolbar': [
-            'paragraph', 'heading1', 'heading2', 'heading3',
-            '|',
-            'bulletedList', 'numberedList',
-            '|',
-            'blockQuote',
-        ],
-        'toolbar': ['heading', '|', 'outdent', 'indent', '|', 'bold', 'italic', 'link', 'underline', 'strikethrough',
-        'code', 'subscript', 'superscript', 'highlight', '|', 'codeBlock', 'sourceEditing', 'insertImage',
-                    'bulletedList', 'numberedList', 'todoList', '|',  'blockQuote', 'imageUpload', '|',
-                    'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', 'mediaEmbed', 'removeFormat',
-                    'insertTable',],
-        'image': {
-            'toolbar': ['imageTextAlternative', '|', 'imageStyle:alignLeft',
-                        'imageStyle:alignCenter', 'imageStyle:alignRight', 'imageStyle:full', 'imageStyle:side',
-                        '|'],
-            'styles': [
-                'full',
-                'side',
-                'alignLeft',
-                'alignCenter',
-                'alignRight',
-            ]
-        },
-        'table': {
-            'contentToolbar': ['tableColumn', 'tableRow', 'mergeTableCells',
-                               'tableProperties', 'tableCellProperties'],
-            'tableProperties': {
-                'borderColors': 'hsl(0, 0%, 0%)',
-                'backgroundColors': 'hsl(0, 0%, 0%)',
-            },
-            'tableCellProperties': {
-                'borderColors': 'hsl(0, 0%, 0%)',
-                'backgroundColors': 'hsl(0, 0%, 0%)',
-            }
-        },
-        'heading': {
-            'options': [
-                {'model': 'paragraph', 'title': 'Paragraph', 'class': 'ck-heading_paragraph'},
-                {'model': 'heading1', 'view': 'h1', 'title': 'Heading 1', 'class': 'ck-heading_heading1'},
-                {'model': 'heading2', 'view': 'h2', 'title': 'Heading 2', 'class': 'ck-heading_heading2'},
-                {'model': 'heading3', 'view': 'h3', 'title': 'Heading 3', 'class': 'ck-heading_heading3'}
-            ]
-        }
-    },
-    'list': {
-        'properties': {
-            'styles': 'true',
-            'startIndex': 'true',
-            'reversed': 'true',
-        }
-    }
-}

@@ -1,713 +1,682 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Aspirant Registration - Ukweli Party{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
 <style>
-    .img-container img {
-        display: block;
-        max-width: 100%;
-    }
+    .img-container img { display: block; max-width: 100%; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-5xl mx-auto">
-        <!-- Header -->
-        <div class="text-center mb-8">
-            <span class="inline-block bg-roots-red text-white px-4 py-1 text-sm font-black uppercase tracking-wider mb-3">2027 Elections</span>
-            <h1 class="text-3xl md:text-4xl font-black uppercase text-roots-black mb-3 tracking-tight">
-                KARIBU BOMA
-            </h1>
-            <p class="text-base text-gray-600 font-medium max-w-xl mx-auto">
-                Register to contest for a leadership position under Roots Party of Kenya
-            </p>
-        </div>
+<div class="ukweli-join-page ukweli-aspirant-page">
+    {% include 'aspirants/partials/nomination_fee_notice.html' %}
+    <div class="ukweli-join-shell">
 
-        <!-- Progress Steps -->
-        <div class="flex justify-center mb-8">
-            <div class="flex items-center">
-                <div class="flex items-center">
-                    <div class="w-8 h-8 rounded-full bg-roots-red text-white flex items-center justify-center font-black text-sm border-2 border-roots-black">1</div>
-                    <span class="ml-2 font-bold text-xs hidden sm:block">Registration</span>
+        <!-- Left Rail -->
+        <aside class="ukweli-join-rail">
+            <div class="ukweli-rail-top">
+                <div class="ukweli-rail-eyebrow">
+                    <span class="ukweli-rail-dot" aria-hidden="true"></span>
+                    <span>2027 ELECTIONS &bull; KARIBU BOMA</span>
                 </div>
-                <div class="w-10 h-0.5 bg-gray-300 mx-2"></div>
-                <div class="flex items-center">
-                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-black text-sm border-2 border-gray-300">2</div>
-                    <span class="ml-2 font-bold text-xs text-gray-400 hidden sm:block">Verification</span>
-                </div>
-                <div class="w-10 h-0.5 bg-gray-300 mx-2"></div>
-                <div class="flex items-center">
-                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-black text-sm border-2 border-gray-300">3</div>
-                    <span class="ml-2 font-bold text-xs text-gray-400 hidden sm:block">Payment</span>
-                </div>
+                <h1 class="ukweli-rail-title">
+                    Aspirant <span>Registration</span>
+                </h1>
+                <p class="ukweli-rail-sub">
+                    Contest for a leadership seat under the Ukweli Party of Kenya.
+                </p>
+
+                <nav class="ukweli-stepper" aria-label="Registration steps">
+                    <button type="button" class="ukweli-step-btn is-active" data-step-target="1">
+                        <span class="ukweli-step-circle">1</span>
+                        <span class="ukweli-step-meta">
+                            <strong>Personal Details</strong>
+                            <small>ID, contacts &amp; photo</small>
+                        </span>
+                    </button>
+                    <button type="button" class="ukweli-step-btn" data-step-target="2">
+                        <span class="ukweli-step-circle">2</span>
+                        <span class="ukweli-step-meta">
+                            <strong>Seat &amp; Jurisdiction</strong>
+                            <small>Position &amp; location</small>
+                        </span>
+                    </button>
+                    <button type="button" class="ukweli-step-btn" data-step-target="3">
+                        <span class="ukweli-step-circle">3</span>
+                        <span class="ukweli-step-meta">
+                            <strong>Background &amp; Declaration</strong>
+                            <small>Status, terms &amp; payment</small>
+                        </span>
+                    </button>
+                </nav>
             </div>
-        </div>
 
-        <!-- Form Container -->
-        <div class="bg-white border-4 border-roots-black shadow-[6px_6px_0px_0px_#1a1a1a]">
-            <div class="p-6 md:p-8">
-                <form method="post" enctype="multipart/form-data" class="space-y-8">
-                    {% csrf_token %}
-                    
-                    <!-- Honeypot field for spam prevention - hidden from real users -->
-                    <div style="position: absolute; left: -9999px;" aria-hidden="true">
-                        {{ form.website }}
-                    </div>
-                    
-                    <!-- Section 1: Personal Information -->
-                    <section>
-                        <div class="border-l-4 border-roots-red pl-4 mb-4">
-                            <h2 class="text-lg font-black uppercase text-roots-black">Personal Information</h2>
-                            <p class="text-xs text-gray-500">Enter your details as they appear on your national ID</p>
-                        </div>
-                        
-                        <div class="grid md:grid-cols-3 gap-4">
-                            <div class="space-y-1">
-                                <label class="block font-bold text-sm text-gray-700">
-                                    National ID Number <span class="text-roots-red">*</span>
-                                </label>
-                                {{ form.id_number }}
-                                <div id="id-error-ajax"></div>
-                                {% if form.id_number.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.id_number.errors.0 }}</p>
-                                {% endif %}
-                            </div>
-                            <div class="space-y-1">
-                                <label class="block font-bold text-sm text-gray-700">
-                                    Last Name <span class="text-roots-red">*</span>
-                                </label>
-                                {{ form.surname }}
-                                {% if form.surname.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.surname.errors.0 }}</p>
-                                {% endif %}
-                            </div>
-                            <div class="space-y-1">
-                                <label class="block font-bold text-sm text-gray-700">
-                                    Other Names <span class="text-roots-red">*</span>
-                                </label>
-                                {{ form.other_names }}
-                                {% if form.other_names.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.other_names.errors.0 }}</p>
-                                {% endif %}
-                            </div>
-                            <div class="space-y-1">
-                                <label class="block font-bold text-sm text-gray-700">
-                                    Phone Number <span class="text-roots-red">*</span>
-                                </label>
-                                {{ form.phone_number }}
-                                {% if form.phone_number.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.phone_number.errors.0 }}</p>
-                                {% endif %}
-                            </div>
-                            <div class="space-y-1">
-                                <label class="block font-bold text-sm text-gray-700">
-                                    Date of Birth <span class="text-roots-red">*</span>
-                                </label>
-                                {{ form.date_of_birth }}
-                                {% if form.date_of_birth.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.date_of_birth.errors.0 }}</p>
-                                {% endif %}
-                            </div>
-                            <div class="space-y-1">
-                                <label class="block font-bold text-sm text-gray-700">
-                                    Email <span class="text-gray-400 font-normal text-xs">(Optional)</span>
-                                </label>
-                                {{ form.email }}
-                                {% if form.email.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.email.errors.0 }}</p>
-                                {% endif %}
-                            </div>
-                            
-                            <!-- Photo Upload -->
-                            <div class="space-y-1 md:col-span-3">
-                                <label class="block font-bold text-sm text-gray-700">
-                                    Passport Photo <span class="text-roots-red">*</span> <span class="text-gray-400 font-normal text-xs">(Max 2MB, JPG/PNG)</span>
-                                </label>
-                                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md hover:border-roots-black transition-colors bg-gray-50">
-                                    <div class="space-y-1 text-center">
-                                        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
-                                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
-                                        <div class="flex text-sm text-gray-600 justify-center">
-                                            <label for="id_photo" class="relative cursor-pointer bg-white rounded-md font-bold text-roots-red hover:text-roots-black focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-roots-red">
-                                                <span>Upload a file</span>
+            <div class="ukweli-rail-orpp">
+                <div class="ukweli-rail-orpp-head">
+                    <span class="ukweli-directive-tag">NEED HELP?</span>
+                    <span class="ukweli-rail-ussd">Check status: <strong>*509#</strong></span>
+                </div>
+                <a href="https://wa.me/254717157165" target="_blank" rel="noopener noreferrer" class="ukweli-rail-orpp-btn">
+                    <span>WhatsApp 0717 157165</span>
+                </a>
+                <a href="mailto:info@ukweliparty.org" class="ukweli-asp-mail">info@ukweliparty.org</a>
+            </div>
+        </aside>
 
-                                            </label>
-                                            <p class="pl-1">or drag and drop</p>
-                                        </div>
-                                        <p class="text-xs text-gray-500">PNG, JPG, JPEG up to 2MB</p>
-                                    </div>
-                                    <div id="image-preview-container" class="hidden text-center">
-                                        <img id="image-preview" src="" alt="Preview" class="mx-auto h-32 w-32 object-cover rounded-md border-2 border-roots-black mb-2">
-                                        <p class="text-sm text-green-600 font-bold">Image Cropped & Ready!</p>
-                                        <button type="button" id="btn-change-photo" class="text-xs text-roots-red underline mt-1">Change Photo</button>
-                                    </div>
-                                </div>
-                                <input type="file" name="photo" accept="image/*" class="sr-only" id="id_photo">
-                                {% if form.photo.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.photo.errors.0 }}</p>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </section>
+        <!-- Right Workspace -->
+        <div class="ukweli-join-workspace">
+            <div class="ukweli-progress-track" aria-hidden="true">
+                <div id="ukweli-step-progress" class="ukweli-progress-fill" style="width: 33.33%;"></div>
+            </div>
 
-                    <!-- Section 2: Position Selection -->
-                    <section>
-                        <div class="border-l-4 border-roots-red pl-4 mb-4">
-                            <h2 class="text-lg font-black uppercase text-roots-black">Position of Interest</h2>
-                            <p class="text-xs text-gray-500">Select the elective seat you wish to contest</p>
-                        </div>
-                        
-                        <!-- National Positions -->
-                        <div class="mb-5">
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-8 h-0.5 bg-roots-red"></span>
-                                <p class="text-xs font-bold uppercase text-roots-black tracking-wider">National & County Seats</p>
-                            </div>
-                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                <label class="cursor-pointer group">
-                                    <input type="radio" name="position" value="governor" class="peer hidden" {% if form.position.value == 'governor' %}checked{% endif %}>
-                                    <div class="peer-checked:bg-roots-black peer-checked:text-white peer-checked:border-roots-black peer-checked:shadow-lg bg-white border-2 border-gray-200 rounded-lg p-4 text-center hover:border-roots-black hover:shadow-md transition-all duration-200 h-full flex flex-col justify-center group-hover:scale-[1.02]">
-                                        <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-gray-100 peer-checked:bg-white/20 flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-roots-red peer-checked:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                        </div>
-                                        <p class="font-black text-sm uppercase peer-checked:text-white">Governor</p>
-                                        <p class="font-bold text-lg mt-1 text-roots-red peer-checked:text-white">KES 10,000</p>
-                                    </div>
-                                </label>
-                                
-                                <label class="cursor-pointer group">
-                                    <input type="radio" name="position" value="senator" class="peer hidden" {% if form.position.value == 'senator' %}checked{% endif %}>
-                                    <div class="peer-checked:bg-roots-black peer-checked:text-white peer-checked:border-roots-black peer-checked:shadow-lg bg-white border-2 border-gray-200 rounded-lg p-4 text-center hover:border-roots-black hover:shadow-md transition-all duration-200 h-full flex flex-col justify-center group-hover:scale-[1.02]">
-                                        <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-gray-100 peer-checked:bg-white/20 flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-roots-red peer-checked:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-                                        </div>
-                                        <p class="font-black text-sm uppercase peer-checked:text-white">Senator</p>
-                                        <p class="font-bold text-lg mt-1 text-roots-red peer-checked:text-white">KES 5,000</p>
-                                    </div>
-                                </label>
-                                
-                                <label class="cursor-pointer group">
-                                    <input type="radio" name="position" value="woman_rep" class="peer hidden" {% if form.position.value == 'woman_rep' %}checked{% endif %}>
-                                    <div class="peer-checked:bg-roots-black peer-checked:text-white peer-checked:border-roots-black peer-checked:shadow-lg bg-white border-2 border-gray-200 rounded-lg p-4 text-center hover:border-roots-black hover:shadow-md transition-all duration-200 h-full flex flex-col justify-center group-hover:scale-[1.02]">
-                                        <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-gray-100 peer-checked:bg-white/20 flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-roots-red peer-checked:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                                        </div>
-                                        <p class="font-black text-xs uppercase leading-tight peer-checked:text-white">Woman Rep</p>
-                                        <p class="font-bold text-lg mt-1 text-roots-red peer-checked:text-white">KES 5,000</p>
-                                    </div>
-                                </label>
-                                
-                                <label class="cursor-pointer group">
-                                    <input type="radio" name="position" value="mp" class="peer hidden" {% if form.position.value == 'mp' %}checked{% endif %}>
-                                    <div class="peer-checked:bg-roots-black peer-checked:text-white peer-checked:border-roots-black peer-checked:shadow-lg bg-white border-2 border-gray-200 rounded-lg p-4 text-center hover:border-roots-black hover:shadow-md transition-all duration-200 h-full flex flex-col justify-center group-hover:scale-[1.02]">
-                                        <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-gray-100 peer-checked:bg-white/20 flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-roots-red peer-checked:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                        </div>
-                                        <p class="font-black text-xs uppercase leading-tight peer-checked:text-white">MP</p>
-                                        <p class="font-bold text-lg mt-1 text-roots-red peer-checked:text-white">KES 5,000</p>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-                        
-                        <!-- Ward Positions -->
+            <form id="ukweli-asp-form" method="post" enctype="multipart/form-data" class="ukweli-wizard-form ukweli-asp-form">
+                {% csrf_token %}
+
+                <!-- Honeypot -->
+                <div style="position: absolute; left: -9999px;" aria-hidden="true">
+                    {{ form.website }}
+                </div>
+
+                <!-- STEP 1: Personal Details -->
+                <div class="ukweli-step-pane is-active" data-step="1">
+                    <div class="ukweli-pane-head">
                         <div>
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-8 h-0.5 bg-gray-400"></span>
-                                <p class="text-xs font-bold uppercase text-gray-500 tracking-wider">Ward Level</p>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <label class="cursor-pointer group">
-                                    <input type="radio" name="position" value="mca" class="peer hidden" {% if form.position.value == 'mca' %}checked{% endif %}>
-                                    <div class="peer-checked:bg-roots-black peer-checked:text-white peer-checked:border-roots-black peer-checked:shadow-lg bg-white border-2 border-gray-200 rounded-lg p-4 hover:border-roots-black hover:shadow-md transition-all duration-200 group-hover:scale-[1.01] flex items-center gap-4">
-                                        <div class="w-12 h-12 rounded-full bg-gray-100 peer-checked:bg-white/20 flex items-center justify-center flex-shrink-0">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500 peer-checked:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        </div>
-                                        <div class="flex-1">
-                                            <p class="font-black text-sm uppercase peer-checked:text-white">Member of County Assembly</p>
-                                            <p class="text-xs text-gray-500 peer-checked:text-white/80">MCA - Ward Representative</p>
-                                        </div>
-                                        <div class="text-right">
-                                            <p class="font-bold text-xl text-roots-red peer-checked:text-white">KES 2,000</p>
-                                        </div>
-                                    </div>
-                                </label>
-                            </div>
+                            <span class="ukweli-pane-kicker">STEP 1 OF 3</span>
+                            <h2 class="ukweli-pane-title">Personal Details</h2>
                         </div>
-                        
-                        {% if form.position.errors %}
-                        <p class="text-roots-red text-xs font-medium mt-3">{{ form.position.errors.0 }}</p>
-                        {% endif %}
-                    <!-- Section 3: Target Jurisdiction -->
-                    <section id="section-jurisdiction" class="hidden">
-                        <div class="border-l-4 border-roots-red pl-4 mb-4">
-                            <h2 class="text-lg font-black uppercase text-roots-black">Target Jurisdiction</h2>
-                            <p class="text-xs text-gray-500">Where are you vying?</p>
+                        <span class="ukweli-pane-req"><span class="req">*</span> As on National ID</span>
+                    </div>
+
+                    <div class="ukweli-form-grid-3">
+                        <div class="ukweli-field">
+                            <label for="{{ form.id_number.id_for_label }}" class="ukweli-label">National ID <span class="req">*</span></label>
+                            {{ form.id_number }}
+                            <div id="id-error-ajax" class="ukweli-field-error"></div>
+                            <div class="ukweli-field-error">{{ form.id_number.errors.0|default:'' }}</div>
                         </div>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 p-6 border-2 border-gray-200 rounded-lg">
-                            <!-- County -->
-                            <div id="wrapper-county" class="hidden">
-                                <label class="block font-bold text-sm text-gray-700 mb-1">County <span class="text-roots-red">*</span></label>
-                                <select name="county" id="field-county" onchange="fetchConstituencies(this.value)" class="w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors bg-white appearance-none cursor-pointer">
+                        <div class="ukweli-field">
+                            <label for="{{ form.surname.id_for_label }}" class="ukweli-label">Last Name <span class="req">*</span></label>
+                            {{ form.surname }}
+                            <div class="ukweli-field-error">{{ form.surname.errors.0|default:'' }}</div>
+                        </div>
+                        <div class="ukweli-field">
+                            <label for="{{ form.other_names.id_for_label }}" class="ukweli-label">Other Names <span class="req">*</span></label>
+                            {{ form.other_names }}
+                            <div class="ukweli-field-error">{{ form.other_names.errors.0|default:'' }}</div>
+                        </div>
+                        <div class="ukweli-field">
+                            <label for="{{ form.phone_number.id_for_label }}" class="ukweli-label">Phone Number <span class="req">*</span></label>
+                            {{ form.phone_number }}
+                            <div class="ukweli-field-error">{{ form.phone_number.errors.0|default:'' }}</div>
+                        </div>
+                        <div class="ukweli-field">
+                            <label class="ukweli-label">Date of Birth <span class="req">*</span></label>
+                            <input type="hidden" id="id_dob" name="date_of_birth" value="{% if form.date_of_birth.value %}{{ form.date_of_birth.value|date:'Y-m-d'|default:form.date_of_birth.value }}{% endif %}">
+                            <div class="ukweli-dob-picker" id="ukweli-dob-picker">
+                                <div class="ukweli-dob-group" role="group" aria-label="Date of Birth">
+                                    <button type="button" id="dob_day_btn" class="ukweli-input ukweli-dob-trigger" aria-haspopup="listbox" aria-expanded="false">
+                                        <span class="ukweli-dob-val is-placeholder">Day</span>
+                                        <svg class="ukweli-dob-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </button>
+                                    <button type="button" id="dob_month_btn" class="ukweli-input ukweli-dob-trigger" aria-haspopup="listbox" aria-expanded="false">
+                                        <span class="ukweli-dob-val is-placeholder">Month</span>
+                                        <svg class="ukweli-dob-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </button>
+                                    <button type="button" id="dob_year_btn" class="ukweli-input ukweli-dob-trigger" aria-haspopup="listbox" aria-expanded="false">
+                                        <span class="ukweli-dob-val is-placeholder">Year</span>
+                                        <svg class="ukweli-dob-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </button>
+                                </div>
+                                <div id="dob_pop_day" class="ukweli-dob-popover is-day" role="listbox" aria-label="Select day"></div>
+                                <div id="dob_pop_month" class="ukweli-dob-popover is-month" role="listbox" aria-label="Select month"></div>
+                                <div id="dob_pop_year" class="ukweli-dob-popover is-year" role="listbox" aria-label="Select year"></div>
+                            </div>
+                            <div id="dob-error" class="ukweli-field-error">{{ form.date_of_birth.errors.0|default:'' }}</div>
+                        </div>
+                        <div class="ukweli-field">
+                            <label for="{{ form.email.id_for_label }}" class="ukweli-label">Email <small class="ukweli-opt">(Optional)</small></label>
+                            {{ form.email }}
+                            <div class="ukweli-field-error">{{ form.email.errors.0|default:'' }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Compact Photo Uploader -->
+                    <div class="ukweli-photo-row">
+                        <div id="photo-thumb" class="ukweli-photo-thumb">
+                            <img id="image-preview" src="" alt="Passport photo preview" class="hidden">
+                            <svg id="photo-placeholder-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                            </svg>
+                        </div>
+                        <div class="ukweli-photo-meta">
+                            <strong>Passport Photo <span class="req">*</span></strong>
+                            <small id="photo-status">JPG or PNG, max 2MB &bull; Cropped to a square</small>
+                            <div class="ukweli-field-error">{{ form.photo.errors.0|default:'' }}</div>
+                        </div>
+                        <label for="id_photo" class="ukweli-photo-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+                            </svg>
+                            <span id="photo-btn-label">Upload Photo</span>
+                        </label>
+                        <input type="file" name="photo" accept="image/*" class="sr-only" id="id_photo">
+                    </div>
+
+                    <div class="ukweli-pane-actions is-end">
+                        <button type="button" class="ukweli-wizard-next" data-next-step="2">
+                            <span>Next: Seat &amp; Jurisdiction</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Seat & Jurisdiction -->
+                <div class="ukweli-step-pane" data-step="2">
+                    <div class="ukweli-pane-head">
+                        <div>
+                            <span class="ukweli-pane-kicker">STEP 2 OF 3</span>
+                            <h2 class="ukweli-pane-title">Seat &amp; Jurisdiction</h2>
+                        </div>
+                        <span class="ukweli-pane-req">Nomination fee shown per seat</span>
+                    </div>
+
+                    <div class="ukweli-seat-grid" role="radiogroup" aria-label="Position of interest">
+                        <label class="ukweli-seat-option">
+                            <input type="radio" name="position" value="president" class="sr-only" required {% if form.position.value == 'president' %}checked{% endif %}>
+                            <span class="ukweli-seat-card">
+                                <span class="ukweli-seat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V3m0 1c5-4 9 4 15 0v11c-6 4-10-4-15 0" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="ukweli-seat-name">President</span>
+                                <span class="ukweli-seat-fee">{{ nomination_fees.president }}</span>
+                            </span>
+                        </label>
+                        <label class="ukweli-seat-option">
+                            <input type="radio" name="position" value="governor" class="sr-only" required {% if form.position.value == 'governor' %}checked{% endif %}>
+                            <span class="ukweli-seat-card">
+                                <span class="ukweli-seat-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></span>
+                                <span class="ukweli-seat-name">Governor</span>
+                                <span class="ukweli-seat-fee">{{ nomination_fees.governor }}</span>
+                            </span>
+                        </label>
+                        <label class="ukweli-seat-option">
+                            <input type="radio" name="position" value="senator" class="sr-only" required {% if form.position.value == 'senator' %}checked{% endif %}>
+                            <span class="ukweli-seat-card">
+                                <span class="ukweli-seat-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg></span>
+                                <span class="ukweli-seat-name">Senator</span>
+                                <span class="ukweli-seat-fee">{{ nomination_fees.senator }}</span>
+                            </span>
+                        </label>
+                        <label class="ukweli-seat-option">
+                            <input type="radio" name="position" value="woman_rep" class="sr-only" required {% if form.position.value == 'woman_rep' %}checked{% endif %}>
+                            <span class="ukweli-seat-card">
+                                <span class="ukweli-seat-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>
+                                <span class="ukweli-seat-name">County Woman Representative</span>
+                                <span class="ukweli-seat-fee">{{ nomination_fees.woman_rep }}</span>
+                            </span>
+                        </label>
+                        <label class="ukweli-seat-option">
+                            <input type="radio" name="position" value="mp" class="sr-only" required {% if form.position.value == 'mp' %}checked{% endif %}>
+                            <span class="ukweli-seat-card">
+                                <span class="ukweli-seat-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46"/></svg></span>
+                                <span class="ukweli-seat-name">Member of National Assembly</span>
+                                <span class="ukweli-seat-fee">{{ nomination_fees.mp }}</span>
+                            </span>
+                        </label>
+                        <label class="ukweli-seat-option">
+                            <input type="radio" name="position" value="mca" class="sr-only" required {% if form.position.value == 'mca' %}checked{% endif %}>
+                            <span class="ukweli-seat-card">
+                                <span class="ukweli-seat-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                                <span class="ukweli-seat-name">Member of County Assembly</span>
+                                <span class="ukweli-seat-fee">{{ nomination_fees.mca }}</span>
+                            </span>
+                        </label>
+                    </div>
+                    <h3 class="ukweli-jurisdiction-title mt-5">Party lists</h3>
+                    <div class="ukweli-seat-grid">
+                        {% for key, label, fee in party_list_options %}
+                        <label class="ukweli-seat-option">
+                            <input type="radio" name="position" value="{{ key }}" class="sr-only" required {% if form.position.value == key %}checked{% endif %}>
+                            <span class="ukweli-seat-card">
+                                <span class="ukweli-seat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1" stroke-linecap="round"/></svg></span>
+                                <span class="ukweli-seat-name">{{ label }}</span>
+                                <span class="ukweli-seat-fee">{{ fee }}</span>
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <p class="mt-3 text-sm">Youth, women, persons with disabilities (PWD), ethnic minorities, and marginalised groups pay half the listed nomination fee.</p>
+                    <div class="ukweli-field-error">{{ form.position.errors.0|default:'' }}</div>
+
+                    <div id="section-jurisdiction" class="ukweli-jurisdiction hidden">
+                        <p class="ukweli-jurisdiction-title">Where are you vying?</p>
+                        <div class="ukweli-form-grid-3">
+                            <div id="wrapper-county" class="ukweli-field hidden">
+                                <label for="field-county" class="ukweli-label">County <span class="req">*</span></label>
+                                <select name="county" id="field-county" onchange="fetchConstituencies(this.value)" class="ukweli-input ukweli-select">
                                     <option value="">Select County</option>
                                     {% for county in counties %}
-                                        <option value="{{ county.id }}" data-name="{{ county.name }}" {% if form.county.value == county.id %}selected{% endif %}>{{ county.name }}</option>
+                                        <option value="{{ county.id }}" data-name="{{ county.name }}" {% if form.county.value|stringformat:'s' == county.id|stringformat:'s' %}selected{% endif %}>{{ county.name }}</option>
                                     {% endfor %}
                                 </select>
-                                {% if form.county.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.county.errors.0 }}</p>
-                                {% endif %}
+                                <div class="ukweli-field-error">{{ form.county.errors.0|default:'' }}</div>
                             </div>
-
-                            <!-- Constituency -->
-                            <div id="wrapper-constituency" class="hidden">
-                                <label class="block font-bold text-sm text-gray-700 mb-1">Constituency <span class="text-roots-red">*</span></label>
-                                <select name="constituency" id="field-constituency" onchange="fetchWards(this.value)" disabled class="w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors bg-white appearance-none cursor-pointer disabled:bg-gray-200 disabled:cursor-not-allowed">
+                            <div id="wrapper-constituency" class="ukweli-field hidden">
+                                <label for="field-constituency" class="ukweli-label">Constituency <span class="req">*</span></label>
+                                <select name="constituency" id="field-constituency" onchange="fetchWards(this.value)" disabled class="ukweli-input ukweli-select" data-initial="{{ form.constituency.value|default:'' }}">
                                     <option value="">Select Constituency</option>
-                                    {% if form.constituency.value %}
-                                        <option value="{{ form.constituency.value }}" selected>{{ form.constituency.value }}</option>
-                                    {% endif %}
                                 </select>
-                                <div id="loader-constituency" class="hidden w-full h-[50px] bg-gray-200 animate-pulse mt-1"></div>
-                                {% if form.constituency.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.constituency.errors.0 }}</p>
-                                {% endif %}
+                                <div class="ukweli-field-error">{{ form.constituency.errors.0|default:'' }}</div>
                             </div>
-
-                            <!-- Ward -->
-                            <div id="wrapper-ward" class="hidden">
-                                <label class="block font-bold text-sm text-gray-700 mb-1">Ward <span class="text-roots-red">*</span></label>
-                                <select name="ward" id="field-ward" disabled class="w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors bg-white appearance-none cursor-pointer disabled:bg-gray-200 disabled:cursor-not-allowed">
+                            <div id="wrapper-ward" class="ukweli-field hidden">
+                                <label for="field-ward" class="ukweli-label">Ward <span class="req">*</span></label>
+                                <select name="ward" id="field-ward" disabled class="ukweli-input ukweli-select" data-initial="{{ form.ward.value|default:'' }}">
                                     <option value="">Select Ward</option>
-                                    {% if form.ward.value %}
-                                        <option value="{{ form.ward.value }}" selected>{{ form.ward.value }}</option>
-                                    {% endif %}
                                 </select>
-                                <div id="loader-ward" class="hidden w-full h-[50px] bg-gray-200 animate-pulse mt-1"></div>
-                                {% if form.ward.errors %}
-                                <p class="text-roots-red text-xs font-medium">{{ form.ward.errors.0 }}</p>
-                                {% endif %}
+                                <div class="ukweli-field-error">{{ form.ward.errors.0|default:'' }}</div>
                             </div>
                         </div>
-                    </section>
-
-                    <!-- Section 3: Background Information -->
-                    <section>
-                        <div class="border-l-4 border-roots-red pl-4 mb-6">
-                            <h2 class="text-xl font-black uppercase text-roots-black">Background Information</h2>
-                            <p class="text-sm text-gray-500">Help us understand your candidacy better</p>
-                        </div>
-                        
-                        <div class="space-y-6">
-                            <!-- Incumbent Question -->
-                            <div class="space-y-3">
-                                <label class="block font-bold text-sm text-gray-700">Are you currently an elected leader?</label>
-                                <div class="grid grid-cols-2 gap-3">
-                                    {% for radio in form.is_incumbent %}
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="{{ form.is_incumbent.name }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %} class="peer hidden">
-                                        <div class="peer-checked:bg-roots-black peer-checked:text-white peer-checked:border-roots-black bg-white border-2 border-gray-200 p-4 text-center font-bold uppercase hover:border-roots-black transition-all">
-                                            {{ radio.choice_label }}
-                                        </div>
-                                    </label>
-                                    {% endfor %}
-                                </div>
-                            </div>
-
-                            <!-- Membership Status -->
-                            <div class="space-y-3">
-                                <label class="block font-bold text-sm text-gray-700">Party Membership Status</label>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    {% for radio in form.membership_status %}
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="{{ form.membership_status.name }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %} class="peer hidden">
-                                        <div class="peer-checked:bg-roots-red/10 peer-checked:border-roots-red bg-white border-2 border-gray-200 p-4 hover:border-roots-black transition-all">
-                                            <span class="font-bold">{{ radio.choice_label }}</span>
-                                        </div>
-                                    </label>
-                                    {% endfor %}
-                                </div>
-                                <p class="text-xs text-gray-500">
-                                    <span class="font-bold">Not sure?</span> Dial *509# to check your membership status
-                                </p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- Section 4: Declaration -->
-                    <section>
-                        <div class="border-l-4 border-roots-red pl-4 mb-6">
-                            <h2 class="text-xl font-black uppercase text-roots-black">Declaration</h2>
-                            <p class="text-sm text-gray-500">Please read and accept the terms</p>
-                        </div>
-                        
-                        <div class="bg-gray-50 border-2 border-gray-200 p-5">
-                            <label class="flex items-start gap-4 cursor-pointer">
-                                <div class="relative mt-0.5 flex-shrink-0">
-                                    <input type="checkbox" name="agreed_to_terms" class="peer w-6 h-6 border-2 border-roots-black bg-white appearance-none cursor-pointer checked:bg-roots-red checked:border-roots-red" {% if form.agreed_to_terms.value %}checked{% endif %}>
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4 text-white absolute top-1 left-1 opacity-0 peer-checked:opacity-100 pointer-events-none">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                                    </svg>
-                                </div>
-                                <span class="text-sm text-gray-700">
-                                    I confirm that the information provided is accurate and complete. I have read and agree to the 
-                                    <a href="#" class="text-roots-red underline hover:text-roots-black">Terms and Conditions</a> 
-                                    and <a href="#" class="text-roots-red underline hover:text-roots-black">Privacy Policy</a> 
-                                    of Roots Party of Kenya. <span class="text-roots-red font-bold">*</span>
-                                </span>
-                            </label>
-                            {% if form.agreed_to_terms.errors %}
-                            <p class="text-roots-red text-xs font-medium mt-3">{{ form.agreed_to_terms.errors.0 }}</p>
-                            {% endif %}
-                        </div>
-                    </section>
-
-                    <!-- Submit Button -->
-                    <!-- Submit Buttons -->
-                    <div class="pt-4 grid md:grid-cols-2 gap-4">
-                        <button type="submit" name="save_draft" value="true" class="w-full bg-white text-roots-black py-4 px-8 font-bold uppercase text-lg border-4 border-roots-black shadow-[4px_4px_0px_0px_gray] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all flex items-center justify-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
-                            </svg>
-                            <span>Save Draft & Exit</span>
-                        </button>
-                        
-                        <button type="submit" class="w-full bg-roots-red text-white py-4 px-8 font-black uppercase text-lg border-4 border-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all flex items-center justify-center gap-2">
-                            <span>{% if is_draft_resume %}Update Application{% else %}Continue to Payment{% endif %}</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                            </svg>
-                        </button>
                     </div>
 
-                </form>
-            </div>
+                    <div class="ukweli-pane-actions">
+                        <button type="button" class="ukweli-wizard-back" data-prev-step="1">
+                            <span aria-hidden="true">&larr;</span>
+                            <span>Back</span>
+                        </button>
+                        <button type="button" class="ukweli-wizard-next" data-next-step="3">
+                            <span>Next: Background</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Background & Declaration -->
+                <div class="ukweli-step-pane" data-step="3">
+                    <div class="ukweli-pane-head">
+                        <div>
+                            <span class="ukweli-pane-kicker">STEP 3 OF 3</span>
+                            <h2 class="ukweli-pane-title">Background &amp; Declaration</h2>
+                        </div>
+                        <span class="ukweli-pane-req">Almost done!</span>
+                    </div>
+
+                    <div class="ukweli-form-grid-2">
+                        <div class="ukweli-field">
+                            <span class="ukweli-label">Are you currently an elected leader?</span>
+                            <div class="ukweli-seg">
+                                {% for radio in form.is_incumbent %}
+                                <label class="ukweli-seg-option">
+                                    <input type="radio" name="{{ form.is_incumbent.name }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %} class="sr-only">
+                                    <span>{{ radio.choice_label }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="ukweli-field">
+                            <span class="ukweli-label">Party Membership Status</span>
+                            <div class="ukweli-seg is-wrap">
+                                {% for radio in form.membership_status %}
+                                <label class="ukweli-seg-option">
+                                    <input type="radio" name="{{ form.membership_status.name }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %} class="sr-only">
+                                    <span>{{ radio.choice_label }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <small class="ukweli-asp-hint">Not sure? Dial <strong>*509#</strong> to check.</small>
+                        </div>
+                    </div>
+
+                    <label class="ukweli-pledge-box">
+                        <input type="checkbox" name="agreed_to_terms" required class="ukweli-pledge-check" {% if form.agreed_to_terms.value %}checked{% endif %}>
+                        <span class="ukweli-pledge-text">
+                            I confirm the information provided is accurate and complete, and I agree to the
+                            <a href="/terms-of-service/">Terms &amp; Conditions</a> and <a href="/privacy-policy/">Privacy Policy</a> of the Ukweli Party of Kenya.
+                        </span>
+                    </label>
+                    <div class="ukweli-field-error">{{ form.agreed_to_terms.errors.0|default:'' }}</div>
+
+                    <div class="ukweli-pane-actions">
+                        <button type="button" class="ukweli-wizard-back" data-prev-step="2">
+                            <span aria-hidden="true">&larr;</span>
+                            <span>Back</span>
+                        </button>
+                        <div class="ukweli-asp-final">
+                            <button type="submit" name="save_draft" value="true" formnovalidate class="ukweli-wizard-back">
+                                <span>Save Draft</span>
+                            </button>
+                            <button type="submit" class="ukweli-join-submit">
+                                <span>{% if is_draft_resume %}Update Application{% else %}Continue to Payment{% endif %}</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
         </div>
-        
-        <!-- Help Footer -->
-        <div class="text-center mt-8">
-            <p class="text-sm text-gray-500">
-                Need help? <a href="https://wa.me/254717157165" target="_blank" class="text-roots-red font-bold hover:underline">0717 157165</a> 
-                or email <a href="mailto:aspirants@rootsparty.co.ke" class="text-roots-red font-bold hover:underline">aspirants@rootsparty.co.ke</a>
-            </p>
+
+    </div>
+</div>
+
+<!-- Cropper Modal -->
+<div id="cropper-modal" class="ukweli-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cropper-title">
+    <div class="ukweli-modal-card is-open ukweli-cropper-card">
+        <div class="ukweli-modal-accent"></div>
+        <div class="ukweli-cropper-body">
+            <h3 class="ukweli-modal-title" id="cropper-title">Crop Your Passport Photo</h3>
+            <div class="img-container ukweli-cropper-stage">
+                <img id="image-to-crop" src="" alt="Photo to crop">
+            </div>
+            <div class="ukweli-cropper-actions">
+                <button type="button" id="btn-cancel" class="ukweli-wizard-back">Cancel</button>
+                <button type="button" id="btn-crop" class="ukweli-wizard-next">Crop &amp; Save</button>
+            </div>
         </div>
     </div>
 </div>
 {% endblock %}
 
-<!-- Cropper Modal -->
-<div id="cropper-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-        <div class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border-4 border-roots-black">
-            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                <div class="sm:flex sm:items-start">
-                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                        <h3 class="text-lg leading-6 font-black text-roots-black uppercase" id="modal-title">Crop Photo</h3>
-                        <div class="mt-4 img-container" style="height: 400px;">
-                            <img id="image-to-crop" src="" alt="Picture">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t-2 border-gray-200">
-                <button type="button" id="btn-crop" class="w-full inline-flex justify-center border-2 border-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] px-4 py-2 bg-roots-red text-base font-bold text-white hover:bg-red-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm uppercase">
-                    Crop & Save
-                </button>
-                <button type="button" id="btn-cancel" class="mt-3 w-full inline-flex justify-center border-2 border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm uppercase">
-                    Cancel
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 {% block extra_js %}
 <script>
-    const API_KEY = "keyPub1569gsvndc123kg9sjhg";
-    const API_BASE = "https://kenyaareadata.vercel.app/api/areas";
-    
-    // Mappings for disparate county names
-    const MAPPINGS = {
-        'Elgoyo Marakwet': 'Elgeyo/Marakwet',
-        'Homabay': 'Homa Bay',
-        'Murang\'a': "Murang'A",
-        'Tharaka Nithi': 'Tharaka - Nithi',
-        'Trans Zoia': 'Trans Nzoia',
-        'Transzoia': 'Trans Nzoia',
-        'Nairobi': 'Nairobi City'
-    };
+    // ---------- Local Kenya location dataset ----------
+    let KENYA_LOCATIONS = null;
 
-    function getMappedCountyName(rawName) {
+    function normalizeCountyKey(rawName) {
         if (!rawName) return '';
-        let name = rawName.replace(' County', '').replace(' City', '').trim();
-        if (MAPPINGS[name]) return MAPPINGS[name];
-        return name;
+        const k = rawName.toLowerCase()
+            .replace(/\bcounty\b/g, '').replace(/\bcity\b/g, '')
+            .replace(/'/g, '').replace(/[-/]/g, ' ')
+            .replace(/\s+/g, ' ').trim();
+        const aliases = {
+            'elegeyo marakwet': 'elgeyo marakwet',
+            'elgoyo marakwet': 'elgeyo marakwet',
+            'homabay': 'homa bay',
+            'trans zoia': 'trans nzoia',
+            'transzoia': 'trans nzoia'
+        };
+        return aliases[k] || k;
     }
 
-    // Toggle logic based on position
+    async function loadLocationsDataset() {
+        if (KENYA_LOCATIONS) return KENYA_LOCATIONS;
+        const res = await fetch('/static/geojson/kenya_locations.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        KENYA_LOCATIONS = await res.json();
+        return KENYA_LOCATIONS;
+    }
+
+    function selectedCountyKey() {
+        const countySelect = document.getElementById('field-county');
+        const opt = countySelect.options[countySelect.selectedIndex];
+        return normalizeCountyKey(opt ? opt.getAttribute('data-name') : '');
+    }
+
+    async function fetchConstituencies(countyId, preserve) {
+        const cSel = document.getElementById('field-constituency');
+        const wSel = document.getElementById('field-ward');
+        const wanted = preserve ? (cSel.dataset.initial || '') : '';
+
+        cSel.innerHTML = '<option value="">Select Constituency</option>';
+        cSel.disabled = true;
+        wSel.innerHTML = '<option value="">Select Ward</option>';
+        wSel.disabled = true;
+        if (!countyId) return;
+
+        try {
+            const data = await loadLocationsDataset();
+            const map = data[selectedCountyKey()] || {};
+            Object.keys(map).sort().forEach((c) => {
+                const o = document.createElement('option');
+                o.value = c; o.textContent = c;
+                if (c === wanted) o.selected = true;
+                cSel.appendChild(o);
+            });
+            cSel.disabled = Object.keys(map).length === 0;
+            if (wanted && cSel.value === wanted) fetchWards(wanted, true);
+        } catch (e) {
+            console.error('Location data error:', e);
+        }
+    }
+
+    async function fetchWards(constituencyName, preserve) {
+        const wSel = document.getElementById('field-ward');
+        const wanted = preserve ? (wSel.dataset.initial || '') : '';
+        wSel.innerHTML = '<option value="">Select Ward</option>';
+        wSel.disabled = true;
+        if (!constituencyName) return;
+
+        try {
+            const data = await loadLocationsDataset();
+            const county = data[selectedCountyKey()] || {};
+            const wards = county[constituencyName] || [];
+            wards.forEach((w) => {
+                const o = document.createElement('option');
+                o.value = w; o.textContent = w;
+                if (w === wanted) o.selected = true;
+                wSel.appendChild(o);
+            });
+            wSel.disabled = wards.length === 0;
+        } catch (e) {
+            console.error('Ward data error:', e);
+        }
+    }
+
+    // ---------- Position -> jurisdiction toggles ----------
     function handlePositionChange() {
         const selected = document.querySelector('input[name="position"]:checked');
         const section = document.getElementById('section-jurisdiction');
         const wrapCounty = document.getElementById('wrapper-county');
         const wrapConst = document.getElementById('wrapper-constituency');
         const wrapWard = document.getElementById('wrapper-ward');
-        
-        if (!selected) return;
-        
+        const fCounty = document.getElementById('field-county');
+        const fConst = document.getElementById('field-constituency');
+        const fWard = document.getElementById('field-ward');
+
+        if (!selected) { section.classList.add('hidden'); return; }
         const pos = selected.value;
-        
-        // Logic table
-        // Gov/Sen/WR -> County
-        // MP -> County + Const
-        // MCA -> County + Const + Ward
-        
-        if (['governor', 'senator', 'woman_rep'].includes(pos)) {
-            section.classList.remove('hidden');
-            wrapCounty.classList.remove('hidden');
-            wrapConst.classList.add('hidden');
-            wrapWard.classList.add('hidden');
-            document.getElementById('field-county').required = true;
-            document.getElementById('field-constituency').required = false;
-            document.getElementById('field-ward').required = false;
-        } else if (pos === 'mp') {
-            section.classList.remove('hidden');
-            wrapCounty.classList.remove('hidden');
-            wrapConst.classList.remove('hidden');
-            wrapWard.classList.add('hidden');
-            document.getElementById('field-county').required = true;
-            document.getElementById('field-constituency').required = true;
-            document.getElementById('field-ward').required = false;
-        } else if (pos === 'mca') {
-            section.classList.remove('hidden');
-            wrapCounty.classList.remove('hidden');
-            wrapConst.classList.remove('hidden');
-            wrapWard.classList.remove('hidden');
-            document.getElementById('field-county').required = true;
-            document.getElementById('field-constituency').required = true;
-            document.getElementById('field-ward').required = true;
-        } else {
-            // President or others
-            section.classList.add('hidden');
-            document.getElementById('field-county').required = false;
-            document.getElementById('field-constituency').required = false;
-            document.getElementById('field-ward').required = false;
-        }
+        const needCounty = !['president', 'party_list_senate', 'party_list_national_assembly'].includes(pos);
+        const needConst = pos === 'mp' || pos === 'mca';
+        const needWard = pos === 'mca';
+
+        section.classList.toggle('hidden', !needCounty);
+        wrapCounty.classList.toggle('hidden', !needCounty);
+        fCounty.disabled = !needCounty;
+        wrapConst.classList.toggle('hidden', !needConst);
+        wrapWard.classList.toggle('hidden', !needWard);
+        fCounty.required = needCounty;
+        fConst.required = needConst;
+        fWard.required = needWard;
     }
 
-    // Attach listeners
-    document.querySelectorAll('input[name="position"]').forEach(radio => {
-        radio.addEventListener('change', handlePositionChange);
-    });
-
-    // Run on load (for validation errors/drafts)
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('input[name="position"]').forEach((r) => r.addEventListener('change', handlePositionChange));
         handlePositionChange();
-        
-        // If we have values pre-filled (e.g. from error), trigger fetches
-        // Note: This is complex because fetch is async. 
-        // For now, if value exists, user might need to re-select to fetch dependent options
-        // unless we implement chain loading.
-        // A simple "click" on the selected county might trigger it if we wanted.
-        // Or check if options are empty but value exists.
-        
         const countyVal = document.getElementById('field-county').value;
-        if (countyVal) {
-             // We can try to load constituencies
-             fetchConstituencies(countyVal);
-             // But wait, the dependent value (constituency) is in the select 'value' attribute
-             // but options aren't there yet.
-             // We'd need to set the value AFTER fetching.
+        if (countyVal) fetchConstituencies(countyVal, true);
+
+        // ---------- Wizard ----------
+        const form = document.getElementById('ukweli-asp-form');
+        const panes = document.querySelectorAll('.ukweli-step-pane');
+        const stepBtns = document.querySelectorAll('.ukweli-step-btn');
+        const progressEl = document.getElementById('ukweli-step-progress');
+        let currentStep = 1;
+
+        function showStep(step) {
+            currentStep = step;
+            panes.forEach((p) => p.classList.toggle('is-active', Number(p.dataset.step) === step));
+            stepBtns.forEach((b) => {
+                const s = Number(b.dataset.stepTarget);
+                b.classList.toggle('is-active', s === step);
+                b.classList.toggle('is-done', s < step);
+            });
+            if (progressEl) progressEl.style.width = ((step / 3) * 100).toFixed(2) + '%';
         }
-    });
 
-    async function fetchConstituencies(countyId) {
-        const constituencySelect = document.getElementById('field-constituency');
-        const wardSelect = document.getElementById('field-ward');
-        const loader = document.getElementById('loader-constituency');
-        
-        // Preserve current value if any (from server render)
-        const currentVal = constituencySelect.value || constituencySelect.getAttribute('value') || "{{ form.constituency.value|default:'' }}";
-        
-        constituencySelect.innerHTML = '<option value="">Select Constituency</option>';
-        constituencySelect.disabled = true;
-        wardSelect.innerHTML = '<option value="">Select Ward</option>';
-        wardSelect.disabled = true;
+        function validatePane(stepNum) {
+            const pane = document.querySelector(`.ukweli-step-pane[data-step="${stepNum}"]`);
+            if (!pane) return true;
+            for (const field of pane.querySelectorAll('input, select')) {
+                if (field.type === 'hidden' || field.disabled) continue;
+                if (!field.checkValidity()) { field.reportValidity(); return false; }
+            }
+            if (stepNum === 1) {
+                const dob = document.getElementById('id_dob');
+                const dobErr = document.getElementById('dob-error');
+                if (!dob.value) {
+                    dobErr.textContent = 'Please select your day, month, and year of birth.';
+                    return false;
+                }
+                dobErr.textContent = '';
+            }
+            return true;
+        }
 
-        if (!countyId) return;
-
-        const countySelect = document.getElementById('field-county');
-        const selectedOption = Array.from(countySelect.options).find(opt => opt.value == countyId);
-        if (!selectedOption) return;
-
-        const countyName = getMappedCountyName(selectedOption.getAttribute('data-name'));
-        
-        try {
-            loader.classList.remove('hidden');
-            constituencySelect.classList.add('hidden');
-            
-            const response = await fetch(`${API_BASE}?apiKey=${API_KEY}&county=${encodeURIComponent(countyName)}`);
-            const data = await response.json();
-            
-            if (data && data[countyName]) {
-                const constituencies = Object.keys(data[countyName]).sort();
-                constituencies.forEach(c => {
-                    const option = document.createElement('option');
-                    option.value = c;
-                    option.textContent = c;
-                    if (c === currentVal) option.selected = true;
-                    constituencySelect.appendChild(option);
-                });
-                constituencySelect.disabled = false;
-                
-                // If we selected a constituency, trigger ward fetch
-                if (currentVal && constituencySelect.value === currentVal) {
-                    fetchWards(currentVal);
+        function goToStep(target) {
+            const step = Number(target);
+            if (step > currentStep) {
+                for (let s = currentStep; s < step; s++) {
+                    if (!validatePane(s)) { showStep(s); return; }
                 }
             }
-        } catch (error) {
-            console.error(error);
-        } finally {
-            loader.classList.add('hidden');
-            constituencySelect.classList.remove('hidden');
+            showStep(step);
         }
-    }
 
-    async function fetchWards(constituencyName) {
-        const wardSelect = document.getElementById('field-ward');
-        const loader = document.getElementById('loader-ward');
-        
-        const currentVal = wardSelect.value || "{{ form.ward.value|default:'' }}";
-        
-        wardSelect.innerHTML = '<option value="">Select Ward</option>';
-        wardSelect.disabled = true;
+        document.querySelectorAll('[data-next-step]').forEach((b) => b.addEventListener('click', () => goToStep(b.dataset.nextStep)));
+        document.querySelectorAll('[data-prev-step]').forEach((b) => b.addEventListener('click', () => goToStep(b.dataset.prevStep)));
+        stepBtns.forEach((b) => b.addEventListener('click', () => goToStep(b.dataset.stepTarget)));
 
-        if (!constituencyName) return;
+        // Reveal the pane holding any invalid field on final submit
+        form.addEventListener('invalid', (e) => {
+            const pane = e.target.closest('.ukweli-step-pane');
+            if (pane && !pane.classList.contains('is-active')) showStep(Number(pane.dataset.step));
+        }, true);
 
-        const countySelect = document.getElementById('field-county');
-        const selectedOption = Array.from(countySelect.options).find(opt => opt.selected);
-        const countyName = getMappedCountyName(selectedOption.getAttribute('data-name'));
-
-        try {
-            loader.classList.remove('hidden');
-            wardSelect.classList.add('hidden');
-            
-            const response = await fetch(`${API_BASE}?apiKey=${API_KEY}&county=${encodeURIComponent(countyName)}&constituency=${encodeURIComponent(constituencyName)}`);
-            const data = await response.json();
-            
-            let wards = [];
-            if (data && data[countyName] && data[countyName][constituencyName]) {
-                 wards = data[countyName][constituencyName];
-            } else if (data && data[constituencyName]) {
-                 wards = data[constituencyName];
-            }
-
-            if (wards.length > 0) {
-                wards.sort().forEach(w => {
-                    const option = document.createElement('option');
-                    option.value = w;
-                    option.textContent = w;
-                    if (w === currentVal) option.selected = true;
-                    wardSelect.appendChild(option);
-                });
-                wardSelect.disabled = false;
-            }
-        } catch (error) {
-            console.error(error);
-        } finally {
-             loader.classList.add('hidden');
-             wardSelect.classList.remove('hidden');
+        // Server-side errors: open first pane with an error
+        for (const pane of panes) {
+            const hasErr = Array.from(pane.querySelectorAll('.ukweli-field-error')).some((el) => el.textContent.trim());
+            if (hasErr) { showStep(Number(pane.dataset.step)); break; }
         }
-    }
+
+        // ---------- DOB popover picker ----------
+        const dobPicker = document.getElementById('ukweli-dob-picker');
+        const dobHidden = document.getElementById('id_dob');
+        const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const state = { day: '', month: '', year: '' };
+        const btns = { day: document.getElementById('dob_day_btn'), month: document.getElementById('dob_month_btn'), year: document.getElementById('dob_year_btn') };
+        const pops = { day: document.getElementById('dob_pop_day'), month: document.getElementById('dob_pop_month'), year: document.getElementById('dob_pop_year') };
+
+        function closeAllPops() {
+            Object.keys(pops).forEach((k) => { pops[k].classList.remove('is-open'); btns[k].classList.remove('is-open'); btns[k].setAttribute('aria-expanded', 'false'); });
+        }
+        function openPop(k) {
+            const was = pops[k].classList.contains('is-open');
+            closeAllPops();
+            if (!was) { pops[k].classList.add('is-open'); btns[k].classList.add('is-open'); btns[k].setAttribute('aria-expanded', 'true'); }
+        }
+        function setBtn(k, text) {
+            const s = btns[k].querySelector('.ukweli-dob-val');
+            s.textContent = text; s.classList.remove('is-placeholder');
+        }
+        function syncDob() {
+            dobHidden.value = (state.year && state.month && state.day) ? `${state.year}-${state.month}-${state.day}` : '';
+            if (dobHidden.value) document.getElementById('dob-error').textContent = '';
+        }
+        function renderDays() {
+            const maxD = new Date(parseInt(state.year, 10) || 2000, parseInt(state.month, 10) || 1, 0).getDate();
+            if (state.day && parseInt(state.day, 10) > maxD) { state.day = String(maxD).padStart(2, '0'); setBtn('day', String(maxD)); }
+            pops.day.innerHTML = '';
+            for (let d = 1; d <= maxD; d++) {
+                const v = String(d).padStart(2, '0');
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'ukweli-dob-opt' + (state.day === v ? ' is-selected' : ''); b.textContent = d;
+                b.addEventListener('click', () => { state.day = v; setBtn('day', String(d)); renderDays(); syncDob(); state.month ? closeAllPops() : openPop('month'); });
+                pops.day.appendChild(b);
+            }
+        }
+        function renderMonths() {
+            pops.month.innerHTML = '';
+            MONTHS.forEach((label, i) => {
+                const v = String(i + 1).padStart(2, '0');
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'ukweli-dob-opt' + (state.month === v ? ' is-selected' : ''); b.textContent = label;
+                b.addEventListener('click', () => { state.month = v; setBtn('month', label); renderMonths(); renderDays(); syncDob(); state.year ? closeAllPops() : openPop('year'); });
+                pops.month.appendChild(b);
+            });
+        }
+        function renderYears() {
+            const maxY = new Date().getFullYear() - 18;
+            pops.year.innerHTML = '';
+            for (let y = maxY; y >= 1920; y--) {
+                const v = String(y);
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'ukweli-dob-opt' + (state.year === v ? ' is-selected' : ''); b.textContent = v;
+                b.addEventListener('click', () => { state.year = v; setBtn('year', v); renderYears(); renderDays(); syncDob(); closeAllPops(); });
+                pops.year.appendChild(b);
+            }
+        }
+
+        // Prefill from server value (draft resume / validation error)
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dobHidden.value || '');
+        if (m) {
+            state.year = m[1]; state.month = m[2]; state.day = m[3];
+            setBtn('year', m[1]); setBtn('month', MONTHS[parseInt(m[2], 10) - 1]); setBtn('day', String(parseInt(m[3], 10)));
+        }
+        renderDays(); renderMonths(); renderYears();
+        Object.keys(btns).forEach((k) => btns[k].addEventListener('click', (e) => { e.stopPropagation(); openPop(k); }));
+        document.addEventListener('click', (e) => { if (!dobPicker.contains(e.target)) closeAllPops(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllPops(); });
+    });
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         let cropper;
         const image = document.getElementById('image-to-crop');
         const input = document.getElementById('id_photo');
         const modal = document.getElementById('cropper-modal');
-        const uploadPlaceholder = input.closest('.border-dashed').querySelector('.space-y-1');
-        const previewContainer = document.getElementById('image-preview-container');
         const previewImage = document.getElementById('image-preview');
-        const changeBtn = document.getElementById('btn-change-photo');
+        const placeholderIcon = document.getElementById('photo-placeholder-icon');
+        const statusEl = document.getElementById('photo-status');
+        const btnLabel = document.getElementById('photo-btn-label');
 
-        // Handle File Selection
+        function openModal() { modal.classList.remove('hidden'); modal.classList.add('is-flex'); }
+        function closeModal() { modal.classList.add('hidden'); modal.classList.remove('is-flex'); if (cropper) { cropper.destroy(); cropper = null; } }
+
         input.addEventListener('change', function (e) {
-            const files = e.target.files;
-            if (files && files.length > 0) {
-                const file = files[0];
-                
-                if (/^image\/\w+/.test(file.type)) {
-                    const reader = new FileReader();
-                    reader.onload = function () {
-                        image.src = reader.result;
-                        modal.classList.remove('hidden');
-                        
-                        if (cropper) {
-                            cropper.destroy();
-                        }
-                        
-                        cropper = new Cropper(image, {
-                            aspectRatio: 1, // Square crop for profile
-                            viewMode: 1,
-                            background: false,
-                        });
-                    };
-                    reader.readAsDataURL(file);
-                }
-            }
-        });
-
-        // Cancel
-        document.getElementById('btn-cancel').addEventListener('click', function() {
-            modal.classList.add('hidden');
-            if (cropper) cropper.destroy();
-            input.value = ''; // Reset input
-        });
-
-        // Crop & Save
-        document.getElementById('btn-crop').addEventListener('click', function() {
-            if (!cropper) return;
-            
-            cropper.getCroppedCanvas({
-                width: 400,
-                height: 400, // Force reasonable size
-            }).toBlob(function(blob) {
-                // Create a new file from the blob
-                const file = new File([blob], "profile_photo.jpg", { type: "image/jpeg" });
-                
-                // Update the file input
-                const container = new DataTransfer();
-                container.items.add(file);
-                input.files = container.files;
-                
-                // Show Preview
-                previewImage.src = URL.createObjectURL(blob);
-                uploadPlaceholder.classList.add('hidden');
-                previewContainer.classList.remove('hidden');
-                
-                // Close Modal
-                modal.classList.add('hidden');
+            const file = e.target.files && e.target.files[0];
+            if (!file || !/^image\//.test(file.type)) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+                image.src = reader.result;
+                openModal();
                 if (cropper) cropper.destroy();
-                
+                if (typeof Cropper !== 'undefined') {
+                    cropper = new Cropper(image, { aspectRatio: 1, viewMode: 1, background: false });
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btn-cancel').addEventListener('click', function () {
+            closeModal();
+            input.value = '';
+        });
+
+        document.getElementById('btn-crop').addEventListener('click', function () {
+            if (!cropper) { closeModal(); return; }
+            cropper.getCroppedCanvas({ width: 400, height: 400 }).toBlob(function (blob) {
+                const file = new File([blob], 'profile_photo.jpg', { type: 'image/jpeg' });
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                input.files = dt.files;
+                previewImage.src = URL.createObjectURL(blob);
+                previewImage.classList.remove('hidden');
+                placeholderIcon.classList.add('hidden');
+                statusEl.textContent = 'Photo cropped & ready';
+                btnLabel.textContent = 'Change Photo';
+                closeModal();
             }, 'image/jpeg');
         });
-        
-        // Change Photo Button
-        if(changeBtn) {
-            changeBtn.addEventListener('click', function() {
-               previewContainer.classList.add('hidden');
-               uploadPlaceholder.classList.remove('hidden');
-               input.value = ''; // Clear input to allow re-selection
-               input.click(); // Trigger file dialog
-            });
-        }
     });
 </script>
 {% endblock %}

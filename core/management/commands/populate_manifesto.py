@@ -1,150 +1,118 @@
 from django.core.management.base import BaseCommand
-from core.models import ManifestoItem, ManifestoEvidence
+from core.models import ManifestoItem
+from core.services.manifesto_briefs import update_briefs
 
 
 class Command(BaseCommand):
-    help = 'Populates the Manifesto data with the 10-point professional agenda.'
+    help = 'Populates the Ukweli Party Manifesto data with its social-democratic governance agenda.'
 
     def handle(self, *args, **kwargs):
-        self.stdout.write("Populating manifesto data...")
-
-        ManifestoItem.objects.all().delete()
+        self.stdout.write("Populating Ukweli Party manifesto data...")
 
         data = [
             {
-                'title': 'Cannabis Industry',
-                'slug': 'marijuana',
-                'icon': '🌿',
-                'summary': 'Regulate and develop the cannabis industry for medicinal and industrial hemp use, creating jobs and export revenue.',
-                'description': 'The Roots Party supports a regulated cannabis industry for medicinal and industrial purposes. Drawing on international best practices, we propose a framework that enables industrial hemp production for textiles, construction materials, and biofuels, while establishing a strictly regulated medicinal cannabis sector for patients in need. This approach balances economic opportunity with public health and safety.',
-                'target_revenue': 'Projected export revenue and job creation in the billions of shillings annually.',
-                'local_impact': 'New agricultural value chains, pharmaceutical research opportunities, and sustainable manufacturing inputs for local industry.',
+                'title': 'Dismantling Corruption & Impunity',
+                'slug': 'anti-corruption',
+                'icon': '⚖️',
+                'summary': 'Break away from extractive politics through open procurement, asset recovery, and leadership as patriotic public service.',
+                'description': 'The Ukweli Party stands firmly against systemic corruption, patronage, and elite capture. We will enforce transparent open contracting across national and county governments, strengthen independent anti-corruption institutions, mandate public wealth declarations for state officers, and recover stolen public assets so every shilling serves mwananchi.',
+                'target_revenue': 'Zero Tolerance to Graft & Open Public Budgets',
+                'local_impact': 'Public funds reach hospitals, schools, and local communities instead of corrupt cartels.',
                 'order': 1,
                 'evidence': [
-                    {'country': 'Canada', 'desc': 'Legalized in 2018. The industry has contributed billions to GDP and created thousands of jobs while maintaining strict regulation.'},
-                    {'country': 'USA (Colorado)', 'desc': 'Since legalization, Colorado has generated significant tax revenue for schools and infrastructure through a regulated market.'},
-                    {'country': 'Israel', 'desc': 'A global leader in medical cannabis research and export technology with robust regulatory frameworks.'},
+                    {'country': 'Botswana', 'desc': 'Strong institutional oversight and transparent resource management have consistently made it a continental leader in anti-corruption.'},
+                    {'country': 'Singapore', 'desc': 'Independent enforcement and strict accountability transformed public service integrity and economic growth.'},
                 ]
             },
             {
-                'title': 'New Niche Markets',
-                'slug': 'niche-markets',
-                'icon': '🐍',
-                'summary': 'Develop niche agricultural and wildlife-based industries including snake farming for venom and regulated hyena meat export.',
-                'description': 'Kenya has unique opportunities in niche markets with high global demand. Snake venom extraction for pharmaceutical use (anti-venom, research) represents a high-value, low-footprint industry. Regulated hyena meat export to markets where it is consumed can turn human-wildlife conflict into sustainable revenue while managing populations responsibly.',
-                'target_revenue': 'High-value pharmaceutical inputs and export commodities generating foreign exchange.',
-                'local_impact': 'Diversified rural livelihoods, reduced human-wildlife conflict, and participation in global pharmaceutical supply chains.',
+                'title': 'Full Implementation of the 2010 Constitution',
+                'slug': 'constitutionalism',
+                'icon': '📜',
+                'summary': 'Defend constitutionalism, the Bill of Rights, separation of powers, and meaningful devolution across all 47 counties.',
+                'description': 'The 2010 Constitution of Kenya is our social contract. Ukweli Party commits to its full and faithful implementation—protecting civil liberties, guaranteeing judicial independence, ending police brutality and extrajudicial abuses, and ensuring county governments receive timely, equitable resources.',
+                'target_revenue': '100% Constitutional Compliance & Rule of Law',
+                'local_impact': 'Protected citizen rights, accountable county governments, and a justice system that works for all.',
                 'order': 2,
                 'evidence': [
-                    {'country': 'Australia', 'desc': 'Has a robust venom industry supplying pharmaceutical companies worldwide under strict ethical and safety standards.'},
-                    {'country': 'Thailand', 'desc': 'Snake farms serve as centres for medical research and regulated venom extraction.'},
+                    {'country': 'Kenya (2010)', 'desc': 'Chapter Four (Bill of Rights) and Chapter Six (Leadership and Integrity) provide a world-class blueprint waiting for honest leadership.'},
                 ]
             },
             {
-                'title': 'Tourism',
-                'slug': 'tourism',
-                'icon': '🦣',
-                'summary': 'Expand tourism offerings including elephant riding, wildlife experiences, and cultural tourism to boost the sector.',
-                'description': 'Tourism remains a pillar of Kenya\'s economy. We will expand and diversify offerings—including ethical elephant tourism, wildlife experiences, cultural heritage sites, and adventure tourism—while ensuring animal welfare standards and environmental sustainability. Our goal is to increase tourist numbers, length of stay, and revenue per visitor.',
-                'target_revenue': 'Increased tourism receipts and job creation across the hospitality and conservation sectors.',
-                'local_impact': 'More jobs for guides, hospitality workers, and conservation communities; incentives for wildlife conservation.',
+                'title': 'Universal Public Healthcare',
+                'slug': 'healthcare',
+                'icon': '⚕️',
+                'summary': 'Guarantee affordable, high-quality healthcare as a human right—not a privilege reserved for the wealthy.',
+                'description': 'No Kenyan should go bankrupt or lose a loved one due to inability to pay hospital bills. We will adequately fund public hospitals, equip primary health centres in every ward, support fair pay and dignity for healthcare workers, and build a transparent, corruption-free universal healthcare system.',
+                'target_revenue': 'Universal Primary & Emergency Care Coverage',
+                'local_impact': 'Stocked clinics, motivated medical staff, and dignified healthcare in every constituency.',
                 'order': 3,
                 'evidence': [
-                    {'country': 'Thailand', 'desc': 'Ethical elephant tourism models that balance visitor experience with animal welfare and conservation.'},
-                    {'country': 'Botswana', 'desc': 'Premium wildlife tourism generating significant revenue while supporting conservation.'},
+                    {'country': 'Rwanda', 'desc': 'Community-based universal health coverage dramatically expanded access and reduced maternal and child mortality.'},
                 ]
             },
             {
-                'title': 'Security',
-                'slug': 'security',
-                'icon': '🛡️',
-                'summary': 'Strengthen national security through modernized police, border control, and community-based initiatives.',
-                'description': 'A secure nation is the foundation for development. We will invest in modernizing our police force with better training, equipment, and accountability. Border control will be strengthened, and we will support community-based security initiatives that build trust between citizens and law enforcement.',
-                'target_revenue': '',
-                'local_impact': 'Safer communities, reduced crime, and an environment conducive to investment and daily life.',
+                'title': 'Quality Public Education for All',
+                'slug': 'education',
+                'icon': '📚',
+                'summary': 'Invest in accessible, well-funded public schools, TVETs, universities, and fair teacher welfare.',
+                'description': 'Education is the foundation of social mobility and an informed democracy. Ukweli Party will prioritize public school infrastructure, capitation funding delivered on time, school feeding programs, dignified pay for teachers, and expanded technical and vocational education (TVET) aligned with real economic needs.',
+                'target_revenue': 'Free, Well-Funded Basic Education & TVET Access',
+                'local_impact': 'Every Kenyan child gets an equal start regardless of family income or region.',
                 'order': 4,
                 'evidence': []
             },
             {
-                'title': 'Health',
-                'slug': 'health',
-                'icon': '⚕️',
-                'summary': 'Improve healthcare access, infrastructure, and staffing to ensure quality care for all Kenyans.',
-                'description': 'Quality healthcare is a right, not a privilege. We will invest in health infrastructure, ensure adequate staffing and equipment in public facilities, and expand access to primary care in underserved areas. We support the roll-out of universal health coverage with sustainable financing.',
-                'target_revenue': '',
-                'local_impact': 'Better health outcomes, reduced maternal and child mortality, and a healthier, more productive workforce.',
+                'title': 'Economic Justice & Living Wages',
+                'slug': 'economic-justice',
+                'icon': '💼',
+                'summary': 'Build an equitable, inclusive economy that guarantees the right to work, fair taxation, and a living wage.',
+                'description': 'An economy that enriches a tiny elite while punishing workers and small businesses with punitive taxes is unjust. Ukweli Party champions progressive taxation, protection for SMEs and informal sector workers (mama mboga, boda boda, artisans), living wages, and local manufacturing that creates decent jobs.',
+                'target_revenue': 'Fair Taxation, SME Relief & Decent Jobs',
+                'local_impact': 'Lower cost of living, thriving local enterprises, and dignified incomes for Kenyan families.',
                 'order': 5,
-                'evidence': [
-                    {'country': 'Rwanda', 'desc': 'Community-based health insurance has dramatically expanded coverage and improved outcomes.'},
-                ]
+                'evidence': []
             },
             {
-                'title': 'Infrastructure',
-                'slug': 'infrastructure',
-                'icon': '🏗️',
-                'summary': 'Invest in roads, railways, energy, and digital infrastructure to support economic growth.',
-                'description': 'Infrastructure is the backbone of development. We will prioritize roads, railways, and energy projects that connect markets and reduce the cost of doing business. We support transparent procurement, value-for-money audits of existing projects, and partnerships that serve Kenyan interests.',
-                'target_revenue': '',
-                'local_impact': 'Faster movement of goods, reliable power, and connectivity that unlocks economic potential across regions.',
+                'title': 'Clean Water, Housing & Electricity',
+                'slug': 'essential-services',
+                'icon': '🏠',
+                'summary': 'Deliver reliable, affordable essential utilities—clean water, dignified housing, and accessible energy for every household.',
+                'description': 'Article 43 of our Constitution guarantees every citizen the right to accessible and adequate housing, clean and safe water, and reasonable standards of sanitation. We will invest in community water projects, genuine social housing, and affordable clean energy that lowers household and business costs.',
+                'target_revenue': 'Universal Access to Basic Utilities',
+                'local_impact': 'Healthier neighborhoods, lower energy bills, and dignified urban and rural living standards.',
                 'order': 6,
                 'evidence': []
             },
             {
-                'title': 'Education',
-                'slug': 'education',
-                'icon': '📚',
-                'summary': 'Reform and fund education to ensure quality learning, skills development, and opportunities for all.',
-                'description': 'Education is the great equalizer. We will ensure adequate funding for schools, improve teacher welfare and training, and align curricula with labour market needs. We support technical and vocational education (TVET) as pathways to employment, and investment in higher education and research.',
-                'target_revenue': '',
-                'local_impact': 'A skilled workforce, reduced youth unemployment, and greater social mobility.',
+                'title': 'Food Sovereignty & Farmer Support',
+                'slug': 'food-sovereignty',
+                'icon': '🌾',
+                'summary': 'Protect small-scale farmers, eliminate agricultural cartels, and ensure Kenya feeds itself sustainably.',
+                'description': 'Kenya has the land and talent to feed itself without recurring hunger crises. We will support smallholder farmers with transparent input access, irrigation, fair farm-gate prices, cooperative value addition, and climate-resilient agriculture—eliminating middlemen cartels that exploit producers.',
+                'target_revenue': 'Food Security & Fair Farmer Incomes',
+                'local_impact': 'Affordable food for families and sustainable prosperity in rural counties.',
                 'order': 7,
                 'evidence': []
             },
             {
-                'title': 'Accountability',
-                'slug': 'accountability',
-                'icon': '⚖️',
-                'summary': 'Combat corruption through stronger institutions, transparency, and accountability for public resources.',
-                'description': 'Corruption undermines development and erodes public trust. We will strengthen anti-corruption institutions, ensure independent oversight, and enforce the rule of law. We support asset declaration, open procurement, and severe penalties for those convicted of graft—within the framework of the Constitution and due process.',
-                'target_revenue': '',
-                'local_impact': 'Public funds reaching intended projects; hospitals with medicine, schools with books, and citizens with services.',
+                'title': 'Active Citizenship & Grassroots Power',
+                'slug': 'active-citizenship',
+                'icon': '✊',
+                'summary': 'Organize power from the ward up through civic education, public participation, and transparent local governance.',
+                'description': 'Democracy does not end at the ballot box. Ukweli Party is building a people-powered civic movement rooted in wards and constituencies—equipping citizens with civic education, budget-tracking tools, and genuine public participation so communities decide their own priorities.',
+                'target_revenue': 'Nguvu kwa Mwananchi in All 47 Counties',
+                'local_impact': 'Empowered citizens who hold elected leaders accountable every single day.',
                 'order': 8,
-                'evidence': [
-                    {'country': 'Singapore', 'desc': 'Strong institutions and zero-tolerance enforcement have made it one of the least corrupt nations.'},
-                ]
-            },
-            {
-                'title': 'New Administrative Capital',
-                'slug': 'move-capital',
-                'icon': '🏛️',
-                'summary': 'Establish a new administrative capital in Isiolo to decongest Nairobi and spur development in the North.',
-                'description': 'Nairobi is congested and was designed for a fraction of its current population. We propose relocating the administrative capital to Isiolo—Kenya\'s geographic centre—to decongest Nairobi, open up the Northern region, and build a modern, planned city from scratch. Nairobi would remain the commercial hub.',
-                'target_revenue': 'Regional development, reduced congestion costs, and new construction and service-sector jobs.',
-                'local_impact': 'Decongestion of Nairobi, infrastructure and jobs in the North, and more balanced national development.',
-                'order': 9,
-                'evidence': [
-                    {'country': 'Nigeria (Abuja)', 'desc': 'Moved its capital from Lagos to Abuja in 1991; Abuja is now a well-planned administrative centre.'},
-                    {'country': 'Tanzania (Dodoma)', 'desc': 'Moved the administrative capital from Dar es Salaam to Dodoma to decentralize and spur inland development.'},
-                    {'country': 'Indonesia (Nusantara)', 'desc': 'Currently relocating from Jakarta to reduce congestion and spread development.'},
-                ]
-            },
-            {
-                'title': 'Youth & Employment',
-                'slug': 'youth-employment',
-                'icon': '👥',
-                'summary': 'Prioritize youth employment through skills training, enterprise support, and policies that create jobs.',
-                'description': 'Kenya\'s youth are our greatest asset. We will invest in skills training aligned with market needs, support entrepreneurship and SMEs, and create an enabling environment for job creation. We support labour reforms that protect workers while encouraging formal employment, and policies that give young Kenyans a stake in the economy.',
-                'target_revenue': '',
-                'local_impact': 'Reduced youth unemployment, a vibrant SME sector, and opportunities for the next generation.',
-                'order': 10,
                 'evidence': []
-            }
+            },
         ]
 
+        created_slugs = []
         for item_data in data:
-            evidence_list = item_data.pop('evidence')
-            item = ManifestoItem.objects.create(**item_data)
-            for ev in evidence_list:
-                ManifestoEvidence.objects.create(item=item, country=ev['country'], description=ev['desc'])
-
-        self.stdout.write(self.style.SUCCESS("Manifesto data populated successfully!"))
+            slug = item_data.pop('slug')
+            item_data.pop('evidence')
+            _, created = ManifestoItem.objects.get_or_create(slug=slug, defaults=item_data)
+            if created:
+                created_slugs.append(slug)
+        update_briefs(created_slugs, replace=False)
+        self.stdout.write(self.style.SUCCESS(f"Created {len(created_slugs)} Ukweli manifesto items."))

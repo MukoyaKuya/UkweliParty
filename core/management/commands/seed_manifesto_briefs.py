@@ -14,8 +14,8 @@ BRIEFS = {
         "description": (
             "Kenya has relied for decades on unprocessed agricultural exports whose global prices "
             "fluctuate outside our control. While our farmers work harder every season, the highest "
-            "profits are captured abroad by foreign processors and pharmaceutical firms. The Roots "
-            "Party policy unlocks high-value niche markets where Kenya holds natural ecological "
+            "profits are captured abroad by foreign processors and pharmaceutical firms. This "
+            "proposal unlocks high-value niche markets where Kenya holds natural ecological "
             "advantages, turning underutilized biodiversity into foreign exchange and rural wealth.\n\n"
             "Licensed Venom and Antivenom Biopharma\n"
             "East Africa suffers a severe shortage of affordable, region-specific antivenom, costing "
@@ -97,7 +97,7 @@ BRIEFS = {
         "description": (
             "Kenya possesses one of the richest natural and cultural endowments on earth, yet our "
             "tourism sector remains overly concentrated in a handful of seasonal safari parks and "
-            "coastal strips. The Roots Party will reposition Kenya from a seasonal destination into a "
+            "coastal strips. This proposal would reposition Kenya from a seasonal destination into a "
             "year-round, high-spend global hub welcoming over 5 million international visitors annually.\n\n"
             "Beyond the Big Five: 47-County Circuits\n"
             "Every region of Kenya has an untold story. We will invest in targeted marketing and access "
@@ -181,7 +181,7 @@ BRIEFS = {
         "description": (
             "Security is the bedrock of economic freedom, investment confidence, and human dignity. "
             "When businesses close at dusk out of fear and pastoralist communities live under siege "
-            "from armed bandits, the entire nation pays the price. The Roots Party will replace "
+            "from armed bandits, the entire nation pays the price. This proposal would replace "
             "reactive, politicized policing with modern, community-anchored, and accountable public safety.\n\n"
             "Police Welfare, Housing and Modernization\n"
             "An underpaid, poorly housed officer cannot deliver professional security. We will overhaul "
@@ -261,8 +261,8 @@ BRIEFS = {
         "description": (
             "No Kenyan family should ever sell their land or rely on WhatsApp fundraisers to survive "
             "a treatable illness. Our current healthcare system spends too much on late-stage emergencies "
-            "and imported drugs while rural dispensaries lack basic antibiotics and gloves. The Roots "
-            "Party will rebuild Kenyan healthcare from the village dispensary upward.\n\n"
+            "and imported drugs while rural dispensaries lack basic antibiotics and gloves. This "
+            "proposal will rebuild Kenyan healthcare from the village dispensary upward.\n\n"
             "Primary Care First: Stocked Dispensaries and Paid CHPs\n"
             "Over 70% of Kenya's disease burden is preventable or treatable at Level 2 and Level 3 "
             "facilities. We will digitize public medical supply chains—overhauling KEMSA for radical "
@@ -341,7 +341,7 @@ BRIEFS = {
         "description": (
             "For years, Kenya borrowed heavily for overpriced flagship projects while farmers watched "
             "harvests rot on impassable mud roads and factories shut down under Africa's highest "
-            "electricity tariffs. The Roots Party infrastructure doctrine is simple: every shilling "
+            "electricity tariffs. The infrastructure proposal is simple: every shilling "
             "spent on concrete, wires, and pipes must directly lower the cost of Kenyan production.\n\n"
             "Farm-to-Market Roads and Freight Rail Integration\n"
             "We will audit and cap per-kilometre road construction costs using open international "
@@ -419,7 +419,7 @@ BRIEFS = {
         "target_revenue": "KES 150B+ Human Capital Return",
         "description": (
             "Education should be the great equalizer that turns talent into national prosperity—not "
-            "a source of crushing household fees and unemployed graduates. The Roots Party will align "
+            "a source of crushing household fees and unemployed graduates. This proposal would align "
             "Kenya's schools, technical colleges, and universities with the real demands of a modern "
             "industrial and digital economy.\n\n"
             "Fixing CBC and Fully Funding Public Schools\n"
@@ -500,7 +500,7 @@ BRIEFS = {
             "Kenya does not have a revenue problem; Kenya has a theft and impunity problem. Independent "
             "estimates show hundreds of billions of shillings lost every year to inflated tenders, "
             "ghost projects, and kickbacks—money that should fund hospitals, roads, and debt reduction. "
-            "The Roots Party will make stealing public funds impossible to hide and ruinous to attempt.\n\n"
+            "This proposal would make stealing public funds impossible to hide and ruinous to attempt.\n\n"
             "Open Contracting and Live Public Ledger\n"
             "Sunlight is the strongest disinfectant. Every national and county procurement—from tender "
             "specifications and competing bids to beneficial owners, unit prices, and milestone payments—will "
@@ -580,7 +580,7 @@ BRIEFS = {
             "gridlock costs the economy over KES 100 billion every year in lost productivity and fuel, "
             "while housing, water, and sewer infrastructure strain under unsustainable pressure. At the "
             "same time, vast regions of Northern and Eastern Kenya remain economically marginalized. "
-            "The Roots Party will separate Kenya's administrative capital from its commercial capital.\n\n"
+            "This proposal would separate Kenya's administrative capital from its commercial capital.\n\n"
             "Why Isiolo: Kenya's Geographic and LAPSSET Heart\n"
             "Located near Kenya's exact geographic centre, Isiolo already sits at the junction of the "
             "LAPSSET transport corridor, boasts an international airport, and offers expansive public "
@@ -658,7 +658,7 @@ BRIEFS = {
         "description": (
             "Over 75% of Kenya's population is under 35. Our youth are educated, creative, digitally "
             "native, and hungry to build—yet millions are trapped in underemployment or forced abroad "
-            "in search of dignity. The Roots Party rejects token handouts; we will build an economy "
+            "in search of dignity. This proposal goes beyond handouts and aims to build an economy "
             "where young Kenyans produce, innovate, and own wealth.\n\n"
             "24-Hour Economy and Flexible 4-Day Workweek Pilots\n"
             "Modern productivity is measured by output, not hours wasted in traffic. We will introduce "

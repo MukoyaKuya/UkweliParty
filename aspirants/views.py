@@ -1,125 +1,93 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import permission_required
 from django.contrib.admin.views.decorators import staff_member_required
-from django.core.cache import cache
-from django.db.models import Sum, Count, Q, Prefetch, Case, When, Value, IntegerField
+from django.views.decorators.cache import never_cache
+from django.core.paginator import Paginator
+from django.db.models import Count, Q, Prefetch
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
-from django.utils.dateparse import parse_date
+from datetime import timedelta
+
+from django.db import IntegrityError, transaction
+from django.views.decorators.http import require_safe
 from django.views.decorators.http import require_http_methods
 from django_ratelimit.decorators import ratelimit
 from core.utils.request import ratelimit_client_ip
 
 from .models import Aspirant, AspirantRegistration, LeadershipRole
-from .forms import AspirantRegistrationForm
-from .services import build_aspirant_profile_pdf, build_aspirants_report_pdf
+from .nomination_fees import ELECTED_POSITIONS, NOMINATION_FEES, PARTY_LIST_POSITIONS
+from .forms import AspirantDraftForm, AspirantRegistrationForm
+from .selectors import public_aspirant_role_counts, public_aspirants
+from .services import build_aspirants_report_pdf
 from core.models import County, Constituency
 
-DRAFT_TEXT_FIELDS = {
-    'id_number', 'surname', 'other_names', 'phone_number',
-    'email', 'position', 'constituency', 'ward', 'membership_status',
-}
-DRAFT_BOOL_FIELDS = {'is_incumbent', 'agreed_to_terms'}
-ALLOWED_PHOTO_TYPES = {'image/jpeg', 'image/png', 'image/jpg'}
-MAX_PHOTO_SIZE = 2 * 1024 * 1024
-
-
 @ratelimit(key=ratelimit_client_ip, rate='5/h', method='POST', block=True)
+@never_cache
+@require_http_methods(['GET', 'HEAD', 'POST'])
 def aspirant_registration(request, draft_token=None):
-    """View for aspirant registration with rate limiting and draft support"""
+    if request.method == 'POST':
+        with transaction.atomic():
+            response = _application_form(request, draft_token)
+    else:
+        response = _application_form(request, draft_token)
+    response['Referrer-Policy'] = 'no-referrer'
+    return response
 
-    # Check if resuming a draft
+
+def _application_form(request, draft_token):
     instance = None
     if draft_token:
-        instance = AspirantRegistration.objects.filter(draft_token=draft_token, status='draft').first()
-        if not instance:
-            messages.error(request, "Draft application not found or already submitted.")
+        drafts = AspirantRegistration.objects.filter(
+            draft_token=draft_token, status='draft',
+            created_at__gte=timezone.now() - timedelta(days=7),
+        )
+        if request.method == 'POST':
+            drafts = drafts.select_for_update()
+        instance = drafts.first()
+        if instance is None:
+            messages.error(request, 'Draft application expired or is unavailable.')
             return redirect('aspirants:aspirant_registration')
 
+    form = AspirantRegistrationForm(instance=instance)
     if request.method == 'POST':
-        form = AspirantRegistrationForm(request.POST, request.FILES, instance=instance)
-
-        # Check which button was clicked
         is_draft = 'save_draft' in request.POST
+        if is_draft and request.POST.get('website'):
+            return HttpResponse(status=400)
+        form_class = AspirantDraftForm if is_draft else AspirantRegistrationForm
+        bound = form_class(request.POST, request.FILES, instance=instance)
+        if bound.is_valid():
+            application = bound.save(commit=False)
+            application.status = 'draft' if is_draft else 'submitted'
+            if not is_draft:
+                application.draft_token = None
+                application.submitted_at = timezone.now()
+            try:
+                with transaction.atomic():
+                    application.save()
+            except IntegrityError:
+                if not AspirantRegistration.objects.filter(
+                    id_number=application.id_number,
+                ).exclude(status='draft').exclude(pk=application.pk).exists():
+                    raise
+                bound.add_error('id_number', 'This ID number has already been registered.')
+            else:
+                template = 'aspirant_draft_saved' if is_draft else 'aspirant_registration_success'
+                return render(request, f'aspirants/{template}.html', {'aspirant': application})
+        form = bound
 
-        if is_draft:
-            # Honeypot check even on draft saves
-            if request.POST.get('website'):
-                return HttpResponse(status=400)
-
-            # Save as draft using a strict allowlist of editable fields
-            aspirant_reg = instance or AspirantRegistration()
-
-            for field_name in DRAFT_TEXT_FIELDS:
-                if field_name in request.POST:
-                    setattr(aspirant_reg, field_name, request.POST.get(field_name, '').strip())
-
-            for field_name in DRAFT_BOOL_FIELDS:
-                if field_name in request.POST:
-                    raw = request.POST.get(field_name, '').strip().lower()
-                    setattr(aspirant_reg, field_name, raw in {'true', '1', 'on', 'yes'})
-
-            if 'date_of_birth' in request.POST:
-                raw_dob = request.POST.get('date_of_birth', '').strip()
-                parsed_dob = parse_date(raw_dob) if raw_dob else None
-                if parsed_dob or not raw_dob:
-                    aspirant_reg.date_of_birth = parsed_dob
-
-            if 'county' in request.POST:
-                county_val = request.POST.get('county', '').strip()
-                if county_val:
-                    try:
-                        aspirant_reg.county = County.objects.get(id=county_val)
-                    except (County.DoesNotExist, ValueError):
-                        aspirant_reg.county = None
-                else:
-                    aspirant_reg.county = None
-
-            # Only allow validated 'photo' uploads on draft save
-            photo = request.FILES.get('photo')
-            if photo:
-                content_type = getattr(photo, 'content_type', '')
-                if photo.size > MAX_PHOTO_SIZE:
-                    messages.error(request, "Photo must be less than 2MB.")
-                    counties = County.objects.all().order_by('name')
-                    return render(request, 'aspirants/aspirant_registration.html', {
-                        'form': form,
-                        'is_draft_resume': instance is not None,
-                        'counties': counties,
-                    })
-                if content_type and content_type not in ALLOWED_PHOTO_TYPES:
-                    messages.error(request, "Only JPG and PNG images are allowed.")
-                    counties = County.objects.all().order_by('name')
-                    return render(request, 'aspirants/aspirant_registration.html', {
-                        'form': form,
-                        'is_draft_resume': instance is not None,
-                        'counties': counties,
-                    })
-                aspirant_reg.photo = photo
-
-            aspirant_reg.status = 'draft'
-            aspirant_reg.save()
-            messages.success(request, "Draft saved! Use the link below to continue later.")
-            return render(request, 'aspirants/aspirant_draft_saved.html', {'aspirant': aspirant_reg})
-        else:
-            if form.is_valid():
-                aspirant_reg = form.save(commit=False)
-                aspirant_reg.status = 'submitted'
-                aspirant_reg.save()
-                messages.success(request, "Registration successful!")
-                return render(request, 'aspirants/aspirant_registration_success.html', {'aspirant': aspirant_reg})
-    else:
-        form = AspirantRegistrationForm(instance=instance)
-
-    counties = County.objects.all().order_by('name')
     return render(request, 'aspirants/aspirant_registration.html', {
         'form': form,
         'is_draft_resume': instance is not None,
-        'counties': counties
+        'counties': County.objects.order_by('name'),
+        'nomination_fees': NOMINATION_FEES,
+        'elected_fee_options': [(label, NOMINATION_FEES[key]) for key, label, _ in ELECTED_POSITIONS],
+        'party_list_options': [(key, label, NOMINATION_FEES[key]) for key, label, _ in PARTY_LIST_POSITIONS],
     })
 
 
 @ratelimit(key=ratelimit_client_ip, rate='10/m', method='POST', block=True)
+@never_cache
 def aspirant_status(request):
     """View for checking application status.
 
@@ -153,49 +121,45 @@ def check_aspirant_id(request):
     return HttpResponse('')
 
 
+ASPIRANT_ROLE_LABELS = {
+    'all': 'All Positions',
+    'president': 'President',
+    'governor': 'Governor',
+    'senator': 'Senator',
+    'woman_rep': 'Woman Representative',
+    'mp': 'Member of Parliament',
+    'mca': 'MCA',
+}
+
+
 def aspirant_list(request):
-    """List all aspirants with filtering"""
-    import logging
-    logger = logging.getLogger(__name__)
+    role = (request.GET.get('role') or 'all').strip()
+    query = (request.GET.get('q') or '').strip()
+    county_slug = (request.GET.get('county') or '').strip()
 
-    try:
-        role = request.GET.get('role', 'all')
-        aspirants = Aspirant.objects.filter(is_active=True).select_related('county', 'constituency')
+    queryset = public_aspirants(role=role, query=query, county_slug=county_slug)
+    page = Paginator(queryset, 24).get_page(request.GET.get('page'))
+    role_counts = public_aspirant_role_counts(query=query, county_slug=county_slug)
+    counties = list(County.objects.only('id', 'name', 'slug').order_by('name'))
+    selected_county_name = next((c.name for c in counties if c.slug == county_slug), '')
 
-        if role != 'all':
-            aspirants = aspirants.filter(role=role)
-        else:
-            # Define priority for roles
-            role_priority = Case(
-                When(role='president', then=Value(1)),
-                When(role='governor', then=Value(2)),
-                When(role='senator', then=Value(3)),
-                When(role='woman_rep', then=Value(4)),
-                When(role='mp', then=Value(5)),
-                When(role='mca', then=Value(6)),
-                default=Value(7),
-                output_field=IntegerField(),
-            )
-            aspirants = aspirants.order_by(role_priority, 'name')
-
-        return render(request, 'aspirants/aspirant_list.html', {
-            'aspirants': aspirants,
-            'current_role': role
-        })
-    except Exception as e:
-        logger.error(f"Error in aspirant_list view: {str(e)}", exc_info=True)
-        # Return empty queryset to prevent 500 error
-        aspirants = Aspirant.objects.none()
-
-        return render(request, 'aspirants/aspirant_list.html', {
-            'aspirants': aspirants,
-            'current_role': role
-        })
+    return render(request, 'aspirants/aspirant_list.html', {
+        'aspirants': page,
+        'current_role': role,
+        'current_role_label': ASPIRANT_ROLE_LABELS.get(role, role.replace('_', ' ').title()),
+        'role_counts': role_counts,
+        'counties': counties,
+        'selected_county': county_slug,
+        'selected_county_name': selected_county_name,
+        'search_query': query,
+        'total_results': page.paginator.count,
+        'has_filters': bool(query or county_slug or role != 'all'),
+    })
 
 
 def aspirant_detail(request, uuid):
     """Generic detail view for any aspirant"""
-    aspirant = get_object_or_404(Aspirant, uuid=uuid)
+    aspirant = get_object_or_404(public_aspirants(), uuid=uuid)
     return render(request, 'aspirants/aspirant_detail.html', {'aspirant': aspirant})
 
 
@@ -204,7 +168,7 @@ def mp_list(request):
     # Only show counties that have constituencies populated
 
     # Annotate with count of active MP aspirants
-    counties = County.objects.annotate(
+    counties = County.objects.only('name', 'slug', 'code', 'presence_status').annotate(
         c_count=Count('constituencies', distinct=True),
         aspirant_count=Count('aspirant_profiles', filter=Q(aspirant_profiles__is_active=True, aspirant_profiles__role='mp'), distinct=True)
     ).filter(c_count__gt=0).order_by('name')
@@ -266,7 +230,34 @@ def mp_candidate_detail(request, constituency_slug):
     })
 
 
+@never_cache
 @staff_member_required
+@permission_required('aspirants.view_aspirantregistration', raise_exception=True)
+@require_safe
+def download_application_photo(request, uuid):
+    from django.http import Http404
+
+    application = get_object_or_404(AspirantRegistration, uuid=uuid)
+    if not application.photo:
+        raise Http404
+    return FileResponse(application.photo, as_attachment=True)
+
+
+@never_cache
+@staff_member_required
+@permission_required('aspirants.view_aspirantregistration', raise_exception=True)
+def download_saved_report(request, report_id):
+    from core.models import PartyReport
+    report = get_object_or_404(PartyReport, pk=report_id, report_type='aspirants_list')
+    if not report.pdf_file:
+        from django.http import Http404
+        raise Http404
+    return FileResponse(report.pdf_file, as_attachment=True)
+
+
+@never_cache
+@staff_member_required
+@permission_required('aspirants.view_aspirantregistration', raise_exception=True)
 def download_aspirant_pdf(request, uuid):
     """Trigger async generation of aspirant profile PDF, or serve if ready."""
     aspirant = get_object_or_404(AspirantRegistration, uuid=uuid)
@@ -280,15 +271,21 @@ def download_aspirant_pdf(request, uuid):
     return render(request, 'aspirants/profile_processing.html', {'aspirant': aspirant})
 
 
+@never_cache
 @staff_member_required
+@permission_required('aspirants.view_aspirantregistration', raise_exception=True)
 def check_aspirant_profile_status(request, uuid):
     aspirant = get_object_or_404(AspirantRegistration, uuid=uuid)
     if aspirant.profile_pdf:
-        return render(request, 'aspirants/partials/profile_ready.html', {'aspirant': aspirant})
+        response = render(request, 'aspirants/partials/profile_ready.html', {'aspirant': aspirant})
+        response['HX-Reswap'] = 'outerHTML'
+        return response
     return render(request, 'aspirants/partials/profile_status.html', {'aspirant': aspirant})
 
 
+@never_cache
 @staff_member_required
+@permission_required('aspirants.view_aspirantregistration', raise_exception=True)
 def download_aspirants_list_pdf(request):
     """Download PDF report of aspirant applications (AspirantRegistration) filtered by position."""
     role = request.GET.get('role', 'all')
@@ -298,16 +295,21 @@ def download_aspirants_list_pdf(request):
     return FileResponse(buffer, as_attachment=True, filename=filename)
 
 
+@never_cache
 @staff_member_required
+@permission_required('aspirants.view_aspirantregistration', raise_exception=True)
 def check_aspirant_report_status(request, report_id):
     from core.models import PartyReport
-    report = get_object_or_404(PartyReport, id=report_id)
+    report = get_object_or_404(PartyReport, id=report_id, report_type='aspirants_list')
     if report.pdf_file:
-        return render(request, 'aspirants/partials/report_ready.html', {'report': report})
+        response = render(request, 'aspirants/partials/report_ready.html', {'report': report})
+        response['HX-Reswap'] = 'outerHTML'
+        return response
     return render(request, 'aspirants/partials/report_status.html', {'report': report})
 
 
 def role_detail(request, slug):
     """Detail view for leadership roles"""
     role = get_object_or_404(LeadershipRole, slug=slug)
-    return render(request, 'aspirants/role_detail.html', {'role': role})
+    other_roles = LeadershipRole.objects.exclude(pk=role.pk).only('slug', 'title').order_by('title', 'pk')
+    return render(request, 'aspirants/role_detail.html', {'role': role, 'other_roles': other_roles})

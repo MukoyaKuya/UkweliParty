@@ -1,0 +1,82 @@
+.ukweli-about-page.about-panel {
+    container-type: inline-size;
+    background: linear-gradient(160deg,#f9fcfe,#e6f2fa 40%,#fafcfd 80%) top/100% 360px no-repeat, white;
+    padding: clamp(24px,3vw,54px) clamp(16px,2.2vw,40px) 60px;
+    color: #07101c;
+    gap: clamp(24px,2.8vw,48px);
+}
+.about-top,.about-mark,.about-intro { display:flex; align-items:center }
+.about-top { justify-content:space-between; gap:24px; padding-left:1.2cqw }
+.about-top h1 { font-size:clamp(36px,6.3cqw,96px); font-weight:900; line-height:1.1; letter-spacing:-.055em }
+.about-top h1 span { color:#006331 }
+.about-top h1::after { content:""; display:block; background:#e51624; width:.94em; height:.08em; border-radius:8px; margin:14px 0 10px }
+.about-top p { max-width:43ch; font-size:clamp(17px,1.8cqw,26px); line-height:1.36 }
+.about-mark,.about-intro,.about-principles details {
+    background:linear-gradient(140deg,#fff,#f3f8f6);
+    border:1px solid #ccded6;
+    border-radius:20px;
+    box-shadow:0 14px 22px -12px #023e302b;
+}
+.about-mark { background:#fffffff2; padding:1.8cqw 2.5cqw; border:0; gap:1.2cqw; white-space:nowrap }
+.about-mark img { width:9cqw; height:8cqw; object-fit:contain }
+.about-mark strong { border-left:1px solid; padding-left:1.6cqw; font-size:2cqw; font-weight:900; text-align:center }
+.about-mark small { display:block; font-size:.58em; letter-spacing:.3em; border-top:1px solid #83988e; padding-top:.4em }
+.about-intro { position:relative; overflow:hidden; padding:2.7cqw 3.4cqw 3.4cqw; gap:2.5cqw; font-size:clamp(16px,1.48cqw,21px); line-height:1.45 }
+.about-intro::after { content:""; position:absolute; inset:auto 0 0; height:8px; background:linear-gradient(90deg,#00552e 20%,#ed1623 20% 30%,#cee5dc 30%) }
+.about-intro h2 { font-weight:900; color:#00351e; font-size:clamp(26px,3cqw,44px); line-height:1.15; margin-bottom:12px; letter-spacing:-.03em }
+.about-copy p+p,.about-copy+.about-copy { margin-top:.85em }
+.about-book { align-self:stretch; border-right:1px solid #bbcfc5; padding:1.5cqw 2.5cqw 0 0 }
+.about-book svg,.about-principles svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; box-sizing:border-box }
+.about-book svg { width:7cqw; height:7cqw; padding:1.8cqw; background:linear-gradient(130deg,#087720,#004326); color:white; border-radius:20%; box-shadow:0 10px 20px #00722a24 }
+.about-principles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4cqw; align-items:start }
+.about-principles details:nth-child(2) { color:white; background:linear-gradient(135deg,#076838,#003d22) }
+.about-principles summary { cursor:pointer; display:flex; gap:1.4cqw; position:relative; padding:2cqw 54px 2cqw 1.5cqw; min-height:max(176px,13cqw); font-size:clamp(15px,1.33cqw,20px); line-height:1.38; list-style:none }
+.about-principles summary::-webkit-details-marker { display:none }
+.about-principles strong { display:block; font-size:clamp(20px,2cqw,31px); font-weight:850; letter-spacing:-.035em; margin-bottom:10px }
+.about-principles svg { border-radius:50%; background:#dff7df; color:#00471e; flex:none }
+.about-principles svg { width:4.9cqw; height:4.9cqw; padding:1.1cqw }
+.about-arrow {
+    position:absolute;
+    right:10px;
+    top:calc(2cqw + clamp(13.8px,1.38cqw,21.4px) - 22px);
+    width:44px;
+    height:44px;
+    font-size:0;
+    color:#006337;
+}
+.about-principles details:nth-child(2) svg { background:#13762e; color:white }
+.about-principles details:nth-child(2) .about-arrow { color:white }
+.about-arrow::before {
+    content:"";
+    position:absolute;
+    inset:9px;
+    background:currentColor;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 8.5 12 15.5 19 8.5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.about-principles details[open] .about-arrow::before { transform:rotate(180deg) }
+.about-principles summary:focus-visible { outline:2px solid currentColor; outline-offset:-5px; border-radius:20px }
+@media (hover:hover) { .about-principles summary:hover .about-arrow::before { scale:1.12 } }
+@media (prefers-reduced-motion:no-preference) {
+    .about-arrow::before { transition:transform 180ms ease }
+}
+.about-principles details>div { margin:0 20px; padding:16px 0 24px; border-top:1px solid #88ad99 }
+.about-principles ul { list-style:disc; padding-left:20px }
+@container (max-width: 960px) {
+    .about-principles { grid-template-columns:1fr; gap:16px }
+    .about-principles summary { padding:22px 52px 24px 18px; gap:16px; min-height:0 }
+    .about-principles svg { width:48px; height:48px; padding:10px }
+    .about-arrow { right:8px; top:14px }
+}
+@container (max-width: 660px) {
+    .about-top h1 + p { display:none }
+    .about-top,.about-intro { flex-direction:column; align-items:flex-start; padding-left:0 }
+    .about-mark { align-self:center; justify-content:center; width:100%; padding:12px 4cqw; gap:min(4cqw, 16px) }
+    .about-mark img { width:min(31cqw, 116px); height:min(25cqw, 94px) }
+    .about-mark strong { font-size:clamp(16px, 6.3cqw, 24px); padding-left:min(4cqw, 16px) }
+    .about-intro { padding:20px 18px 30px; gap:15px }
+    .about-book { border:0; padding:0 }
+    .about-book svg { width:48px; height:48px; padding:12px }
+    .about-principles summary { padding:18px 54px 24px 12px; gap:10px }
+    .about-principles svg { width:36px; height:36px; padding:7px }
+    .about-arrow { top:10px }
+}

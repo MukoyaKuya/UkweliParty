@@ -1,11 +1,20 @@
-<form hx-post="{% url 'subscribe' %}" hx-swap="outerHTML" method="post" action="{% url 'subscribe' %}"
-    class="flex flex-col sm:flex-row gap-2 sm:gap-0 w-full">
+{% if deferred %}
+<div class="ukweli-newsletter-form" aria-busy="true">
+    <div class="ukweli-newsletter-field">
+        <input type="email" placeholder="Enter your email" aria-label="Email address" disabled>
+    </div>
+    <button type="button" class="ukweli-newsletter-button" disabled>Sign Up</button>
+</div>
+{% else %}
+<form hx-post="{% url 'subscribe' %}" hx-swap="outerHTML" method="post" action="{% url 'subscribe' %}" class="ukweli-newsletter-form">
     {% csrf_token %}
-    <input type="email" name="email" placeholder="Enter your email"
-        class="w-full bg-white text-roots-black px-6 py-4 font-bold uppercase focus:outline-none border-4 border-transparent focus:border-roots-red min-w-0"
-        required aria-label="Email Address">
-    <button type="submit"
-        class="bg-roots-red text-white px-6 md:px-8 py-4 font-black uppercase border-4 border-roots-red hover:bg-white hover:text-roots-red transition-all whitespace-nowrap w-full sm:w-auto">
-        Sign Up
-    </button>
+    <div class="ukweli-newsletter-field">
+        <input type="email" name="email" value="{{ form.email.value|default:'' }}" placeholder="Enter your email" autocomplete="email"
+               aria-label="Email address" {% if form.email.errors %}aria-invalid="true" aria-describedby="newsletter-email-error"{% endif %} required>
+        {% if form.email.errors %}
+        <p id="newsletter-email-error" class="ukweli-newsletter-error" role="alert">{{ form.email.errors.0 }}</p>
+        {% endif %}
+    </div>
+    <button type="submit" class="ukweli-newsletter-button">Sign Up</button>
 </form>
+{% endif %}

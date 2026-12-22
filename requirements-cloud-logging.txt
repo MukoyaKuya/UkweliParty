@@ -1,0 +1,3 @@
+# Optional Google Cloud structured logging for deployments that use Cloud Logging.
+# Platform stdout collection remains available without this extra.
+google-cloud-logging==3.11.4

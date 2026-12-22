@@ -1,9 +1,12 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+
+from . import admin_accounts as admin_accounts
 from .models import Member, CoordinatorApplicant
 
 @admin.register(Member)
 class MemberAdmin(ModelAdmin):
+    exclude = ("membership_card",)
     list_display = ('full_name', 'id_number', 'phone_number', 'county', 'created_at')
     list_filter = ('created_at', 'county')
     list_select_related = ('county',)
@@ -21,6 +24,7 @@ class MemberAdmin(ModelAdmin):
 
 @admin.register(CoordinatorApplicant)
 class CoordinatorApplicantAdmin(ModelAdmin):
+    exclude = ("membership_card",)
     list_display = ('full_name', 'id_number', 'phone_number', 'county', 'created_at')
     list_filter = ('created_at', 'county')
     list_select_related = ('county',)

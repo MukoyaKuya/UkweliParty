@@ -1,208 +1,346 @@
 {% extends "base.html" %}
-{% load thumbnail cropping %}
+{% load thumbnail cropping static %}
 
-{% block title %}Aspirants - Roots Party{% endblock %}
+{% block title %}Aspirants - Ukweli Party{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/aspirant-list.css' %}?v=20261213-ui-polish">
+{% endblock %}
 
 {% block content %}
-<!-- Header Section with Blueprint Background -->
-<div class="relative py-16 bg-white border-b-4 border-roots-black overflow-hidden">
-    <!-- Blueprint Grid Background -->
-    <div class="absolute inset-0 opacity-5"
-        style="background-image: linear-gradient(#1a1a1a 1px, transparent 1px), linear-gradient(90deg, #1a1a1a 1px, transparent 1px); background-size: 20px 20px;">
-    </div>
+<div class="aspirants-directory-page">
+    <!-- Aspirant directory header -->
+    <section class="aspirants-directory-hero" aria-labelledby="aspirants-directory-heading">
+        <div class="aspirants-directory-ribbon" aria-hidden="true"></div>
+        <div class="aspirants-directory-shell">
+            <div class="aspirants-directory-intro">
+                <div class="aspirants-tricolor-bar" aria-hidden="true">
+                    <span class="is-green"></span>
+                    <span class="is-red"></span>
+                    <span class="is-black"></span>
+                </div>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center">
-            <!-- Title Badge -->
-            <div class="inline-block mb-6">
-                <span
-                    class="bg-roots-red text-white text-sm font-black uppercase px-4 py-2 border-2 border-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] transform -rotate-1">
-                    Meet Your Leaders
-                </span>
-            </div>
+                <!-- Eyebrow Pill -->
+                <div class="aspirants-directory-eyebrow">
+                    <span class="aspirants-eyebrow-dot" aria-hidden="true"></span>
+                    <span>Meet Your Leaders</span>
+                </div>
 
-            <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-4 text-roots-black">
-                Roots Party <span class="text-roots-red">Aspirants</span>
-            </h1>
-            <p class="text-xl text-gray-600 max-w-2xl mx-auto font-bold">
-                The warriors stepping up to liberate Kenya. Each one verified and ready to serve.
-            </p>
+                <h1 id="aspirants-directory-heading" class="aspirants-directory-title">
+                    Ukweli Party <span class="aspirants-title-accent">Aspirants</span>
+                </h1>
+                <p class="aspirants-directory-summary">
+                    The leaders stepping up to serve Kenya. Every candidate vetted, accountable, and ready to deliver.
+                </p>
 
-            <!-- Role Filter Tabs -->
-            <div class="mt-10 flex flex-wrap justify-center gap-3">
-                <a href="?role=all"
-                    class="group px-5 py-3 border-4 border-roots-black font-black uppercase text-sm tracking-wider transition-all duration-200 flex items-center gap-2
-                   {% if current_role == 'all' %}bg-roots-black text-white shadow-none translate-x-1 translate-y-1{% else %}bg-white text-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] hover:shadow-none hover:translate-x-1 hover:translate-y-1{% endif %}">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                        stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                    </svg>
-                    All
-                </a>
-                <a href="?role=president"
-                    class="group px-5 py-3 border-4 border-roots-black font-black uppercase text-sm tracking-wider transition-all duration-200 flex items-center gap-2
-                   {% if current_role == 'president' %}bg-roots-black text-white shadow-none translate-x-1 translate-y-1{% else %}bg-white text-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] hover:shadow-none hover:translate-x-1 hover:translate-y-1{% endif %}">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                        stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
-                    </svg>
-                    President
-                </a>
-                <a href="?role=governor"
-                    class="group px-5 py-3 border-4 border-roots-black font-black uppercase text-sm tracking-wider transition-all duration-200 flex items-center gap-2
-                   {% if current_role == 'governor' %}bg-roots-black text-white shadow-none translate-x-1 translate-y-1{% else %}bg-white text-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] hover:shadow-none hover:translate-x-1 hover:translate-y-1{% endif %}">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                        stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" />
-                    </svg>
-                    Governor
-                </a>
-                <a href="?role=senator"
-                    class="group px-5 py-3 border-4 border-roots-black font-black uppercase text-sm tracking-wider transition-all duration-200 flex items-center gap-2
-                   {% if current_role == 'senator' %}bg-roots-black text-white shadow-none translate-x-1 translate-y-1{% else %}bg-white text-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] hover:shadow-none hover:translate-x-1 hover:translate-y-1{% endif %}">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                        stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" />
-                    </svg>
-                    Senator
-                </a>
-                <a href="?role=woman_rep"
-                    class="group px-5 py-3 border-4 border-roots-black font-black uppercase text-sm tracking-wider transition-all duration-200 flex items-center gap-2
-                   {% if current_role == 'woman_rep' %}bg-roots-black text-white shadow-none translate-x-1 translate-y-1{% else %}bg-white text-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] hover:shadow-none hover:translate-x-1 hover:translate-y-1{% endif %}">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                        stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                    Woman Rep
-                </a>
-                <a href="?role=mp"
-                    class="group px-5 py-3 border-4 border-roots-black font-black uppercase text-sm tracking-wider transition-all duration-200 flex items-center gap-2
-                   {% if current_role == 'mp' %}bg-roots-black text-white shadow-none translate-x-1 translate-y-1{% else %}bg-white text-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] hover:shadow-none hover:translate-x-1 hover:translate-y-1{% endif %}">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                        stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
-                    </svg>
-                    MP
-                </a>
-                <a href="?role=mca"
-                    class="group px-5 py-3 border-4 border-roots-black font-black uppercase text-sm tracking-wider transition-all duration-200 flex items-center gap-2
-                   {% if current_role == 'mca' %}bg-roots-black text-white shadow-none translate-x-1 translate-y-1{% else %}bg-white text-roots-black shadow-[4px_4px_0px_0px_#1a1a1a] hover:shadow-none hover:translate-x-1 hover:translate-y-1{% endif %}">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                        stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                    </svg>
-                    MCA
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
+                <div class="aspirants-hero-actions">
+                    <a href="{% url 'aspirants:aspirant_registration' %}" class="aspirants-hero-cta">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                        </svg>
+                        Run for Office
+                    </a>
+                    <a href="{% url 'aspirants:aspirant_status' %}" class="aspirants-hero-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                        Check Application Status
+                    </a>
+                </div>
 
-<!-- Aspirants Grid -->
-<div class="py-16 bg-gray-50 min-h-screen relative">
-    <!-- Subtle Grid Background -->
-    <div class="absolute inset-0 opacity-[0.02]"
-        style="background-image: linear-gradient(#1a1a1a 1px, transparent 1px), linear-gradient(90deg, #1a1a1a 1px, transparent 1px); background-size: 40px 40px;">
-    </div>
-
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {% for aspirant in aspirants %}
-            <div
-                class="group bg-white border-4 border-roots-black shadow-[8px_8px_0px_0px_#1a1a1a] hover:shadow-[12px_12px_0px_0px_#E60000] hover:-translate-x-1 hover:-translate-y-1 transition-all duration-300">
-                <!-- Image Section -->
-                <div class="aspect-square border-b-4 border-roots-black overflow-hidden relative">
-                    {% if aspirant.profile_image %}
-                    <img src="{{ aspirant.profile_image.url }}" alt="{{ aspirant.name }}"
-                        class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500">
-                    <!-- Red Overlay on Hover -->
-                    <div
-                        class="absolute inset-0 bg-roots-red mix-blend-multiply opacity-0 group-hover:opacity-20 transition-opacity duration-300">
-                    </div>
-                    {% else %}
-                    <div class="w-full h-full bg-gray-100 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1"
-                            stroke="currentColor" class="w-24 h-24 text-gray-300">
+                <!-- Role Filter Tabs -->
+                <nav class="aspirants-role-filters" aria-label="Filter aspirants by role">
+                    <a href="?role=all{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if selected_county %}&amp;county={{ selected_county|urlencode }}{% endif %}"
+                        class="aspirant-role-filter {% if current_role == 'all' %}is-active{% endif %}"
+                        {% if current_role == 'all' %}aria-current="page"{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+                        </svg>
+                        <span>All</span>
+                        <span class="aspirant-role-count">{{ role_counts.all|default:0 }}</span>
+                    </a>
+                    <a href="?role=president{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if selected_county %}&amp;county={{ selected_county|urlencode }}{% endif %}"
+                        class="aspirant-role-filter {% if current_role == 'president' %}is-active{% endif %}"
+                        {% if current_role == 'president' %}aria-current="page"{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
+                        </svg>
+                        <span>President</span>
+                        <span class="aspirant-role-count">{{ role_counts.president|default:0 }}</span>
+                    </a>
+                    <a href="?role=governor{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if selected_county %}&amp;county={{ selected_county|urlencode }}{% endif %}"
+                        class="aspirant-role-filter {% if current_role == 'governor' %}is-active{% endif %}"
+                        {% if current_role == 'governor' %}aria-current="page"{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" />
+                        </svg>
+                        <span>Governor</span>
+                        <span class="aspirant-role-count">{{ role_counts.governor|default:0 }}</span>
+                    </a>
+                    <a href="?role=senator{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if selected_county %}&amp;county={{ selected_county|urlencode }}{% endif %}"
+                        class="aspirant-role-filter {% if current_role == 'senator' %}is-active{% endif %}"
+                        {% if current_role == 'senator' %}aria-current="page"{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" />
+                        </svg>
+                        <span>Senator</span>
+                        <span class="aspirant-role-count">{{ role_counts.senator|default:0 }}</span>
+                    </a>
+                    <a href="?role=woman_rep{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if selected_county %}&amp;county={{ selected_county|urlencode }}{% endif %}"
+                        class="aspirant-role-filter {% if current_role == 'woman_rep' %}is-active{% endif %}"
+                        {% if current_role == 'woman_rep' %}aria-current="page"{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                         </svg>
-                    </div>
-                    {% endif %}
-
-                    <!-- Role Badge -->
-                    <div
-                        class="absolute bottom-0 left-0 right-0 bg-roots-red text-white font-black px-4 py-2 text-sm uppercase tracking-wider flex items-center justify-between">
-                        <span>{{ aspirant.get_role_display }}</span>
-                        <!-- Verified Check -->
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
-                            <path fill-rule="evenodd"
-                                d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
-                                clip-rule="evenodd" />
+                        <span>Woman Rep</span>
+                        <span class="aspirant-role-count">{{ role_counts.woman_rep|default:0 }}</span>
+                    </a>
+                    <a href="?role=mp{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if selected_county %}&amp;county={{ selected_county|urlencode }}{% endif %}"
+                        class="aspirant-role-filter {% if current_role == 'mp' %}is-active{% endif %}"
+                        {% if current_role == 'mp' %}aria-current="page"{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
                         </svg>
-                    </div>
-                </div>
-
-                <!-- Content Section -->
-                <div class="p-6">
-                    <h3 class="text-xl font-black uppercase mb-1 group-hover:text-roots-red transition-colors">
-                        {{ aspirant.name }}
-                    </h3>
-                    <p class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-5 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                            stroke="currentColor" class="w-4 h-4 text-roots-red">
+                        <span>MP</span>
+                        <span class="aspirant-role-count">{{ role_counts.mp|default:0 }}</span>
+                    </a>
+                    <a href="?role=mca{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if selected_county %}&amp;county={{ selected_county|urlencode }}{% endif %}"
+                        class="aspirant-role-filter {% if current_role == 'mca' %}is-active{% endif %}"
+                        {% if current_role == 'mca' %}aria-current="page"{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                         </svg>
-                        {% if aspirant.constituency %}
-                        {{ aspirant.constituency.name }}
-                        {% elif aspirant.county %}
-                        {{ aspirant.county.name }} County
-                        {% else %}
-                        National
-                        {% endif %}
-                    </p>
-
-                    <a href="{% url 'aspirants:aspirant_detail' aspirant.uuid %}"
-                        class="block text-center w-full bg-roots-black text-white font-black py-3 border-4 border-roots-black uppercase text-sm tracking-wider hover:bg-roots-red hover:border-roots-red transition-colors">
-                        View Profile →
+                        <span>MCA</span>
+                        <span class="aspirant-role-count">{{ role_counts.mca|default:0 }}</span>
                     </a>
-                </div>
+                </nav>
             </div>
-            {% empty %}
-            <!-- Empty State -->
-            <div class="col-span-full">
-                <div class="text-center py-20 bg-white border-4 border-dashed border-gray-300">
-                    <div
-                        class="w-24 h-24 mx-auto mb-6 bg-gray-100 border-4 border-gray-200 rounded-full flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                            stroke="currentColor" class="w-12 h-12 text-gray-400">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                        </svg>
-                    </div>
-                    <h3 class="text-3xl font-black uppercase mb-3 text-gray-700">No Aspirants Found</h3>
-                    <p class="text-gray-500 font-bold text-lg max-w-md mx-auto">
-                        We're currently recruiting warriors for this position. Check back soon or explore other roles.
-                    </p>
-                    <a href="?role=all"
-                        class="inline-block mt-8 bg-roots-black text-white font-black px-8 py-3 uppercase tracking-wider border-4 border-roots-black hover:bg-roots-red hover:border-roots-red transition-colors">
-                        View All Aspirants
-                    </a>
-                </div>
-            </div>
-            {% endfor %}
         </div>
-    </div>
+    </section>
+
+    <!-- Aspirant results -->
+    <section class="aspirants-directory-results" aria-label="Aspirants directory results">
+        <div class="aspirants-directory-container">
+            <!-- Search, County Filter & Summary Toolbar -->
+            <div class="aspirants-toolbar">
+                <div class="aspirants-toolbar-meta">
+                    <span class="aspirants-results-count">
+                        <strong>{{ total_results }}</strong>
+                        verified aspirant{{ total_results|pluralize }}
+                    </span>
+                    {% if current_role != 'all' %}
+                    <span class="aspirants-filter-chip">Role: {{ current_role_label }}</span>
+                    {% endif %}
+                    {% if selected_county_name %}
+                    <span class="aspirants-filter-chip">County: {{ selected_county_name }}</span>
+                    {% endif %}
+                    {% if search_query %}
+                    <span class="aspirants-filter-chip">Search: “{{ search_query }}”</span>
+                    {% endif %}
+                    {% if has_filters %}
+                    <a href="?role=all" class="aspirants-clear-link">Clear filters</a>
+                    {% endif %}
+                </div>
+
+                <form method="get" action="" class="aspirants-filter-form" role="search" aria-label="Search and filter aspirants">
+                    <input type="hidden" name="role" value="{{ current_role }}">
+                    <div class="aspirants-search-field">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                        <input
+                            type="search"
+                            name="q"
+                            value="{{ search_query }}"
+                            placeholder="Search name, constituency, ward..."
+                            aria-label="Search aspirants by name or location">
+                    </div>
+
+                    <div class="aspirants-county-field">
+                        <select name="county" aria-label="Filter by county" onchange="this.form.submit()">
+                            <option value="">All 47 Counties</option>
+                            {% for county in counties %}
+                            <option value="{{ county.slug }}" {% if selected_county == county.slug %}selected{% endif %}>
+                                {{ county.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="aspirants-filter-submit">
+                        Filter
+                    </button>
+                </form>
+            </div>
+
+            <div class="aspirant-card-grid">
+                {% for aspirant in aspirants %}
+                <article class="aspirant-profile-card">
+                    <!-- Image Section -->
+                    <div class="aspirant-profile-photo">
+                        {% if aspirant.profile_image %}
+                        <img src="{{ aspirant.profile_image.url }}" alt="{{ aspirant.name }}" loading="lazy" decoding="async">
+                        {% else %}
+                        <div class="aspirant-profile-placeholder" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                            </svg>
+                        </div>
+                        {% endif %}
+
+                        <!-- Role Badge -->
+                        <div class="aspirant-profile-role">
+                            <span>{{ aspirant.get_role_display }}</span>
+                            <span class="aspirant-verified-pill" title="Verified Ukweli Party Aspirant">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                                Verified
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Content Section -->
+                    <div class="aspirant-profile-content">
+                        <h3>{{ aspirant.name }}</h3>
+                        <p class="aspirant-profile-location">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                            </svg>
+                            <span>
+                                {% if aspirant.ward %}
+                                    {{ aspirant.ward }} Ward{% if aspirant.county %}, {{ aspirant.county.name }}{% endif %}
+                                {% elif aspirant.constituency %}
+                                    {{ aspirant.constituency.name }}{% if aspirant.constituency.county %}, {{ aspirant.constituency.county.name }}{% elif aspirant.county %}, {{ aspirant.county.name }}{% endif %}
+                                {% elif aspirant.county %}
+                                    {{ aspirant.county.name }} County
+                                {% else %}
+                                    National
+                                {% endif %}
+                            </span>
+                        </p>
+
+                        {% if aspirant.description %}
+                        <p class="aspirant-profile-bio">{{ aspirant.description|striptags|truncatewords:18 }}</p>
+                        {% endif %}
+
+                        <a href="{% url 'aspirants:aspirant_detail' aspirant.uuid %}" class="aspirant-profile-link">
+                            View Profile
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                            </svg>
+                        </a>
+                    </div>
+                </article>
+                {% empty %}
+                <!-- Context-Aware Empty State -->
+                <div class="aspirant-empty-wrap">
+                    <div class="aspirant-empty-state">
+                        <div class="aspirant-empty-icon" aria-hidden="true">
+                            {% if search_query or selected_county %}
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                            </svg>
+                            {% else %}
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+                            </svg>
+                            {% endif %}
+                        </div>
+
+                        {% if search_query or selected_county %}
+                            <h2 class="aspirant-empty-title">No Matching Aspirants Found</h2>
+                            <p class="aspirant-empty-copy">
+                                No verified aspirants matched
+                                {% if search_query %}“{{ search_query }}”{% endif %}
+                                {% if search_query and selected_county_name %} in {% endif %}
+                                {% if selected_county_name %}{{ selected_county_name }} County{% endif %}.
+                                Try adjusting your search or resetting active filters.
+                            </p>
+                            <div class="aspirant-empty-actions">
+                                <a href="?role={{ current_role|urlencode }}" class="aspirant-empty-action">
+                                    Reset Search &amp; County
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                                    </svg>
+                                </a>
+                                <a href="?role=all" class="aspirant-empty-action is-secondary">
+                                    View All Positions
+                                </a>
+                            </div>
+                        {% elif current_role != 'all' %}
+                            <h2 class="aspirant-empty-title">No {{ current_role_label }} Aspirants Yet</h2>
+                            <p class="aspirant-empty-copy">
+                                We're currently vetting {{ current_role_label }} candidates across the country. Explore other positions or step forward to run under the Ukweli Party ticket.
+                            </p>
+                            <div class="aspirant-empty-actions">
+                                <a href="?role=all" class="aspirant-empty-action">
+                                    Explore All Positions
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                                    </svg>
+                                </a>
+                                <a href="{% url 'aspirants:aspirant_registration' %}" class="aspirant-empty-action is-crimson">
+                                    Apply as an Aspirant
+                                </a>
+                            </div>
+                        {% else %}
+                            <h2 class="aspirant-empty-title">Candidate Directory Opening Soon</h2>
+                            <p class="aspirant-empty-copy">
+                                Our transparent vetting and nominations process is underway across all 47 counties. Ready to serve your community with courage and integrity?
+                            </p>
+                            <div class="aspirant-empty-actions">
+                                <a href="{% url 'aspirants:aspirant_registration' %}" class="aspirant-empty-action is-crimson">
+                                    Apply as an Aspirant
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                                    </svg>
+                                </a>
+                                <a href="{% url 'home' %}#roles" class="aspirant-empty-action">
+                                    Explore Leadership Roles
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        <div class="aspirant-empty-highlights">
+                            <div class="aspirant-highlight-item">
+                                <span class="aspirant-highlight-badge">47 Counties</span>
+                                <span class="aspirant-highlight-text">Nationwide grassroots nominations</span>
+                            </div>
+                            <div class="aspirant-highlight-item">
+                                <span class="aspirant-highlight-badge">6 Elective Seats</span>
+                                <span class="aspirant-highlight-text">President to MCA representation</span>
+                            </div>
+                            <div class="aspirant-highlight-item">
+                                <span class="aspirant-highlight-badge">Vetted Profiles</span>
+                                <span class="aspirant-highlight-text">
+                                    Already applied?
+                                    <a href="{% url 'aspirants:aspirant_status' %}">Track status</a>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% include 'partials/pagination.html' with posts=aspirants %}
+        </div>
+    </section>
 </div>
 {% endblock %}

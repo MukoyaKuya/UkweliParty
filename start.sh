@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "Starting Roots Party Application..."
+echo "Starting Ukweli Party Application..."
 echo "Environment: Cloud Run"
 
 # 1. Configure Nginx
@@ -11,7 +11,7 @@ envsubst '$PORT' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
 # 2. Run Migrations if enabled
 if [ "$RUN_MIGRATIONS" = "True" ] || [ "$RUN_MIGRATIONS" = "true" ]; then
     echo "Running database migrations..."
-    python manage.py migrate --noinput || echo "WARNING: Migrations failed, continuing..."
+    python manage.py migrate --noinput
 fi
 
 # 3. Start Gunicorn (Background)

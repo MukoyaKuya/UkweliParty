@@ -1,0 +1,78 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'unfold/css/styles.css' %}?account-form=1">
+    <link rel="stylesheet" href="{% static 'css/admin-add-user.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/admin-edit-user.css' %}">
+{% endblock %}
+
+{% block field_sets %}
+{% if has_change_permission and not is_popup %}
+    {% with form=adminform.form %}
+    <div class="account-create account-edit">
+        <header class="account-create-header account-edit-header">
+            <div>
+                <a href="{% url 'admin:auth_user_changelist' %}">← Back to users</a>
+                <h1>Edit {{ original.get_username }}</h1>
+            </div>
+            <div class="account-badges" aria-label="Saved account access">
+                <span>{{ account_role }}</span>
+                <span class="{% if original.is_active %}account-badge-active{% endif %}">{% if original.is_active %}Active{% else %}Inactive{% endif %}</span>
+            </div>
+        </header>
+
+        <div class="account-create-grid">
+            <section class="account-create-card" aria-labelledby="account-profile-title">
+                <h2 id="account-profile-title">Profile</h2>
+                {% include 'admin/auth/user/account_field.html' with field=form.username name='username' %}
+                {% include 'admin/auth/user/account_field.html' with field=form.email name='email' %}
+                <div class="account-name-fields">
+                    {% include 'admin/auth/user/account_field.html' with field=form.first_name name='first_name' %}
+                    {% include 'admin/auth/user/account_field.html' with field=form.last_name name='last_name' %}
+                </div>
+            </section>
+            <div class="account-edit-side">
+                <section class="account-create-card" aria-labelledby="account-security-title">
+                    <h2 id="account-security-title">Sign-in and access</h2>
+                    <p class="account-field-help">{% if original.has_usable_password %}Password sign-in is enabled.{% else %}This account has no usable password.{% endif %}</p>
+                    <div class="account-edit-links">
+                        <a href="{% url 'admin:auth_user_password_change' original.pk %}">{% if original.has_usable_password %}Change password{% else %}Set password{% endif %}</a>
+                        {% if account_login %}<a href="{% url account_login %}" target="_blank" rel="noopener">Open sign-in ↗</a>{% endif %}
+                    </div>
+                    <div class="account-access-controls">
+                        {% include 'admin/auth/user/account_toggle.html' with field=form.is_active description='Allow this account to sign in.' %}
+                        {% include 'admin/auth/user/account_toggle.html' with field=form.is_staff description='Required for Editorial and super-admin access.' %}
+                        {% include 'admin/auth/user/account_toggle.html' with field=form.is_superuser description='Grants full access, including publishing and user management.' %}
+                    </div>
+                </section>
+                <section class="account-create-card" aria-labelledby="account-activity-title">
+                    <h2 id="account-activity-title">Account activity</h2>
+                    <dl class="account-activity">
+                        <div><dt>Last sign-in</dt><dd>{{ original.last_login|date:'j M Y, H:i'|default:'Never' }}</dd></div>
+                        <div><dt>Created</dt><dd>{{ original.date_joined|date:'j M Y, H:i' }}</dd></div>
+                    </dl>
+                </section>
+            </div>
+        </div>
+
+        <details class="account-create-card account-edit-details"{% if form.groups.errors or form.user_permissions.errors %} open{% endif %}>
+            <summary><strong>Groups and individual permissions</strong><span>Manage Editorial membership and permission overrides.</span></summary>
+            {% include 'admin/auth/user/account_field.html' with field=form.groups name='groups' %}
+            {% include 'admin/auth/user/account_field.html' with field=form.user_permissions name='user_permissions' %}
+        </details>
+
+        <details class="account-create-card account-edit-details"{% if form.last_login.errors or form.date_joined.errors %} open{% endif %}>
+            <summary><strong>Account dates</strong><span>Edit the account’s recorded dates.</span></summary>
+            <div class="account-name-fields">
+                {% include 'admin/auth/user/account_field.html' with field=form.last_login name='last_login' %}
+                {% include 'admin/auth/user/account_field.html' with field=form.date_joined name='date_joined' %}
+            </div>
+        </details>
+    </div>
+    {% endwith %}
+{% else %}
+    {{ block.super }}
+{% endif %}
+{% endblock %}

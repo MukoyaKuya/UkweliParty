@@ -1,5 +1,5 @@
 """
-Data validation utilities for the Roots Party platform.
+Data validation utilities for the Ukweli Party platform.
 Provides validation functions for phone numbers, ID numbers, and other Kenyan data formats.
 """
 import re

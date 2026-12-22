@@ -1,0 +1,204 @@
+.manifesto-overview {
+    --manifesto-green: #085c2e;
+    --manifesto-deep: #064325;
+    --manifesto-red: #ee2624;
+    --manifesto-background: #f7faf8;
+    --manifesto-paper: #fff;
+    --manifesto-ink: #14241c;
+    --manifesto-muted: #485e51;
+    --manifesto-line: #d8e5dd;
+    --manifesto-tint: #ee2624;
+    color: var(--manifesto-ink);
+    background: var(--manifesto-background);
+    overflow: clip;
+}
+
+html[data-theme="midnight"] .manifesto-overview {
+    --manifesto-background: #111a16;
+    --manifesto-paper: #19251e;
+    --manifesto-ink: #edf7ef;
+    --manifesto-muted: #bccfc0;
+    --manifesto-line: #3b5043;
+    --manifesto-tint: #ee2624;
+}
+
+.manifesto-overview .manifesto-container {
+    width: min(100% - 2rem, 70rem);
+    margin-inline: auto;
+}
+
+.manifesto-cover {
+    color: #fff;
+    background: radial-gradient(ellipse at 82% 30%, #137340, transparent 61%),
+        linear-gradient(125deg, var(--manifesto-deep), var(--manifesto-green));
+    border-bottom: 3px solid var(--manifesto-red);
+}
+
+.manifesto-cover-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(6rem, 14rem);
+    align-items: center;
+    gap: clamp(1.75rem, 5vw, 5rem);
+    padding-block: clamp(2rem, 5vw, 4.25rem);
+}
+
+.manifesto-rule {
+    display: block;
+    width: 3.4rem;
+    height: .23rem;
+    margin-bottom: 1rem;
+    background: var(--manifesto-red);
+    border-radius: 2px;
+}
+
+.manifesto-overview .rp-manifesto-hero-title {
+    color: #fff;
+    font-family: var(--theme-font-heading, system-ui);
+    font-size: clamp(2.9rem, 6.4vw, 5.6rem);
+    font-weight: 800;
+    line-height: .98;
+    letter-spacing: -.02em;
+    overflow-wrap: anywhere;
+}
+
+.manifesto-cover h1 span:first-child {
+    color: #bcf0cd;
+    text-transform: capitalize;
+}
+
+.manifesto-overview .rp-manifesto-agenda-text {
+    margin: .85rem 0 1.3rem;
+    color: #e2f4e8;
+    font-size: clamp(1rem, 1.9vw, 1.4rem);
+    line-height: 1.45;
+}
+
+.manifesto-emblem {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 22px #02261466);
+}
+
+.manifesto-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.manifesto-overview .manifesto-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .55rem;
+    font-size: .88rem;
+    font-weight: 750;
+    line-height: 1.25;
+    text-align: center;
+}
+.manifesto-overview .manifesto-button-primary { background: var(--manifesto-green); color: #fff; }
+.manifesto-overview .manifesto-button-primary:hover { background: #11753d; }
+.manifesto-overview .manifesto-button-outline { color: var(--manifesto-ink); border-color: var(--manifesto-line); }
+.manifesto-overview .manifesto-button-outline:hover { color: #fff; background: var(--manifesto-tint); border-color: var(--manifesto-tint); }
+.manifesto-cover .manifesto-button-primary { background: #fff; color: #064325; }
+.manifesto-cover .manifesto-button-primary:hover { background: #d8f1de; }
+.manifesto-cover .manifesto-button-join { color: #fff; background: #ce1e21; border-color: #ce1e21; }
+.manifesto-cover .manifesto-button-join:hover { background: #ac171b; border-color: #ac171b; }
+
+.manifesto-overview a:focus-visible { outline: 3px solid #c9222b; outline-offset: 3px; }
+.manifesto-cover a:focus-visible { outline-color: #fcdd84; }
+.manifesto-priorities, .manifesto-principles, .manifesto-membership { padding-block: clamp(1.7rem, 4vw, 3.5rem); }
+.manifesto-priorities { scroll-margin-top: 4.5rem; }
+.manifesto-section-header { margin-bottom: 1rem; }
+.manifesto-overview .manifesto-section-header h2, .manifesto-overview .manifesto-membership h2 {
+    font-family: var(--theme-font-body, system-ui);
+    font-size: clamp(1.45rem, 2.45vw, 2rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.manifesto-section-header p, .manifesto-membership p { color: var(--manifesto-muted); margin-top: .4rem; }
+.manifesto-grid, .manifesto-principles-grid { display: grid; gap: .9rem; }
+.manifesto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.manifesto-overview .rp-manifesto-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    min-width: 0;
+    padding: clamp(1rem, 2.35vw, 1.5rem);
+    background: var(--manifesto-paper);
+    border: 1px solid var(--manifesto-line);
+    border-radius: .8rem;
+    box-shadow: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.manifesto-overview .rp-manifesto-card:hover,
+.manifesto-overview .rp-manifesto-card:focus-within { border-color: #4d9568; box-shadow: 0 6px 18px #123a2410; }
+
+.manifesto-card-heading { display: flex; align-items: flex-start; gap: .7rem; }
+.manifesto-card-number {
+    display: inline-grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 2.25rem;
+    place-items: center;
+    border-radius: .65rem;
+    color: #fff;
+    background: var(--manifesto-green);
+    font-family: var(--theme-font-body, system-ui);
+    font-size: .82rem;
+    font-weight: 850;
+    line-height: 1;
+    box-shadow: inset 0 -2px 0 #0000001c;
+}
+
+.manifesto-overview .rp-manifesto-card-title {
+    min-width: 0;
+    margin: 0;
+    color: var(--manifesto-ink);
+    font-family: var(--theme-font-body, system-ui);
+    font-size: clamp(1.05rem, 1.65vw, 1.35rem);
+    font-weight: 800;
+    line-height: 1.3;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+.manifesto-overview .rp-manifesto-card-title a { color: inherit; }
+.manifesto-overview .rp-manifesto-card-title a::after { position: absolute; inset: 0; content: ""; border-radius: .8rem; }
+.manifesto-overview .rp-manifesto-card-title a:focus-visible::after { outline: 3px solid #c9222b; outline-offset: 2px; }
+.manifesto-summary, .manifesto-principles-grid p { line-height: 1.55; color: var(--manifesto-muted); }
+.manifesto-overview .rp-manifesto-rev {
+    display: grid;
+    gap: .2rem;
+    padding: .7rem .8rem;
+    border: 0;
+    border-radius: .45rem;
+    color: #fff;
+    background: var(--manifesto-tint);
+}
+.manifesto-overview .rp-manifesto-rev > span { color: #fff; font-size: .73rem; font-weight: 750; }
+.manifesto-overview .rp-manifesto-rev > p { margin: 0; font-weight: 700; line-height: 1.4; }
+.manifesto-card-action { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; font-size: .86rem; font-weight: 800; }
+.manifesto-card-action span { color: #b6232d; }
+.manifesto-empty { grid-column: 1 / -1; border: 1px solid var(--manifesto-line); border-radius: .8rem; padding: 1rem; }
+.manifesto-empty h3, .manifesto-principles h3 { font-weight: 800; }
+.manifesto-principles { color: var(--manifesto-ink); background: #edf5ef; border-block: 1px solid #d7e8dc; }
+.manifesto-principles .manifesto-section-header p,
+.manifesto-principles .manifesto-principles-grid p { color: var(--manifesto-muted); }
+.manifesto-principles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.manifesto-principles-grid article { padding: .3rem 1rem; border-inline-start: 2px solid #68a37d; }
+.manifesto-principles-grid p { margin-top: .3rem; }
+.manifesto-membership .manifesto-actions { margin-top: 1rem; }
+.manifesto-membership p a { font-weight: 800; text-decoration: underline; }
+
+@media (max-width: 640px) {
+    .manifesto-cover-inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .manifesto-emblem { display: none; }
+    .manifesto-grid, .manifesto-principles-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .manifesto-overview .rp-manifesto-card { transition: none; }
+}

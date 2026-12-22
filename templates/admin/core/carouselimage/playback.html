@@ -1,0 +1,37 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/carousel-list.css' %}">
+<script defer src="{% static 'js/carousel-list.js' %}"></script>
+<section class="carousel-panel" aria-labelledby="carousel-heading">
+    <header>
+        <div>
+            <h2 id="carousel-heading">Homepage carousel</h2>
+            <p>Open a slide to adjust its crop. Lower order numbers play first.</p>
+        </div>
+        <a href="{% url 'home' %}#belief-carousel" target="_blank" rel="noopener">View on homepage ↗</a>
+    </header>
+    {% if timer %}
+    <div class="carousel-timing">
+        <div>
+            <label for="{{ timer.seconds.id_for_label }}">Seconds per slide</label>
+            <p id="speed-help">Applies to all active slides. Shorter times play faster.</p>
+            <div class="carousel-stepper">
+                <button type="button" data-step="-0.5" aria-label="Faster, subtract half a second">−</button>
+                {{ timer.seconds }}
+                <button type="button" data-step="0.5" aria-label="Slower, add half a second">+</button>
+                {{ timer.original_ms }}
+            </div>
+            {{ timer.seconds.errors }}{{ timer.original_ms.errors }}
+        </div>
+        <div class="carousel-demo">
+            <div class="carousel-presets" aria-label="Timing presets" role="group">
+                <button type="button" data-seconds="2">Fast · 2s</button>
+                <button type="button" data-seconds="3">Default · 3s</button>
+                <button type="button" data-seconds="6">Slow · 6s</button>
+            </div>
+            <div class="carousel-track" aria-hidden="true"><span></span></div>
+            <p role="status" id="carousel-feedback">Minimum 2 seconds. Save to publish changes.</p>
+        </div>
+        <button type="submit" form="changelist-form" name="_save" class="carousel-save">Save changes</button>
+    </div>
+    {% endif %}
+</section>

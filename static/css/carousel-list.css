@@ -1,0 +1,95 @@
+.carousel-panel {
+    --edge: #d8e1e7;
+    --surface: #f6f9fa;
+    --ink: #162333;
+    --hint: #506276;
+    --accent: #06653b;
+    --selected: #def6ea;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+    container-type: inline-size;
+}
+.dark .carousel-panel {
+    --edge: #354357;
+    --surface: #162232;
+    --ink: #f1f5fa;
+    --hint: #b0bfd2;
+    --accent: #80ebaf;
+    --selected: #123c30;
+}
+.carousel-panel header, .carousel-timing, .carousel-stepper, .carousel-presets {
+    display: flex;
+    align-items: center;
+}
+.carousel-panel header {
+    justify-content: space-between;
+    gap: .7rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+.carousel-panel h2 { font-size: 1.45rem; font-weight: 750; line-height: 1.35; }
+.carousel-panel p { font-size: .83rem; color: var(--hint); margin-top: .2rem; }
+.carousel-panel a, .carousel-panel label { font-size: .92rem; font-weight: 650; }
+.carousel-panel a { color: var(--accent); }
+.carousel-timing {
+    gap: 1.5rem;
+    justify-content: space-between;
+    border: 1px solid var(--edge);
+    background: var(--surface);
+    padding: 1.1rem 1.25rem;
+    border-radius: .85rem;
+}
+.carousel-stepper {
+    margin-top: .65rem;
+    width: fit-content;
+    border: 1px solid var(--edge);
+    border-radius: .5rem;
+}
+.carousel-panel button { cursor: pointer; font-weight: 650; }
+.carousel-panel button:disabled { cursor: default; opacity: .4; }
+.carousel-panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.carousel-stepper button { width: 2.6rem; height: 2.5rem; font-size: 1.25rem; color: var(--accent); }
+.carousel-stepper input[type=number] {
+    appearance: textfield;
+    width: 6.5rem;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    border-inline: 1px solid var(--edge);
+    background: transparent;
+    color: inherit;
+    height: 2.5rem;
+}
+.carousel-stepper input::-webkit-inner-spin-button { appearance: none; }
+.carousel-demo { flex: 1; max-width: 25rem; }
+.carousel-presets { gap: .45rem; flex-wrap: wrap; }
+.carousel-presets button {
+    flex: 1 0 auto;
+    border: 1px solid var(--edge);
+    border-radius: .5rem;
+    padding: .45rem .6rem;
+    font-size: .8rem;
+}
+.carousel-presets button[aria-pressed=true], .carousel-presets button:hover {
+    background: var(--selected);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.carousel-track { background: var(--edge); height: .3rem; border-radius: 1rem; overflow: hidden; margin: .85rem 0 .45rem; }
+.carousel-track span { display: block; height: 100%; background: #11b46c; transform-origin: left; }
+.carousel-save { background: #087442; color: white; border-radius: .5rem; padding: .65rem 1rem; white-space: nowrap; }
+.carousel-save:hover { background: #065f38; }
+.carousel-panel .errorlist { color: #dc4444; margin-top: .5rem; }
+.dark .carousel-panel .errorlist { color: #ffa6a6; }
+.carousel-entry { display: inline-flex; align-items: center; gap: .9rem; white-space: normal; overflow-wrap: anywhere; }
+.carousel-entry img { width: clamp(5rem, 9vw, 8rem); aspect-ratio: 12 / 5; object-fit: cover; border-radius: .45rem; flex: none; }
+.carousel-entry strong { font-weight: 650; }
+.model-carouselimage #changelist .field-order input { width: 5rem; }
+@container (max-width: 55rem) {
+    .carousel-timing { flex-wrap: wrap; gap: 1rem; }
+    .carousel-demo { flex-basis: 19rem; max-width: none; }
+}
+@container (max-width: 40rem) {
+    .carousel-timing { display: grid; grid-template-columns: minmax(0,1fr); padding: .9rem; }
+}

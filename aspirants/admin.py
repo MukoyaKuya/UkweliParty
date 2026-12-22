@@ -1,10 +1,14 @@
-from django.contrib import admin
-from django.utils.html import mark_safe
+from collections import Counter
+
+from django.contrib import admin, messages
+from django.db import transaction
+from django.utils.html import format_html, mark_safe
 from django.urls import reverse
 from unfold.admin import ModelAdmin
 from image_cropping import ImageCroppingMixin
 
 from .models import LeadershipRole, Aspirant, AspirantRegistration
+from .review import review_application, send_approval_email
 
 
 @admin.register(LeadershipRole)
@@ -17,7 +21,7 @@ class LeadershipRoleAdmin(ModelAdmin):
             'fields': ('title', 'slug', 'icon_svg_path')
         }),
         ('Role Details', {
-            'fields': ('description', 'responsibilities', 'roots_context', 'prospects')
+            'fields': ('description', 'responsibilities', 'party_context', 'prospects')
         }),
         ('Candidate Info', {
             'fields': ('candidate_name', 'image', 'video_url')
@@ -67,24 +71,63 @@ class AspirantAdmin(ImageCroppingMixin, ModelAdmin):
 
 @admin.register(AspirantRegistration)
 class AspirantRegistrationAdmin(ModelAdmin):
-    list_display = ('surname', 'other_names', 'position', 'county', 'is_verified', 'membership_status', 'created_at', 'admin_photo_thumbnail', 'download_pdf_link')
+    list_display = ('surname', 'other_names', 'position', 'county', 'status', 'approval_email_status', 'is_verified', 'created_at', 'admin_photo_thumbnail', 'download_pdf_link')
     list_select_related = ('county',)
-    list_filter = ('position', 'county', 'is_verified', 'membership_status', 'created_at')
+    list_filter = ('status', 'position', 'county', 'is_verified', 'membership_status', 'created_at')
     search_fields = ('surname', 'other_names', 'id_number', 'phone_number', 'county__name', 'constituency', 'ward')
     list_editable = ('is_verified',)
-    readonly_fields = ('admin_photo', 'download_pdf_button', 'created_at', 'updated_at')
+    readonly_fields = ('admin_photo', 'download_pdf_button', 'created_at', 'updated_at', 'status', 'approval_email_sent_at')
     ordering = ['-created_at']
-    actions = ['approve_aspirants', 'reject_aspirants']
+    actions = ['start_review', 'approve_aspirants', 'reject_aspirants', 'retry_approval_emails']
 
+    @admin.action(permissions=['change'], description='Mark selected applications under review')
+    def start_review(self, request, queryset):
+        self._review_selected(request, queryset, 'under_review')
+
+    @admin.action(permissions=['change'], description='Approve selected applications and email applicants')
     def approve_aspirants(self, request, queryset):
-        count = queryset.update(status='approved')
-        self.message_user(request, f"{count} applications marked as Approved.")
-    approve_aspirants.short_description = "Approve selected applications"
+        self._review_selected(request, queryset, 'approved')
 
+    @admin.action(permissions=['change'], description='Reject selected applications')
     def reject_aspirants(self, request, queryset):
-        count = queryset.update(status='rejected')
-        self.message_user(request, f"{count} applications marked as Rejected.")
-    reject_aspirants.short_description = "Reject selected applications"
+        self._review_selected(request, queryset, 'rejected')
+
+    @admin.action(permissions=['change'], description='Send unsent approval emails')
+    def retry_approval_emails(self, request, queryset):
+        ids = list(queryset.filter(status='approved').values_list('pk', flat=True))
+        transaction.on_commit(lambda: self._send_approval_emails(request, ids))
+
+    def _review_selected(self, request, queryset, status):
+        changed_ids = []
+        ids = list(queryset.values_list('pk', flat=True))
+        for pk in ids:
+            application = review_application(pk, status)
+            if application is not None:
+                changed_ids.append(pk)
+                self.log_change(request, application, f"Status changed to {application.get_status_display()}.")
+        label = dict(AspirantRegistration.APPLICATION_STATUS_CHOICES)[status]
+        self.message_user(request, f"{len(changed_ids)} moved to {label}. {len(ids) - len(changed_ids)} skipped.")
+        if status == 'approved' and changed_ids:
+            transaction.on_commit(lambda: self._send_approval_emails(request, changed_ids))
+
+    def _send_approval_emails(self, request, ids):
+        results = Counter(send_approval_email(pk) for pk in ids)
+        labels = {
+            'sent': 'sent', 'missing_email': 'missing an email address',
+            'failed': 'failed', 'not_configured': 'skipped because email delivery is not configured',
+            'skipped': 'already sent or no longer eligible',
+        }
+        summary = ', '.join(f"{count} {labels[result]}" for result, count in results.items())
+        level = messages.WARNING if any(results[key] for key in ('failed', 'missing_email', 'not_configured')) else messages.INFO
+        self.message_user(request, f"Approval emails: {summary or 'no eligible applications'}.", level=level)
+
+    @admin.display(description='Approval email')
+    def approval_email_status(self, obj):
+        if obj.status != 'approved':
+            return '—'
+        if obj.approval_email_sent_at:
+            return 'Sent'
+        return 'Not sent' if obj.email else 'No email address'
 
     fieldsets = (
         ('Actions', {
@@ -104,7 +147,8 @@ class AspirantRegistrationAdmin(ModelAdmin):
             'classes': ('collapse',),
         }),
         ('Status', {
-            'fields': ('status', 'payment_status', 'draft_token')
+            'fields': ('status', 'payment_status', 'approval_email_sent_at'),
+            'description': 'Use the actions on the application list to review, approve, reject, or send an unsent approval email.',
         }),
         ('Timestamps', {
             'fields': ('created_at', 'updated_at')
@@ -116,13 +160,19 @@ class AspirantRegistrationAdmin(ModelAdmin):
 
     def admin_photo_thumbnail(self, obj):
         if obj.photo:
-            return mark_safe(f'<img src="{obj.photo.url}" width="50" height="50" style="object-fit:cover; border-radius:50%;" />')
+            return format_html(
+                '<a href="{}">Download private photo</a>',
+                reverse('aspirants:download_application_photo', args=[obj.uuid]),
+            )
         return "-"
     admin_photo_thumbnail.short_description = 'Photo'
 
     def admin_photo(self, obj):
         if obj.photo:
-            return mark_safe(f'<img src="{obj.photo.url}" width="300" style="max-width:100%; height:auto; border-radius:8px; border: 4px solid #1a1a1a;" />')
+            return format_html(
+                '<a href="{}">Download private photo</a>',
+                reverse('aspirants:download_application_photo', args=[obj.uuid]),
+            )
         return "No Photo"
     admin_photo.short_description = 'Passport Photo Preview'
 
@@ -144,7 +194,13 @@ class AspirantRegistrationAdmin(ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         """Override to invalidate cache when aspirant is saved."""
-        super().save_model(request, obj, form, change)
+        with transaction.atomic():
+            if change:
+                current = self.model.objects.select_for_update().get(pk=obj.pk)
+                obj.status = current.status
+                obj.approval_email_sent_at = current.approval_email_sent_at
+                obj.submitted_at = current.submitted_at
+            super().save_model(request, obj, form, change)
         from core.cache_utils import invalidate_aspirant_cache
         invalidate_aspirant_cache()
 

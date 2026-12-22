@@ -16,7 +16,7 @@ class MpesaService:
             "amount": amount,
             "transaction_type": "CustomerPayBillOnline",
             "reference": reference,
-            "description": "Roots Party Membership"
+            "description": "Ukweli Party Contribution"
         }
         logger.info("Mock M-PESA STK push queued", extra={"reference": reference, "amount": str(amount)})
         return True

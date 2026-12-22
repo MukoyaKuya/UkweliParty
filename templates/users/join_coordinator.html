@@ -8,78 +8,77 @@
         <h1 class="text-4xl md:text-5xl font-black uppercase mb-2">Coordinator Application</h1>
         <p class="text-xl text-gray-400">Lead the revolution in your county. Become a Leader.</p>
         
-        <div class="mt-8 p-6 border-4 border-roots-red bg-roots-red/10 rounded-none transform -rotate-1 shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] inline-block text-left transition-transform hover:rotate-0">
-            <p class="text-roots-red font-black uppercase tracking-widest text-lg mb-2">📢 Important Directive</p>
-            <p class="text-base font-bold">Unblock Roots Party messages immediately: <span class="font-mono bg-black text-roots-red px-2 py-1 rounded-none ml-2 text-lg">*456*9*5#</span></p>
+        <div class="mt-8 p-6 border-4 border-brand-red bg-brand-red/10 rounded-none transform -rotate-1 shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] inline-block text-left transition-transform hover:rotate-0">
+            <p class="text-brand-red font-black uppercase tracking-widest text-lg mb-2">📢 Important Directive</p>
+            <p class="text-base font-bold">Unblock Ukweli Party messages immediately: <span class="font-mono bg-black text-brand-red px-2 py-1 rounded-none ml-2 text-lg">*456*9*5#</span></p>
         </div>
     </div>
 
     <!-- Main Form -->
     <!-- Main Form -->
-    <div class="bg-roots-card border-4 border-roots-black p-6 md:p-12 shadow-[16px_16px_0px_0px_rgba(230,0,0,1)] relative overflow-hidden bg-white">
+    <div class="bg-brand-card border-4 border-brand-black p-6 md:p-12 shadow-[16px_16px_0px_0px_rgba(17,178,75,1)] relative overflow-hidden bg-white">
         <!-- Decorative bg element -->
-        <div class="absolute top-0 right-0 w-64 h-64 bg-roots-red/5 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none"></div>
+        <div class="absolute top-0 right-0 w-64 h-64 bg-brand-red/5 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none"></div>
 
         <form method="POST" action="{% url 'join_coordinator' %}" class="space-y-8">
             {% csrf_token %}
 
             <!-- Section 1: Personal Information -->
             <div class="relative group">
-                <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gray-200 group-hover:bg-roots-red transition-colors"></div>
-                <h2 class="text-2xl font-black uppercase text-roots-black mb-6 flex items-center">
-                    <span class="bg-roots-red text-white w-10 h-10 border-4 border-black flex items-center justify-center mr-4 text-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">1</span> 
+                <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gray-200 group-hover:bg-brand-red transition-colors"></div>
+                <h2 class="text-2xl font-black uppercase text-brand-black mb-6 flex items-center">
+                    <span class="bg-brand-red text-white w-10 h-10 border-4 border-black flex items-center justify-center mr-4 text-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">1</span> 
                     Personal Information
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Surname *</label>
-                        <input type="text" name="surname" required class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400" placeholder="KAMAU">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Surname *</label>
+                        <input type="text" name="surname" required class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase placeholder-gray-400" placeholder="KAMAU">
                     </div>
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Other Names *</label>
-                        <input type="text" name="other_names" required class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400" placeholder="JOHN PETER">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Other Names *</label>
+                        <input type="text" name="other_names" required class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase placeholder-gray-400" placeholder="JOHN PETER">
                     </div>
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Date of Birth *</label>
-                        <input type="date" name="date_of_birth" required class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Date of Birth *</label>
+                        <input type="date" name="date_of_birth" required class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">ID / Passport Number *</label>
                         <input type="text" name="id_number" required 
-                               hx-get="/check-id/" hx-trigger="keyup changed delay:500ms" hx-target="#id-error"
-                               class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400" placeholder="12345678">
+                               class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase placeholder-gray-400" placeholder="12345678">
                         <div id="id-error"></div>
                     </div>
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Email</label>
-                        <input type="email" name="email" class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400" placeholder="COMRADE@EXAMPLE.COM">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Email</label>
+                        <input type="email" name="email" class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase placeholder-gray-400" placeholder="COMRADE@EXAMPLE.COM">
                     </div>
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Mobile Number *</label>
-                        <input type="tel" name="phone" required class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400" placeholder="0712 345 678">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Mobile Number *</label>
+                        <input type="tel" name="phone" required class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase placeholder-gray-400" placeholder="0712 345 678">
                     </div>
                 </div>
             </div>
 
             <!-- Section 2: Demographics -->
             <div class="relative group mt-12">
-                <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gray-200 group-hover:bg-roots-red transition-colors"></div>
-                <h2 class="text-2xl font-black uppercase text-roots-black mb-6 flex items-center">
-                    <span class="bg-roots-red text-white w-10 h-10 border-4 border-black flex items-center justify-center mr-4 text-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">2</span>
+                <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gray-200 group-hover:bg-brand-red transition-colors"></div>
+                <h2 class="text-2xl font-black uppercase text-brand-black mb-6 flex items-center">
+                    <span class="bg-brand-red text-white w-10 h-10 border-4 border-black flex items-center justify-center mr-4 text-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">2</span>
                     Demographics
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Occupation</label>
-                        <input type="text" name="occupation" class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Occupation</label>
+                        <input type="text" name="occupation" class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase placeholder-gray-400">
                     </div>
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Ethnicity</label>
-                        <input type="text" name="ethnicity" class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Ethnicity</label>
+                        <input type="text" name="ethnicity" class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase placeholder-gray-400">
                     </div>
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Gender</label>
-                        <select name="sex" class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Gender</label>
+                        <select name="sex" class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat">
                             <option value="">Select Gender</option>
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
@@ -87,8 +86,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Special Interest</label>
-                        <select name="special_interest" class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Special Interest</label>
+                        <select name="special_interest" class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat">
                             <option value="None">None</option>
                             <option value="Youth">Youth (18-35)</option>
                             <option value="Women">Women</option>
@@ -101,16 +100,16 @@
 
             <!-- Section 3: Location Details -->
             <div class="relative group mt-12">
-                <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gray-200 group-hover:bg-roots-red transition-colors"></div>
-                <h2 class="text-2xl font-black uppercase text-roots-black mb-6 flex items-center">
-                    <span class="bg-roots-red text-white w-10 h-10 border-4 border-black flex items-center justify-center mr-4 text-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">3</span>
+                <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gray-200 group-hover:bg-brand-red transition-colors"></div>
+                <h2 class="text-2xl font-black uppercase text-brand-black mb-6 flex items-center">
+                    <span class="bg-brand-red text-white w-10 h-10 border-4 border-black flex items-center justify-center mr-4 text-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">3</span>
                     Location Details
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- County -->
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">County *</label>
-                        <select name="county" id="field-county" required onchange="fetchConstituencies(this.value)" class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">County *</label>
+                        <select name="county" id="field-county" required onchange="fetchConstituencies(this.value)" class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat">
                             <option value="">Select County</option>
                             {% for county in counties %}
                                 <option value="{{ county.id }}" data-name="{{ county.name }}">{{ county.name }}</option>
@@ -120,8 +119,8 @@
 
                     <!-- Constituency -->
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Constituency *</label>
-                        <select name="constituency" id="field-constituency" required onchange="fetchWards(this.value)" disabled class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Constituency *</label>
+                        <select name="constituency" id="field-constituency" required onchange="fetchWards(this.value)" disabled class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
                             <option value="">Select Constituency</option>
                         </select>
                          <!-- Skeleton Loader -->
@@ -130,8 +129,8 @@
 
                     <!-- Ward -->
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Ward *</label>
-                        <select name="ward" id="field-ward" required disabled class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Ward *</label>
+                        <select name="ward" id="field-ward" required disabled class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23000000%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_1rem_center] bg-no-repeat disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
                             <option value="">Select Ward</option>
                         </select>
                          <div id="loader-ward" class="hidden w-full h-[64px] bg-gray-200 animate-pulse border-4 border-gray-300"></div>
@@ -139,10 +138,10 @@
 
                     <!-- Polling Center -->
                     <div>
-                        <label class="block text-sm font-black uppercase text-roots-black mb-2 tracking-wider">Polling Center / Area</label>
+                        <label class="block text-sm font-black uppercase text-brand-black mb-2 tracking-wider">Polling Center / Area</label>
                         <div class="relative">
-                            <input type="text" name="polling_center" id="id_polling_center" class="w-full bg-gray-50 border-4 border-roots-black p-4 text-lg font-bold text-roots-black focus:border-roots-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(230,0,0,1)] transition-all uppercase placeholder-gray-400 rounded-none" placeholder="E.G. MOI PRIMARY SCHOOL">
-                            <button type="button" onclick="detectLocation()" class="absolute right-4 top-1/2 -translate-y-1/2 text-roots-red hover:text-roots-black transition-colors" title="Detect current location">
+                            <input type="text" name="polling_center" id="id_polling_center" class="w-full bg-gray-50 border-4 border-brand-black p-4 text-lg font-bold text-brand-black focus:border-brand-red focus:outline-none focus:shadow-[8px_8px_0px_0px_rgba(17,178,75,1)] transition-all uppercase placeholder-gray-400 rounded-none" placeholder="E.G. MOI PRIMARY SCHOOL">
+                            <button type="button" onclick="detectLocation()" class="absolute right-4 top-1/2 -translate-y-1/2 text-brand-red hover:text-brand-black transition-colors" title="Detect current location">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
@@ -156,21 +155,21 @@
             <!-- Footer -->
             <div class="pt-6 border-t border-gray-800">
                 <div class="mb-6">
-                    {{ recaptcha_form.recaptcha }}
+                    {{ form.recaptcha }}
                 </div>
-                <label class="flex items-start gap-4 cursor-pointer group mt-8 bg-gray-50 border-4 border-roots-black p-4 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transition-all">
-                    <input type="checkbox" required class="mt-1 w-6 h-6 rounded-none border-4 border-roots-black text-roots-red focus:ring-0 checked:bg-roots-red">
+                <label class="flex items-start gap-4 cursor-pointer group mt-8 bg-gray-50 border-4 border-brand-black p-4 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transition-all">
+                    <input type="checkbox" required class="mt-1 w-6 h-6 rounded-none border-4 border-brand-black text-brand-red focus:ring-0 checked:bg-brand-red">
                     <span class="text-sm text-black font-bold">
-                        By registering, I agree to the <a href="#" class="text-roots-red hover:underline">Constitution of the Roots Party</a> and pledge to support the legalization of hemp for economic liberation.
+                        By registering, I agree to the <a href="#" class="text-brand-red hover:underline">Constitution of the Ukweli Party</a> and pledge to support the legalization of hemp for economic liberation.
                     </span>
                 </label>
 
                 <div class="mt-8">
-                    <button type="submit" class="w-full bg-roots-red border-4 border-roots-black text-white font-black uppercase py-5 rounded-none tracking-widest text-2xl shadow-[8px_8px_0px_0px_rgba(26,26,26,1)] hover:shadow-[12px_12px_0px_0px_rgba(26,26,26,1)] hover:-translate-y-1 hover:-translate-x-1 active:translate-y-0 active:translate-x-0 active:shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] transition-all">
+                    <button type="submit" class="w-full bg-brand-red border-4 border-brand-black text-white font-black uppercase py-5 rounded-none tracking-widest text-2xl shadow-[8px_8px_0px_0px_rgba(26,26,26,1)] hover:shadow-[12px_12px_0px_0px_rgba(26,26,26,1)] hover:-translate-y-1 hover:-translate-x-1 active:translate-y-0 active:translate-x-0 active:shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] transition-all">
                         Apply for Coordinator
                     </button>
                     <p class="text-center text-xs text-gray-500 mt-4">
-                        &copy; {% now "Y" %} Roots Party of Kenya. All rights reserved.
+                        &copy; {% now "Y" %} Ukweli Party of Kenya. All rights reserved.
                     </p>
                 </div>
             </div>

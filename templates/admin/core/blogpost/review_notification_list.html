@@ -1,0 +1,16 @@
+<h2>Newswire review</h2>
+{% if news_reviews.articles %}
+    <ul class="news-review-articles">
+        {% for article in news_reviews.articles %}
+            <li>
+                <a href="{% url 'admin:core_blogpost_change' article.pk %}">
+                    <strong>{{ article.title }}</strong>
+                    <span>Submitted {{ article.review_submitted_at|date:'j M, H:i' }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No articles awaiting review.</p>
+{% endif %}
+<a class="news-review-queue" href="{% url 'admin:core_blogpost_changelist' %}?editorial_state=review">Open review queue <span aria-hidden="true">→</span></a>

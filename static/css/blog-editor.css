@@ -1,0 +1,66 @@
+.post-workspace {
+    --line: #d7e0e7;
+    --panel: #fff;
+    --ink: #142435;
+    --muted: #506379;
+    --accent: #076539;
+    --tint: #e4f6ed;
+    container-type: inline-size;
+}
+.dark .post-workspace {
+    --line: #314158;
+    --panel: #151f30;
+    --ink: #f1f5fa;
+    --muted: #afc0d6;
+    --accent: #87ecb4;
+    --tint: #163b32;
+}
+.post-heading { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.post-heading h1 { font-size: clamp(1.35rem, 3cqi, 1.8rem); font-weight: 750; line-height: 1.2; color: var(--ink); }
+#post-status { font-size: .8rem; font-weight: 650; border: 1px solid var(--line); border-radius: 2rem; padding: .25rem .8rem; }
+#post-status:empty { display: none; }
+#post-status.live { background: var(--tint); color: var(--accent); }
+.post-layout, .post-column { display: grid; gap: 1.25rem; align-items: start; min-width: 0; }
+.post-layout { grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr); }
+.post-column { grid-template-columns: minmax(0, 1fr); }
+.post-column fieldset.module {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    background: var(--panel);
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+.post-column fieldset h2 { color: var(--ink); font-weight: 700; font-size: 1.02rem; }
+.post-column fieldset :is(input[type=text], input[type=url], textarea, select) {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    color: var(--ink);
+}
+.post-column .grow { min-width: 0; }
+.post-column #id_title { font-size: 1.14rem; font-weight: 650; padding-block: .7rem; }
+.post-column textarea { resize: vertical; line-height: 1.65; }
+.post-column #id_excerpt { height: 6.2rem; }
+.post-column #id_content { height: 22rem; min-height: 12rem; }
+.post-column .post-count { color: var(--muted); text-align: right; font-size: .78rem; margin-top: .35rem; font-variant-numeric: tabular-nums; }
+.post-column .carousel-upload { display: block; margin-block: .55rem; }
+.post-column .slide-editor { max-width: none; }
+.crop-aspects:not([hidden]) { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-bottom: .85rem; }
+.post-column .crop-aspects select, .post-column .crop-aspects input {
+    width: auto;
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: .45rem;
+    padding: .45rem .6rem;
+}
+.post-column .crop-aspects input { width: 5.5rem; }
+.crop-aspects output { margin-left: auto; font-size: .8rem; color: var(--muted); }
+.post-column .slide-frame canvas { max-height: none; height: auto; display: block; }
+.post-column .slide-frame canvas[hidden] { display: none; }
+#post-visibility { font-size: .85rem; line-height: 1.5; color: var(--muted); margin: -.5rem .3rem 0; }
+@container (max-width: 51rem) {
+    .post-layout { grid-template-columns: minmax(0, 1fr); }
+    .post-column fieldset.module { padding: .65rem; }
+}

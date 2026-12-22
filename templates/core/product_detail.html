@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ product.name }} - {{ vendor.name }} - Roots Party{% endblock %}
+{% block title %}{{ product.name }} - {{ vendor.name }} - Ukweli Party{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -33,7 +33,7 @@
     }
 
     .price-tag {
-        background: #E60000;
+        background: #11B24B;
         color: white;
         font-family: 'Oswald', sans-serif;
         font-weight: 900;
@@ -56,7 +56,7 @@
         text-transform: uppercase;
         padding: 20px;
         border: 4px solid #000000;
-        box-shadow: 6px 6px 0px 0px #E60000;
+        box-shadow: 6px 6px 0px 0px #11B24B;
         transition: all 0.2s ease;
         position: relative;
         overflow: hidden;
@@ -65,18 +65,18 @@
 
     .cta-button:hover {
         transform: translate(-2px, -2px);
-        box-shadow: 10px 10px 0px 0px #E60000;
-        background: #E60000;
-        border-color: #E60000;
+        box-shadow: 10px 10px 0px 0px #11B24B;
+        background: #11B24B;
+        border-color: #11B24B;
     }
 
     .cta-button:active {
         transform: translate(4px, 4px);
-        box-shadow: 0px 0px 0px 0px #E60000;
+        box-shadow: 0px 0px 0px 0px #11B24B;
     }
 
-    .roots-gradient {
-        background: radial-gradient(circle at 10% 20%, rgba(230, 0, 0, 0.05) 0%, transparent 40%),
+    .brand-gradient {
+        background: radial-gradient(circle at 10% 20%, rgba(17, 178, 75, 0.05) 0%, transparent 40%),
                     radial-gradient(circle at 90% 80%, rgba(34, 197, 94, 0.05) 0%, transparent 40%);
     }
 
@@ -98,17 +98,17 @@
 {% endblock %}
 
 {% block content %}
-<div class="roots-gradient min-h-screen pt-4 pb-24 px-4 overflow-hidden">
+<div class="brand-gradient min-h-screen pt-4 pb-24 px-4 overflow-hidden">
     
     <div class="max-w-7xl mx-auto">
         <!-- Breadcrumb & Top Bar -->
         <div class="mb-2 flex flex-wrap items-center justify-between gap-6 animate-fade-in">
-            <nav class="group flex items-center gap-3 bg-roots-black text-white px-6 py-3 rounded-full border-4 border-roots-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]">
-                <a href="{% url 'shop' %}" class="hover:text-roots-red transition-colors font-black uppercase tracking-widest text-sm">Shops</a>
+            <nav class="group flex items-center gap-3 bg-brand-black text-white px-6 py-3 rounded-full border-4 border-brand-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]">
+                <a href="{% url 'shop' %}" class="hover:text-brand-red transition-colors font-black uppercase tracking-widest text-sm">Shops</a>
                 <span class="opacity-50 text-xl leading-none">/</span>
-                <a href="{% url 'vendor_detail' vendor.slug %}" class="hover:text-roots-red transition-colors font-black uppercase tracking-widest text-sm">{{ vendor.name }}</a>
+                <a href="{% url 'vendor_detail' vendor.slug %}" class="hover:text-brand-red transition-colors font-black uppercase tracking-widest text-sm">{{ vendor.name }}</a>
                 <span class="opacity-50 text-xl leading-none">/</span>
-                <span class="text-roots-red font-black uppercase tracking-widest text-sm">{{ product.name }}</span>
+                <span class="text-brand-red font-black uppercase tracking-widest text-sm">{{ product.name }}</span>
             </nav>
             
             <div class="flex items-center gap-4">
@@ -128,7 +128,7 @@
             <!-- Left Side: Product Image -->
             <div class="lg:col-span-7 space-y-6">
                 <div class="product-image-container relative bg-white glass-card overflow-hidden group max-h-[400px] {% if product.image %}cursor-pointer{% endif %}" {% if product.image %}onclick="openLightbox('{{ product.image.url }}')"{% endif %}>
-                    <div class="absolute inset-0 bg-roots-black/5 group-hover:bg-transparent transition-colors z-10"></div>
+                    <div class="absolute inset-0 bg-brand-black/5 group-hover:bg-transparent transition-colors z-10"></div>
                     {% if product.image %}
                     <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image w-full h-[400px] object-cover object-top">
                     {% else %}
@@ -139,8 +139,8 @@
                     
                     <!-- Decorative Elements -->
                     <div class="absolute top-3 left-3 z-20">
-                        <div class="bg-roots-black text-white px-3 py-0.5 font-black uppercase text-[10px] tracking-widest border-2 border-roots-black">
-                            Premium Roots Merch
+                        <div class="bg-brand-black text-white px-3 py-0.5 font-black uppercase text-[10px] tracking-widest border-2 border-brand-black">
+                            Premium Ukweli Merch
                         </div>
                     </div>
                 </div>
@@ -148,7 +148,7 @@
                 <!-- Product Navigation -->
                 <div class="grid grid-cols-2 gap-3">
                     {% if prev_product %}
-                    <a href="{% url 'product_detail' vendor.slug prev_product.slug %}" class="glass-card p-3 flex items-center justify-between group hover:bg-roots-black hover:text-white transition-all">
+                    <a href="{% url 'product_detail' vendor.slug prev_product.slug %}" class="glass-card p-3 flex items-center justify-between group hover:bg-brand-black hover:text-white transition-all">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4 transform transition-transform group-hover:-translate-x-2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                         </svg>
@@ -164,7 +164,7 @@
                     {% endif %}
 
                     {% if next_product %}
-                    <a href="{% url 'product_detail' vendor.slug next_product.slug %}" class="glass-card p-3 flex items-center justify-between group hover:bg-roots-black hover:text-white transition-all">
+                    <a href="{% url 'product_detail' vendor.slug next_product.slug %}" class="glass-card p-3 flex items-center justify-between group hover:bg-brand-black hover:text-white transition-all">
                         <span class="font-black uppercase tracking-tighter text-base">Next</span>
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4 transform transition-transform group-hover:translate-x-2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -200,14 +200,14 @@
                             
                             <div class="flex items-center gap-3 mb-4">
                                 {% if product.is_available %}
-                                <div class="price-tag text-2xl md:text-3xl px-6 py-2 border-[3px] border-roots-black inline-block">
+                                <div class="price-tag text-2xl md:text-3xl px-6 py-2 border-[3px] border-brand-black inline-block">
                                     KES {{ product.price|floatformat:0 }}
                                 </div>
                                 <div class="text-xs font-black uppercase tracking-widest opacity-40">
                                     Tax Incl.
                                 </div>
                                 {% else %}
-                                <div class="bg-roots-black text-white text-2xl md:text-3xl px-6 py-2 border-[3px] border-roots-black inline-block rotate-1 shadow-[3px_3px_0px_0px_#E60000]">
+                                <div class="bg-brand-black text-white text-2xl md:text-3xl px-6 py-2 border-[3px] border-brand-black inline-block rotate-1 shadow-[3px_3px_0px_0px_#11B24B]">
                                     OUT OF STOCK
                                 </div>
                                 {% endif %}
@@ -217,7 +217,7 @@
                                 <div class="group">
                                     <h2 class="text-xs font-black uppercase mb-1 text-gray-500 tracking-widest">Vendor</h2>
                                     <div class="flex items-center justify-between">
-                                        <a href="{% url 'vendor_detail' vendor.slug %}" class="text-xl font-black text-roots-black hover:text-roots-red transition-all flex items-center gap-2">
+                                        <a href="{% url 'vendor_detail' vendor.slug %}" class="text-xl font-black text-brand-black hover:text-brand-red transition-all flex items-center gap-2">
                                             {{ vendor.name }}
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="4" stroke="currentColor" class="w-4 h-4 transition-transform group-hover:translate-x-1">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -247,14 +247,14 @@
                                 </div>
                                 {% endif %}
                                 
-                                <a href="{% url 'vendor_detail' vendor.slug %}" class="block text-center bg-transparent text-roots-black border-4 border-roots-black px-6 py-3 font-black uppercase text-sm hover:bg-roots-black hover:text-white transition-all transform hover:translate-y-[-2px] active:translate-y-[2px]">
+                                <a href="{% url 'vendor_detail' vendor.slug %}" class="block text-center bg-transparent text-brand-black border-4 border-brand-black px-6 py-3 font-black uppercase text-sm hover:bg-brand-black hover:text-white transition-all transform hover:translate-y-[-2px] active:translate-y-[2px]">
                                     ← More from this Vendor
                                 </a>
                             </div>
                         </div>
                     </div>
                     
-                    <a href="{% url 'report_vendor' vendor.slug %}" class="glass-card p-4 bg-roots-black text-white text-center font-black uppercase tracking-tighter text-sm border-roots-red border-dashed hover:bg-roots-red transition-all block group">
+                    <a href="{% url 'report_vendor' vendor.slug %}" class="glass-card p-4 bg-brand-black text-white text-center font-black uppercase tracking-tighter text-sm border-brand-red border-dashed hover:bg-brand-red transition-all block group">
                         <span class="flex items-center justify-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0-6.086.71l3.114-.732V4.658l-3.33.832a9 9 0 0 1-6.208-.682l-.108-.054a9 9 0 0 0-6.086-.71L3 4.5m0 10.5V4.5" />
@@ -267,14 +267,14 @@
         </div>
 
         <!-- Related / Movement Section -->
-        <div class="mt-24 pt-24 border-t-8 border-roots-black">
+        <div class="mt-24 pt-24 border-t-8 border-brand-black">
             <div class="flex flex-col md:flex-row items-center justify-between gap-12">
                 <div class="max-w-xl">
-                    <h2 class="text-6xl font-black uppercase mb-6 leading-none italic">Part of the <span class="text-roots-red underline decoration-roots-black">Wave</span></h2>
-                    <p class="text-2xl font-bold leading-tight opacity-70">The Roots Party is not just a political movement; it's a lifestyle. Wear your values and join the push for economic liberation.</p>
+                    <h2 class="text-6xl font-black uppercase mb-6 leading-none italic">Part of the <span class="text-brand-red underline decoration-brand-black">Wave</span></h2>
+                    <p class="text-2xl font-bold leading-tight opacity-70">The Ukweli Party is not just a political movement; it's a lifestyle. Wear your values and join the push for economic liberation.</p>
                 </div>
                 <div class="flex-shrink-0 animate-bounce">
-                    <div class="w-32 h-32 bg-roots-red rounded-full flex items-center justify-center border-4 border-roots-black shadow-[4px_4px_0px_0px_#000000]">
+                    <div class="w-32 h-32 bg-brand-red rounded-full flex items-center justify-center border-4 border-brand-black shadow-[4px_4px_0px_0px_#000000]">
                         <span class="text-white font-black text-4xl transform rotate-12">JOIN</span>
                     </div>
                 </div>
@@ -285,14 +285,14 @@
 </div>
 
 <!-- Image Lightbox Modal -->
-<div id="image-lightbox" class="fixed inset-0 z-[110] hidden bg-roots-black/95 backdrop-blur-md items-center justify-center p-4 md:p-12" onclick="closeLightbox()">
-    <button class="absolute top-6 right-6 text-white hover:text-roots-red transition-colors z-[120]" onclick="closeLightbox()">
+<div id="image-lightbox" class="fixed inset-0 z-[110] hidden bg-brand-black/95 backdrop-blur-md items-center justify-center p-4 md:p-12" onclick="closeLightbox()">
+    <button class="absolute top-6 right-6 text-white hover:text-brand-red transition-colors z-[120]" onclick="closeLightbox()">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-10 h-10">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
         </svg>
     </button>
     <div class="relative max-w-5xl w-full h-full flex items-center justify-center select-none" onclick="event.stopPropagation()">
-        <img id="lightbox-img" src="" alt="Full size preview" class="max-w-full max-h-full object-contain border-8 border-white shadow-[20px_20px_0px_0px_#E60000] rounded-2xl">
+        <img id="lightbox-img" src="" alt="Full size preview" class="max-w-full max-h-full object-contain border-8 border-white shadow-[20px_20px_0px_0px_#11B24B] rounded-2xl">
     </div>
 </div>
 

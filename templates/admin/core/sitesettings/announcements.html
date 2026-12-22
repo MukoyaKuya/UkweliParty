@@ -1,0 +1,32 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-site-copy.css' %}">
+{% endblock %}
+{% block content %}
+<section class="copy-workspace" aria-labelledby="announcements-title">
+    <header class="copy-heading">
+        <a class="copy-back" href="{{ copy_url }}?section=home">← Back to Home text</a>
+        <h1 id="announcements-title">Scrolling announcements</h1>
+        <p>These four messages scroll across the top of the website in the order below.</p>
+    </header>
+    <form method="post" class="copy-panel copy-edit-form copy-guided-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <fieldset>
+            <legend>Messages</legend>
+            {% for field in form %}
+            <div>{{ field.label_tag }}{{ field.errors }}{{ field }}</div>
+            {% endfor %}
+        </fieldset>
+        <p class="copy-muted">Publishing updates the messages visitors see on the site.</p>
+        <div class="copy-actions">
+            <button class="copy-primary" type="submit" name="action" value="save">Publish announcements</button>
+            <a class="copy-secondary" href="{{ homepage_url }}" target="_blank" rel="noopener">View website ↗</a>
+            {% if is_customized %}
+            <button class="copy-reset" type="submit" name="action" value="reset" formnovalidate>Restore all defaults</button>
+            {% endif %}
+        </div>
+    </form>
+</section>
+{% endblock %}

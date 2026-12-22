@@ -1,0 +1,35 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+{% if selected_resource_category %}
+<section class="resource-admin-folder-view">
+    <a class="resource-admin-back" href=".">← All resource folders</a>
+    <div class="resource-admin-folder-heading">
+        <div><p>Resource folder</p><h2>{{ selected_resource_category_label }}</h2></div>
+        <a class="resource-admin-upload" href="add/?category={{ selected_resource_category }}">＋ Upload to this folder</a>
+    </div>
+</section>
+{% else %}
+<section class="resource-admin-quick-add">
+    <div class="resource-admin-quick-add__intro">
+        <h2>Resource folders</h2>
+        <p>Open a folder to manage its files or upload a new resource.</p>
+    </div>
+    <div class="resource-admin-quick-add__folders">
+        {% for category in resource_categories %}
+        <a href="{{ category.list_url }}" class="resource-admin-folder-link">
+            <span class="resource-admin-folder-icon" aria-hidden="true">📁</span>
+            <span class="resource-admin-folder-copy"><strong>{{ category.label }}</strong><small>Open folder and manage files</small></span>
+            <span class="resource-admin-folder-arrow" aria-hidden="true">›</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{{ block.super }}
+{% endblock %}
+{% block result_list %}
+{% if selected_resource_category %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block search %}{% if selected_resource_category %}{{ block.super }}{% endif %}{% endblock %}
+{% block pagination %}{% if selected_resource_category %}{{ block.super }}{% endif %}{% endblock %}
+{% block filters %}{% if selected_resource_category %}{{ block.super }}{% endif %}{% endblock %}

@@ -20,7 +20,9 @@ class AspirantRegistrationFlowTest(TestCase):
         """Registration page returns 200 and shows form."""
         response = self.client.get(self.register_url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Register")  # or a key form label
+        self.assertContains(response, 'enctype="multipart/form-data"')
+        self.assertContains(response, 'name="save_draft"')
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
 
     def test_registration_submit_success(self):
         """Valid POST creates application and shows success page."""
@@ -112,6 +114,23 @@ class AspirantPDFTest(TestCase):
             username='staffuser', password='testpass123', is_staff=True
         )
 
+        from django.contrib.auth.models import Permission
+        self.staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label='aspirants', codename='view_aspirantregistration'
+        ))
+
+    def test_unrelated_staff_cannot_read_application_documents(self):
+        self.staff.user_permissions.clear()
+        self.client.force_login(self.staff)
+        for route, args in [
+            ('download_saved_report', [1]), ('check_aspirant_report_status', [1]),
+            ('download_aspirant_pdf', [self.registration.uuid]),
+            ('check_aspirant_profile_status', [self.registration.uuid]),
+            ('download_aspirants_list_pdf', []),
+        ]:
+            with self.subTest(route=route):
+                self.assertEqual(self.client.get(reverse('aspirants:' + route, args=args)).status_code, 403)
+
     def test_download_aspirant_pdf_anonymous_redirects(self):
         """Anonymous user cannot access aspirant PDF (redirect to login)."""
         url = reverse('aspirants:download_aspirant_pdf', args=[self.registration.uuid])
@@ -151,11 +170,23 @@ class AspirantPDFTest(TestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertTrue(resp.url.startswith('/admin/login/'))
 
-        report = PartyReport.objects.create(report_type='aspirants')
+        report = PartyReport.objects.create(report_type='aspirants_list')
         report_status_url = reverse('aspirants:check_aspirant_report_status', args=[report.id])
         resp = self.client.get(report_status_url)
         self.assertEqual(resp.status_code, 302)
         self.assertTrue(resp.url.startswith('/admin/login/'))
+
+    def test_saved_report_access(self):
+        from core.models import PartyReport
+        report = PartyReport.objects.create(report_type='aspirants_list', pdf_file='reports/sample.pdf')
+        url = reverse('aspirants:download_saved_report', args=[report.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.login(username='staffuser', password='testpass123')
+        status = reverse('aspirants:check_aspirant_report_status', args=[report.pk])
+        self.assertContains(self.client.get(status), url)
+        report.report_type = 'financial_summary'
+        report.save()
+        self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_admin_pdf_links_use_uuid(self):
         """Admin PDF helpers reverse cleanly using registration UUID."""
@@ -185,7 +216,6 @@ class AspirantPDFTest(TestCase):
                 'surname': 'Njoroge',
                 'is_verified': 'True',
                 'payment_status': 'paid',
-                'date_of_birth': 'not-a-date',
                 'profile_pdf': SimpleUploadedFile('evil.pdf', b'%PDF-1.4', content_type='application/pdf'),
                 'save_draft': 'Save draft',
             },

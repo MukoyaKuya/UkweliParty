@@ -1,0 +1,3 @@
+{"clients":25,"ok":400,"hits":0,"errors":0,"rps":154,"p50":142,"p95":257,"p99":298,"minFreeMB":2490}
+{"clients":50,"ok":400,"hits":0,"errors":0,"rps":159,"p50":291,"p95":418,"p99":662,"minFreeMB":2633}
+{"clients":100,"ok":397,"hits":0,"errors":3,"rps":134,"p50":658,"p95":932,"p99":985,"minFreeMB":2666}

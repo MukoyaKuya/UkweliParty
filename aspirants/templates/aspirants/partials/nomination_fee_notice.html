@@ -1,0 +1,38 @@
+<details class="ukweli-fee-notice" open>
+    <summary class="ukweli-fee-summary">
+        <span class="ukweli-fee-icon" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <rect x="2.5" y="5.5" width="19" height="13" rx="2"/>
+                <circle cx="12" cy="12" r="2.5"/>
+                <path d="M5.5 12h1m11 0h1"/>
+            </svg>
+        </span>
+        <span class="ukweli-fee-title">
+            <span>2027 Elections</span>
+            <strong>Nomination fees</strong>
+        </span>
+        <span class="ukweli-fee-toggle ukweli-fee-toggle-close">Close <span aria-hidden="true">&times;</span></span>
+        <span class="ukweli-fee-toggle ukweli-fee-toggle-open">View fees <span aria-hidden="true">+</span></span>
+    </summary>
+    <div class="ukweli-fee-body">
+        <div class="ukweli-fee-columns">
+            <div>
+                <h2>Elected seats</h2>
+                <dl>
+                    {% for label, fee in elected_fee_options %}
+                    <div><dt>{{ label }}</dt><dd>{{ fee }}</dd></div>
+                    {% endfor %}
+                </dl>
+            </div>
+            <div>
+                <h2>Party lists</h2>
+                <dl>
+                    {% for key, label, fee in party_list_options %}
+                    <div><dt>{{ label }}</dt><dd>{{ fee }}</dd></div>
+                    {% endfor %}
+                </dl>
+            </div>
+        </div>
+        <p class="ukweli-fee-note"><strong>Half-fee eligibility.</strong> Youth, women, persons with disabilities (PWD), ethnic minorities, and marginalised groups pay half the listed fee.</p>
+    </div>
+</details>

@@ -1,0 +1,37 @@
+.account-edit-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.5rem;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+.account-edit-header h1 { overflow-wrap: anywhere; }
+.account-badges { display: flex; flex-wrap: wrap; gap: .45rem; }
+.account-badges span {
+    padding: .25rem .7rem;
+    border: 1px solid var(--account-border);
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 650;
+}
+.account-badges .account-badge-active { background: var(--account-tint); color: var(--account-accent); }
+.account-edit-side, .account-name-fields { display: grid; gap: 1rem; }
+.account-name-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.account-edit-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.account-edit-links a { padding: .45rem .7rem; border: 1px solid var(--account-border); border-radius: .5rem; }
+.account-access-controls { display: grid; gap: .75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--account-border); }
+.account-toggle { display: flex; align-items: flex-start; gap: .65rem; }
+.account-toggle input { width: 1rem; height: 1rem; margin-top: .18rem; accent-color: #098449; }
+.account-toggle label { font-weight: 650; cursor: pointer; }
+.account-toggle .account-field-help { margin-top: .1rem; }
+.account-activity { display: grid; gap: .7rem; margin-top: .7rem; }
+.account-activity div { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.account-activity dt { color: var(--account-muted); }
+.account-activity dd { font-weight: 600; }
+.account-edit-details { margin-top: 1rem; }
+.account-edit-details summary { cursor: pointer; }
+.account-edit-details summary strong { font-weight: 700; }
+.account-edit-details summary span { display: block; margin: .2rem 0 0 1rem; color: var(--account-muted); font-size: .8rem; }
+.account-edit-details .related-widget-wrapper { max-width: 100%; }
+.account-edit-details .selector { max-width: 100%; }
+.account-edit-details .account-field > label { display: block; margin-bottom: .35rem; }

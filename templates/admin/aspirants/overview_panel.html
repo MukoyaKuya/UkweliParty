@@ -1,0 +1,46 @@
+{% load l10n %}
+<section class="overview-card application-panel" data-tone="violet" aria-labelledby="application-panel-title">
+    <header class="application-panel-header">
+        <span class="application-panel-icon material-symbols-outlined" aria-hidden="true">group</span>
+        <div>
+            <h2 id="application-panel-title">Aspirant applications</h2>
+            <p>Applications by current status</p>
+        </div>
+        <span class="application-total">Total <strong>{{ panel.total }}</strong></span>
+    </header>
+    <div class="application-status-chart">
+        <div class="application-donut" aria-hidden="true">
+            <svg viewBox="0 0 120 120" focusable="false">
+                <circle class="application-track" cx="60" cy="60" r="49"/>
+                {% for row in panel.statuses %}
+                    {% if row.count %}<circle cx="60" cy="60" r="49" pathLength="100" stroke="{{ row.color }}" stroke-dasharray="{{ row.percent|unlocalize }} 100" stroke-dashoffset="{{ row.offset|unlocalize }}" transform="rotate(-90 60 60)"/>{% endif %}
+                {% endfor %}
+            </svg>
+            <div><strong>{{ panel.total }}</strong><span>Applications</span></div>
+        </div>
+        <ul class="application-legend" aria-label="Application status breakdown">
+            {% for row in panel.statuses %}
+                <li>
+                    <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="{{ row.color }}"/></svg>
+                    <span>{{ row.label }}</span><strong>{{ row.count }}</strong><span>{{ row.percent|floatformat:'-1' }}%</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="application-trend">
+        <h3>Application trend <span>(30 days)</span></h3>
+        <svg class="overview-line" viewBox="0 0 500 120" aria-hidden="true" focusable="false">
+            <path class="overview-gridlines" d="M10 16H490 M10 40H490 M10 64H490 M10 88H490 M10 112H490"/>
+            <polyline points="{{ panel.trend.points }}" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="overview-axis">{% for day in panel.labels %}<span>{{ day|date:'j M' }}</span>{% endfor %}</div>
+        <details class="overview-data">
+            <summary>View daily applications</summary>
+            <table>
+                <thead><tr><th scope="col">Date</th><th scope="col">Applications</th></tr></thead>
+                <tbody>{% for day, value in panel.trend.rows %}<tr><th scope="row">{{ day|date:'j M Y' }}</th><td>{{ value }}</td></tr>{% endfor %}</tbody>
+            </table>
+        </details>
+    </div>
+    <a class="application-review-link" href="{% url 'admin:aspirants_aspirantregistration_changelist' %}">View applications <span aria-hidden="true">→</span></a>
+</section>

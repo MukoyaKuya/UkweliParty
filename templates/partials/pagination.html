@@ -1,0 +1,11 @@
+{% if posts.has_other_pages %}
+<nav class="flex justify-center items-center gap-4 py-8 font-bold" aria-label="Pagination">
+    {% if posts.has_previous %}
+    <a class="underline p-2" rel="prev" href="{% querystring page=posts.previous_page_number %}">Previous</a>
+    {% endif %}
+    <span>Page {{ posts.number }} of {{ posts.paginator.num_pages }}</span>
+    {% if posts.has_next %}
+    <a class="underline p-2" rel="next" href="{% querystring page=posts.next_page_number %}">Next</a>
+    {% endif %}
+</nav>
+{% endif %}

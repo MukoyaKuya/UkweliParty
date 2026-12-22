@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: RootsParty\n"
+"Project-Id-Version: UkweliParty\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-01-08 12:00+0000\n"
 "PO-Revision-Date: 2024-01-08 12:00+0000\n"
@@ -111,7 +111,7 @@ msgstr "Jiunge na Chama"
 msgid "Join the movement. Become a Comrade."
 msgstr ""
 
-msgid "Constitution of the Roots Party"
+msgid "Constitution of the Ukweli Party"
 msgstr ""
 
 msgid "The revolution is currently being drafted."
@@ -177,8 +177,8 @@ msgstr ""
 msgid "Legalization"
 msgstr ""
 
-msgid "Roots Party Platform"
-msgstr "Jukwaa la Roots Party"
+msgid "Ukweli Party Platform"
+msgstr "Jukwaa la Ukweli Party"
 
 msgid "Latest News"
 msgstr ""
@@ -186,7 +186,7 @@ msgstr ""
 msgid "Legalize Marijuana"
 msgstr "Halalisha Bangi"
 
-msgid "Please ensure you have unblocked Roots Party messages by dialling"
+msgid "Please ensure you have unblocked Ukweli Party messages by dialling"
 msgstr ""
 
 msgid "ID / Passport Number"
@@ -219,7 +219,7 @@ msgstr "Chama cha Ukweli na Uadilifu"
 msgid "Economic freedom is coming."
 msgstr ""
 
-msgid "Welcome to the official digital headquarters of The Roots Party."
+msgid "Welcome to the official digital headquarters of The Ukweli Party."
 msgstr ""
 
 msgid "Target Counties"

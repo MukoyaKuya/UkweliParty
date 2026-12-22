@@ -20,12 +20,12 @@ class LeaderModelTest(TestCase):
     def test_leader_creation(self):
         """Test creating a leader."""
         leader = Leader.objects.create(
-            name="George Wajackoyah",
+            name="Alex Kamau",
             role="Party Leader",
-            slug="george-wajackoyah"
+            slug="alex-kamau"
         )
-        self.assertEqual(str(leader), "George Wajackoyah")
-        self.assertEqual(leader.slug, "george-wajackoyah")
+        self.assertEqual(str(leader), "Alex Kamau")
+        self.assertEqual(leader.slug, "alex-kamau")
     
     def test_leader_auto_slug(self):
         """Test automatic slug generation."""
@@ -174,10 +174,10 @@ class VendorProductModelTest(TestCase):
     def test_vendor_creation(self):
         """Test creating a vendor."""
         vendor = Vendor.objects.create(
-            name="Roots Merchandise",
-            slug="roots-merchandise"
+            name="Ukweli Merchandise",
+            slug="ukweli-merchandise"
         )
-        self.assertEqual(vendor.slug, "roots-merchandise")
+        self.assertEqual(vendor.slug, "ukweli-merchandise")
         self.assertTrue(vendor.is_active)
         self.assertFalse(vendor.is_verified)
     

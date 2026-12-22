@@ -73,16 +73,16 @@ class ManagementCommandTests(TestCase):
         """Test media_ops find-floating."""
         # Case 1: No image
         call_command('media_ops', 'find-floating', stdout=self.out)
-        self.assertIn("No 'GEORGE WAJACKOYAH' floating image found", self.out.getvalue())
+        self.assertIn("No active floating image found", self.out.getvalue())
 
         # Case 2: With image
-        f = FloatingImage.objects.create(name="George Wajackoyah", is_active=True)
+        f = FloatingImage.objects.create(name="Alex Kamau", is_active=True)
         from PIL import Image
         file_obj = io.BytesIO()
         image = Image.new('RGBA', size=(100, 100), color=(255, 0, 0, 0))
         image.save(file_obj, 'png')
         data = file_obj.getvalue()
-        f.image.save('george.png', ContentFile(data))
+        f.image.save('portrait.png', ContentFile(data))
         self.out = io.StringIO()
         call_command('media_ops', 'find-floating', stdout=self.out)
         self.assertIn("FLOATING IMAGE AUDIT", self.out.getvalue())
@@ -103,7 +103,7 @@ class ManagementCommandTests(TestCase):
         call_command('db_ops', 'migrate-vendors', stdout=self.out)
         p.refresh_from_db()
         self.assertIsNotNone(p.vendor)
-        self.assertEqual(p.vendor.name, "Roots Official")
+        self.assertEqual(p.vendor.name, "Ukweli Official")
         self.assertIn("Migrated 1 products", self.out.getvalue())
 
     def test_carousel_ops_seed(self):

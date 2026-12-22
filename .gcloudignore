@@ -10,3 +10,15 @@ media/
 staticfiles/
 secrets/
 .env
+
+private_media/
+downloads/
+*.sql
+*.sqlite3*
+.env.*
+*.env
+*.pem
+*.key
+*.cert
+service-account*.json
+*test_output.txt

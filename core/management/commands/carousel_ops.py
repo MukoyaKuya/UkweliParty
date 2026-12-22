@@ -36,7 +36,7 @@ class Command(BaseCommand):
     def carousel_seed(self):
         self.stdout.write("Populating carousel with default images...")
         carousel_data = [
-            {'title': 'Roots Party Movement', 'image_path': 'carousel/carousel-1.jpg', 'order': 1},
+            {'title': 'Ukweli Party Movement', 'image_path': 'carousel/carousel-1.jpg', 'order': 1},
             {'title': 'Economic Liberation', 'image_path': 'carousel/carousel-2.jpg', 'order': 2},
             {'title': 'Youth Empowerment', 'image_path': 'carousel/carousel-3.jpg', 'order': 3},
         ]

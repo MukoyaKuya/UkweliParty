@@ -3,7 +3,7 @@
 
 $PROJECT_ID = "gen-lang-client-0549116861"
 $REGION = "europe-north1"
-$SERVICE_NAME = "roots-party"
+$SERVICE_NAME = "ukweli-party"
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  Running Production Migrations" -ForegroundColor Cyan
@@ -17,7 +17,7 @@ gcloud config set project $PROJECT_ID
 Write-Host "Creating migration job..." -ForegroundColor Yellow
 
 # Use gcloud run jobs to execute migrations
-gcloud run jobs create migrate-roots-party `
+gcloud run jobs create migrate-ukweli-party `
     --image "europe-north1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/$SERVICE_NAME:latest" `
     --region $REGION `
     --command python `
@@ -31,7 +31,7 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "✅ Migration job created" -ForegroundColor Green
     Write-Host ""
     Write-Host "Executing migration job..." -ForegroundColor Yellow
-    gcloud run jobs execute migrate-roots-party --region $REGION --wait
+    gcloud run jobs execute migrate-ukweli-party --region $REGION --wait
     
     if ($LASTEXITCODE -eq 0) {
         Write-Host ""
@@ -39,11 +39,11 @@ if ($LASTEXITCODE -eq 0) {
     } else {
         Write-Host ""
         Write-Host "❌ Migration execution failed" -ForegroundColor Red
-        Write-Host "Check logs: gcloud run jobs executions logs read migrate-roots-party --region $REGION" -ForegroundColor Yellow
+        Write-Host "Check logs: gcloud run jobs executions logs read migrate-ukweli-party --region $REGION" -ForegroundColor Yellow
     }
 } else {
     Write-Host "Job may already exist. Executing existing job..." -ForegroundColor Yellow
-    gcloud run jobs execute migrate-roots-party --region $REGION --wait
+    gcloud run jobs execute migrate-ukweli-party --region $REGION --wait
 }
 
 Write-Host ""

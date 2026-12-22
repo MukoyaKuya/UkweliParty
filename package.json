@@ -1,7 +1,7 @@
 {
-  "name": "roots-party",
+  "name": "ukweli-party",
   "version": "1.0.0",
-  "description": "Roots Party Application",
+  "description": "Ukweli Party Civic Platform",
   "main": "index.js",
   "scripts": {
     "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --minify",
@@ -11,6 +11,8 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.0",
     "tailwindcss": "^4.1.18"
   }
 }

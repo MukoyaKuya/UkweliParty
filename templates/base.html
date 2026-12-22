@@ -1,15 +1,17 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ site_settings.theme|default:'ukweli_modern' }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Roots Party - TINGIZA MTI{% endblock %}</title>
+    <title>{% block title %}Ukweli Party - Kazi na Haki{% endblock %}</title>
 
     <!-- Preconnect to critical domains -->
+    {% if site_settings.font_family != "ukweli_mwanzo" %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {% endif %}
     <link rel="preconnect" href="https://storage.googleapis.com">
     <link rel="preconnect" href="https://unpkg.com">
 
@@ -27,13 +29,18 @@
             align-items: center;
             justify-content: center;
             z-index: 9999;
-            transition: opacity 0.4s ease-out, visibility 0.4s;
+            pointer-events: none;
+            transition: opacity 160ms ease-out, visibility 160ms;
             contain: strict;
         }
         
         #splash-screen.fade-out {
             opacity: 0;
             visibility: hidden;
+        }
+
+        html.splash-seen #splash-screen {
+            display: none !important;
         }
 
         .splash-logo {
@@ -55,6 +62,13 @@
 
     <!-- Splash Asset Preload -->
     {% if request.path == '/' %}
+        <script>
+            try {
+                if (sessionStorage.getItem('ukweli_splash_seen') === '1') {
+                    document.documentElement.classList.add('splash-seen');
+                }
+            } catch (e) {}
+        </script>
         {% if splash %}
             <link rel="preload" href="{{ splash.image.url }}" as="image" fetchpriority="high">
         {% else %}
@@ -63,7 +77,9 @@
     {% endif %}
 
     <!-- Local Self-Hosted Font: Oswald (zero external dependency) -->
+    {% if site_settings.font_family == 'oswald' %}
     <link rel="preload" href="{% static 'fonts/oswald-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    {% endif %}
     <style>
         @font-face {
             font-family: 'Oswald';
@@ -88,18 +104,44 @@
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#1a1a1a">
+    <meta name="theme-color" content="{{ site_settings.theme_meta_color|default:'#0A2218' }}">
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
     <link rel="apple-touch-icon" href="/static/images/logo-192.png">
 
+    {% if site_settings.font_family == 'ukweli_mwanzo' %}
+    <link rel="preload" href="/static/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/fonts/barlow-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+        @font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400 800; font-style: normal; font-display: swap; src: url('/static/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2'); }
+        @font-face { font-family: 'Barlow'; font-weight: 700; font-style: normal; font-display: swap; src: url('/static/fonts/barlow-latin-700-normal.woff2') format('woff2'); }
+        @font-face { font-family: 'Barlow'; font-weight: 700; font-style: italic; font-display: swap; src: url('/static/fonts/barlow-latin-700-italic.woff2') format('woff2'); }
+        @font-face { font-family: 'Barlow'; font-weight: 800; font-style: normal; font-display: swap; src: url('/static/fonts/barlow-latin-800-normal.woff2') format('woff2'); }
+        @font-face { font-family: 'Barlow'; font-weight: 800; font-style: italic; font-display: swap; src: url('/static/fonts/barlow-latin-800-italic.woff2') format('woff2'); }
+        @font-face { font-family: 'Barlow'; font-weight: 900; font-style: normal; font-display: swap; src: url('/static/fonts/barlow-latin-900-normal.woff2') format('woff2'); }
+        @font-face { font-family: 'Barlow'; font-weight: 900; font-style: italic; font-display: swap; src: url('/static/fonts/barlow-latin-900-italic.woff2') format('woff2'); }
+    </style>
+    {% elif site_settings.google_fonts_url %}
+    <!-- Selected Admin Typography (Google Fonts) -->
+    <link rel="stylesheet" href="{{ site_settings.google_fonts_url }}">
+    {% endif %}
+
     <!-- Tailwind CSS (local build for offline support) -->
-    <link rel="stylesheet" href="{% static 'css/output.css' %}?v=20261205-1">
+    <link rel="stylesheet" href="{% static 'css/output.css' %}?v=20261214-brand4">
+    <!-- Dynamic Theme Engine (11 Themes & Typography) -->
+    <link rel="stylesheet" href="{% static 'css/themes.css' %}?v=20261221-desktop-popup">
 
     <style>
+        :root {
+            --theme-font-body: {{ site_settings.font_css_family|default:"'Oswald', system-ui, sans-serif"|safe }};
+            --theme-font-heading: {{ site_settings.heading_css_family|default:"'Oswald', system-ui, sans-serif"|safe }};
+        }
+
+        .skip-main { position: fixed; top: .5rem; left: .5rem; z-index: 2147483647; transform: translateY(-150%); background: white; color: black; padding: .75rem; }
+        .skip-main:focus { transform: none; outline: 3px solid black; }
         html, body {
-            background-color: #FFFFFF;
-            color: #000000;
-            font-family: 'Oswald', sans-serif !important;
+            background-color: #F8FBF9;
+            color: #0A2218;
+            font-family: var(--theme-font-body) !important;
             overflow-x: clip;
         }
 
@@ -152,38 +194,40 @@
 
         /* Brutalist Utilities */
         .brutal-border {
-            border: 4px solid #000000;
+            border: 4px solid #0A2218;
         }
 
         .brutal-btn {
-            background-color: #E60000;
+            background-color: #11B24B;
             color: white;
             font-weight: 700;
             text-transform: uppercase;
             padding: 12px 24px;
-            border: 4px solid #000000;
+            border: 4px solid #0A2218;
             border-radius: 8px;
-            box-shadow: 2px 2px 0px #000000;
+            box-shadow: 2px 2px 0px #0A2218;
             transition: all 0.1s;
         }
 
         .brutal-btn:active {
-            box-shadow: 0px 0px 0px #000000;
+            box-shadow: 0px 0px 0px #0A2218;
             transform: translate(2px, 2px);
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 
-<body class="bg-roots-white text-roots-black min-h-screen grid-bg">
+<body class="bg-brand-white text-brand-black min-h-screen grid-bg">
+    <a class="skip-main" href="#main-content">Skip to main content</a>
 
     <!-- Splash Screen (Instant Load) -->
     {% if request.path == '/' %}
+    <noscript><style>#splash-screen { display: none; }</style></noscript>
     <div id="splash-screen">
         {% if splash %}
-            <img src="{{ splash.image.url }}" alt="Roots Party" class="splash-logo anim-{{ splash.animation|default:'reveal' }}" fetchpriority="high">
+            <img src="{{ splash.image.url }}" alt="Ukweli Party" class="splash-logo anim-{{ splash.animation|default:'reveal' }}" fetchpriority="high">
         {% else %}
-            <img src="{{ site_settings.logo_url }}" alt="Roots Party" class="splash-logo anim-reveal" fetchpriority="high">
+            <img src="{{ site_settings.logo_url }}" alt="Ukweli Party" class="splash-logo anim-reveal" fetchpriority="high">
         {% endif %}
     </div>
 
@@ -196,132 +240,191 @@
             const splash = document.getElementById('splash-screen');
             if (!splash) return;
 
-            // 1. Minimum display time (optional, set to 0 for instant)
-            const MIN_TIME = 500; 
-            const startTime = Date.now();
+            // Only show splash on the first load of the session (skip on refresh or returning Home)
+            try {
+                if (sessionStorage.getItem('ukweli_splash_seen') === '1') {
+                    splash.remove();
+                    return;
+                }
+                sessionStorage.setItem('ukweli_splash_seen', '1');
+            } catch (e) {}
 
             function hideSplash() {
-                const elapsed = Date.now() - startTime;
-                const remaining = Math.max(0, MIN_TIME - elapsed);
-
-                setTimeout(() => {
-                    requestAnimationFrame(() => {
-                        splash.classList.add('fade-out');
-                        // Remove from DOM after transition to free memory
-                        setTimeout(() => splash.remove(), 500);
-                    });
-                }, remaining);
+                splash.classList.add('fade-out');
+                setTimeout(() => splash.remove(), 180);
             }
-
-            // 2. Hide on load
-            window.addEventListener('load', hideSplash);
-
-            // 3. Ultra-safe backup (4s max)
-            setTimeout(hideSplash, 4000);
+            document.addEventListener('DOMContentLoaded', hideSplash, {once: true});
+            setTimeout(hideSplash, 1200);
         })();
     </script>
     {% endif %}
 
     <!-- Global Loader -->
     <div id="global-loader" class="htmx-indicator fixed top-4 right-4 z-[60]">
-        <div class="animate-spin h-10 w-10 border-8 border-roots-black border-t-roots-red"></div>
+        <div class="animate-spin h-10 w-10 border-8 border-brand-black border-t-brand-red"></div>
     </div>
 
     <!-- Marquee Ticker -->
     <div
-        class="bg-roots-black text-roots-white overflow-hidden py-2 border-b-4 border-roots-black fixed top-0 w-full z-50">
-        <div class="whitespace-nowrap animate-marquee font-bold uppercase tracking-widest text-sm">
-            ● MEMBERSHIP REGISTRATION ONGOING/// ● WEZI WA MALI YA UMA WATANYONGWA // TINGIZA MTI // ● JOIN THE ROOTS PARTY
-            WAVE // ● GENERATION ZOTE // ● PREPARING KENYA FOR THE GREEN GOLD RUSH
+        role="region" aria-label="Party updates" class="ukweli-marquee bg-brand-black text-brand-white overflow-hidden py-2 border-b border-white/15 fixed top-0 w-full z-50">
+        <div class="whitespace-nowrap animate-marquee font-bold uppercase tracking-widest text-xs flex items-center gap-10">
+            <span>
+                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;margin-inline-end:.5rem">
+                    <path fill="#ff616d" d="M12 21s-8-4.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.4-8 11-8 11Z"/>
+                </svg>
+                MWANZO MPYA! &bull; LOVE AND COURAGE
+            </span>
+            <span>
+                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;margin-inline-end:.5rem">
+                    <g fill="none" stroke="#72f2a3" stroke-width="2"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M5 12h2m10 0h2"/></g>
+                </svg>
+                SUPPORT OUR MOVEMENT: M-PESA BUY GOODS 5010215
+            </span>
+            <span>
+                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;margin-inline-end:.5rem">
+                    <path fill="none" stroke="#72f2a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 10H4l-1 5v6h18v-6l-1-5h-3M3 15h18m-13-2h8m-7-2L7 6l7-3 3 7-6 3"/>
+                </svg>
+                KAZI NA HAKI &mdash; ORGANIZING ACROSS ALL 47 COUNTIES
+            </span>
+            <span>
+                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;margin-inline-end:.5rem">
+                    <path fill="none" stroke="#72f2a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 13V5a2 2 0 0 1 4 0v6h4a3 3 0 0 1 3 3v2a5 5 0 0 1-5 5h-2a5 5 0 0 1-4-2l-3-4a2 2 0 0 1 3-2Z"/>
+                </svg>
+                MEMBERSHIP REGISTRATION ONGOING &mdash; DIAL *509# (ORPP)
+            </span>
         </div>
     </div>
 
     <!-- Main Content -->
-    <main class="max-w-md mx-auto p-4 mt-12 md:max-w-none xl:ml-64 md:mt-14 md:pt-1 md:pb-12 md:px-12 md:mr-0 transition-all">
+    <main id="main-content" tabindex="-1" class="ukweli-main max-w-md mx-auto p-4 mt-10 md:max-w-none xl:ml-64 md:mt-9 md:pt-0 md:pb-12 md:px-0 md:mr-0 transition-all">
         {% block content %}
         {% endblock %}
     </main>
 
-    <!-- Desktop Sidebar (Visible on md+) -->
-    <nav
-        class="hidden xl:flex flex-col fixed left-0 top-0 h-full w-64 bg-roots-black border-r-4 border-roots-black z-[60] pt-20">
-        <div class="px-6 pb-6">
-            <h2 class="text-white font-black uppercase text-4xl tracking-tighter leading-none">
-                Roots<br><span class="text-roots-red">Party</span>
-            </h2>
+    <!-- Desktop Sidebar (Visible on xl+) -->
+    <nav id="desktop-sidebar"
+        class="ukweli-sidebar hidden xl:flex flex-col fixed left-0 top-0 h-full w-64 bg-brand-black border-r border-white/10 z-[60]">
+        <div class="ukweli-sidebar-brand">
+            <a href="/" class="ukweli-sidebar-brand-wrap block" aria-label="Ukweli Party - Haki na Kazi">
+                <img src="{% get_media_prefix %}Ukweli_Party_Logo_Square_White.png" alt="Ukweli Party"
+                    class="ukweli-sidebar-logo ukweli-sidebar-logo--default">
+                {% if site_settings.logo %}
+                <img src="{{ site_settings.logo.url }}" alt="Ukweli Party Logo"
+                    class="ukweli-sidebar-logo ukweli-sidebar-logo--footer">
+                {% else %}
+                <img src="{% static 'images/emblem-320.webp' %}" alt="Ukweli Party Logo"
+                    class="ukweli-sidebar-logo ukweli-sidebar-logo--footer">
+                {% endif %}
+            </a>
         </div>
 
         <div class="flex-1 flex flex-col w-full">
+            <div class="ukweli-nav-list">
             <a href="/"
-                class="group flex items-center px-6 py-4 text-white hover:bg-white hover:text-roots-black transition-all border-b border-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                    stroke="currentColor" class="w-8 h-8 mr-4 group-hover:scale-110 transition-transform">
+                class="ukweli-nav-link group flex items-center transition-all {% if request.path == '/' %}is-active bg-white{% else %}text-white{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="ukweli-nav-icon">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                 </svg>
-                <span class="font-bold uppercase tracking-widest text-lg">Home</span>
+                <span>Home</span>
             </a>
 
             <a href="/about/"
-                class="group flex items-center px-6 py-4 text-white hover:bg-white hover:text-roots-black transition-all border-b border-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                    stroke="currentColor" class="w-8 h-8 mr-4 group-hover:scale-110 transition-transform">
+                class="ukweli-nav-link group flex items-center transition-all {% if '/about' in request.path %}is-active bg-white{% else %}text-white{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="ukweli-nav-icon">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
                 </svg>
-                <span class="font-bold uppercase tracking-widest text-lg">About</span>
+                <span>About</span>
             </a>
 
-
-
-
             <a href="/events/"
-                class="group flex items-center px-6 py-4 text-white hover:bg-white hover:text-roots-black transition-all border-b border-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                    stroke="currentColor" class="w-8 h-8 mr-4 group-hover:scale-110 transition-transform">
+                class="ukweli-nav-link group flex items-center transition-all {% if '/events' in request.path %}is-active bg-white{% else %}text-white{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="ukweli-nav-icon">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0h18M5.25 12h13.5" />
                 </svg>
-                <span class="font-bold uppercase tracking-widest text-lg">Rallies</span>
+                <span>Town Halls</span>
             </a>
 
             <a href="/donate/"
-                class="group flex items-center px-6 py-4 text-white hover:bg-white hover:text-roots-black transition-all border-b border-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                    stroke="currentColor" class="w-8 h-8 mr-4 group-hover:scale-110 transition-transform">
+                class="ukweli-nav-link group flex items-center transition-all {% if '/donate' in request.path %}is-active bg-white{% else %}text-white{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="ukweli-nav-icon">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
                 </svg>
-                <span class="font-bold uppercase tracking-widest text-lg">SUPPORT</span>
+                <span>Support</span>
             </a>
 
-            <a href="/shop/"
-                class="group flex items-center px-6 py-4 text-white hover:bg-white hover:text-roots-black transition-all border-b border-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                    stroke="currentColor" class="w-8 h-8 mr-4 group-hover:scale-110 transition-transform">
+            <a href="/news/"
+                class="ukweli-nav-link group flex items-center transition-all {% if '/news' in request.path %}is-active bg-white{% else %}text-white{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="ukweli-nav-icon">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                        d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
                 </svg>
-                <span class="font-bold uppercase tracking-widest text-lg">Shop</span>
+                <span>Newswire</span>
             </a>
 
             <a href="/resources/"
-                class="group flex items-center px-6 py-4 text-white hover:bg-white hover:text-roots-black transition-all border-b border-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                    stroke="currentColor" class="w-8 h-8 mr-4 group-hover:scale-110 transition-transform">
+                class="ukweli-nav-link group flex items-center transition-all {% if '/resources' in request.path %}is-active bg-white{% else %}text-white{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="ukweli-nav-icon">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                 </svg>
-                <span class="font-bold uppercase tracking-widest text-lg">Resources</span>
+                <span>Resources</span>
             </a>
 
+            <a href="/faqs/"
+                class="ukweli-nav-link group flex items-center transition-all {% if '/faqs' in request.path %}is-active bg-white{% else %}text-white{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="ukweli-nav-icon" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3m.09 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+                <span>FAQs</span>
+            </a>
+
+            <a href="/shop/"
+                class="ukweli-nav-link group flex items-center transition-all {% if '/shop' in request.path %}is-active bg-white{% else %}text-white{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="ukweli-nav-icon">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                </svg>
+                <span>Shop</span>
+            </a>
+            </div>
+
+            <div class="ukweli-sidebar-socials">
+                <a href="https://x.com/UkweliParty" target="_blank" rel="noopener" aria-label="X / Twitter">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </a>
+                <a href="{{ site_settings.facebook_url|default:'https://facebook.com' }}" target="_blank" rel="noopener" aria-label="Facebook">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.378 14.192 5 15.115 5H18V0h-3.808C10.596 0 9 1.583 9 4.615V8z"/></svg>
+                </a>
+                <a href="https://instagram.com/ukweliparty" target="_blank" rel="noopener" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                </a>
+                <a href="{{ site_settings.youtube_url|default:'https://youtube.com' }}" target="_blank" rel="noopener" aria-label="YouTube">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                </a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/></svg>
+                </a>
+            </div>
+
             <a href="/join/"
-                class="group flex items-center px-6 py-4 text-roots-red bg-roots-black hover:bg-roots-red hover:text-white transition-all border-b border-gray-800 border-l-4 border-l-roots-red">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                    stroke="currentColor" class="w-8 h-8 mr-4 group-hover:scale-110 transition-transform">
+                class="ukweli-nav-link ukweli-join-nav group flex items-center transition-all text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2"
+                    stroke="currentColor" class="ukweli-nav-icon ukweli-join-icon">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
                 </svg>
-                <span class="font-black uppercase tracking-widest text-lg">JOIN PARTY</span>
+                <span>Join Party</span>
             </a>
         </div>
     </nav>
@@ -364,6 +467,21 @@
 
     <!-- Service Worker & HTMX Config (Deferred) -->
     <script defer src="{% static 'js/app.js' %}"></script>
+
+    <!-- Swap Sidebar Logo to Party Emblem when Footer is in View -->
+    <script>
+        (function () {
+            const sidebar = document.getElementById('desktop-sidebar');
+            const footer = document.querySelector('footer');
+            if (!sidebar || !footer || !('IntersectionObserver' in window)) return;
+            const obs = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    sidebar.classList.toggle('is-at-footer', entry.isIntersecting);
+                });
+            }, { threshold: 0.12 });
+            obs.observe(footer);
+        })();
+    </script>
 
 
     {% include 'partials/core/notification_modal.html' %}

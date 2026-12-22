@@ -1,11 +1,21 @@
+from decimal import Decimal
+
 from django.contrib import admin
-from django.utils.html import mark_safe
-from django.urls import reverse
+from django.contrib.admin.utils import unquote
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.shortcuts import render
+from django.utils import timezone
+from django.views.decorators.http import require_safe
+from image_cropping.templatetags.cropping import cropped_thumbnail
+from django.utils.html import format_html, mark_safe
+from django.urls import path, reverse
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 from .models import Leader, LeaderImage, ManifestoItem, ManifestoEvidence, GalleryPost, PostImage, Event, Resource, ContactMessage, BlogPost, County, PageContent, HomeVideo, GatePass, NewsletterSubscriber, CarouselImage, Constituency, FloatingImage, Splash, Tribe
 from .models_site_settings import SiteSettings
 from .models_monitoring import ErrorEvent, ErrorIssue
+from .services.newswire_review import review_notifications
 
 class LeaderImageInline(TabularInline):
     model = LeaderImage
@@ -98,9 +108,48 @@ class EventAdmin(ModelAdmin):
 
 @admin.register(Resource)
 class ResourceAdmin(ModelAdmin):
-    list_display = ('title', 'uploaded_at', 'is_public')
-    list_filter = ('is_public', 'uploaded_at')
+    change_list_template = 'admin/core/resource/change_list.html'
+    list_display = ('title', 'category', 'uploaded_at', 'is_public')
+    list_filter = ('category', 'is_public', 'uploaded_at')
     search_fields = ('title', 'description')
+    date_hierarchy = 'uploaded_at'
+    list_per_page = 25
+    save_on_top = True
+    fieldsets = (
+        (None, {
+            'fields': ('title', 'description', 'file'),
+        }),
+        ('Publication', {
+            'fields': ('category', 'is_public'),
+            'description': 'Choose the public folder where this resource belongs. Other is for general reference files, meeting agendas, event programmes, blank forms, and press kits.',
+        }),
+    )
+
+    def changeform_view(self, request, object_id=None, form_url='', extra_context=None):
+        extra_context = extra_context or {}
+        if object_id is None:
+            extra_context['resource_upload_heading'] = 'Add a resource to the archive'
+            extra_context['resource_upload_help'] = 'Add a title, select the file, then choose the folder where visitors should find it.'
+        return super().changeform_view(request, object_id, form_url, extra_context)
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        selected_category = request.GET.get('category__exact', '')
+        valid_categories = dict(Resource.CATEGORY_CHOICES)
+        if selected_category not in valid_categories:
+            selected_category = ''
+        extra_context['selected_resource_category'] = selected_category
+        extra_context['selected_resource_category_label'] = valid_categories.get(selected_category, '')
+        extra_context['resource_categories'] = [
+            {
+                'key': key,
+                'label': label,
+                'list_url': f'?category__exact={key}',
+                'add_url': f'add/?category={key}',
+            }
+            for key, label in Resource.CATEGORY_CHOICES
+        ]
+        return super().changelist_view(request, extra_context)
 
 
 @admin.register(ContactMessage)
@@ -156,15 +205,144 @@ class ContactMessageAdmin(ModelAdmin):
 
 from image_cropping import ImageCroppingMixin
 from .widgets import ImageCropFieldWidget
+from .carousel_form import CarouselImageForm, CarouselListFormSet, CarouselTimingForm
+from .forms import BlogPostForm
 from .utils.image_processing import crop_image
 
 # Import SiteSettings after models are loaded
 from .models_site_settings import SiteSettings
 from .models_monitoring import ErrorEvent, ErrorIssue
 
+class EditorialStateFilter(admin.SimpleListFilter):
+    title = "editorial status"
+    parameter_name = "editorial_state"
+
+    def lookups(self, request, model_admin):
+        return [("draft", "Draft"), ("review", "Awaiting review"), ("published", "Published")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "draft":
+            return queryset.filter(is_published=False, review_submitted_at__isnull=True)
+        if self.value() == "review":
+            return queryset.filter(is_published=False, review_submitted_at__isnull=False)
+        if self.value() == "published":
+            return queryset.filter(is_published=True)
+        return queryset
+
+
 @admin.register(BlogPost)
-class BlogPostAdmin(ImageCroppingMixin, ModelAdmin):
-    actions = ['delete_selected']
+class BlogPostAdmin(ModelAdmin):
+    form = BlogPostForm
+    change_form_template = "admin/core/blogpost/change_form.html"
+    warn_unsaved_form = True
+    actions = ['submit_for_review', 'return_to_draft', 'publish_reviewed', 'delete_selected']
+
+    def get_urls(self):
+        return [
+            path(
+                'review-notifications/',
+                self.admin_site.admin_view(require_safe(self.review_notification_menu)),
+                name='core_blogpost_review_notifications',
+            ),
+        ] + super().get_urls()
+
+    def review_notification_menu(self, request):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        return render(request, 'admin/core/blogpost/review_notification_update.html', {
+            'news_reviews': review_notifications(),
+        })
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if not request.user.is_superuser:
+            for name in ('return_to_draft', 'publish_reviewed', 'delete_selected'):
+                actions.pop(name, None)
+        return actions
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return queryset if request.user.is_superuser else queryset.filter(is_published=False)
+
+    def has_change_permission(self, request, obj=None):
+        if not request.user.is_superuser and obj is not None and (obj.is_published or obj.review_submitted_at):
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_delete_permission(request, obj)
+
+    def get_readonly_fields(self, request, obj=None):
+        if request.user.is_superuser:
+            return ('review_submitted_at',)
+        return ('is_published', 'is_featured', 'review_submitted_at')
+
+    def changeform_view(self, request, object_id=None, form_url='', extra_context=None):
+        extra_context = {**(extra_context or {}), 'can_publish_news': request.user.is_superuser}
+        if request.method == 'POST' and object_id and object_id.isdecimal():
+            with transaction.atomic():
+                BlogPost.objects.select_for_update().filter(pk=unquote(object_id)).first()
+                return super().changeform_view(request, object_id, form_url, extra_context)
+        return super().changeform_view(request, object_id, form_url, extra_context)
+
+    def save_model(self, request, obj, form, change):
+        from .cache_utils import invalidate_content_cache, invalidate_home_cache
+
+        approval = request.POST.get('_approve_publish')
+        if approval is not None:
+            if (
+                not request.user.is_superuser or not change
+                or not obj.review_submitted_at or approval != obj.review_submitted_at.isoformat()
+            ):
+                raise PermissionDenied
+            obj.is_published = True
+        if not request.user.is_superuser:
+            obj.is_published = False
+            if not change:
+                obj.is_featured = False
+        if obj.is_published:
+            obj.review_submitted_at = None
+        super().save_model(request, obj, form, change)
+        if approval is not None:
+            self.log_change(request, obj, 'Approved and published from the review form.')
+        transaction.on_commit(invalidate_home_cache, robust=True)
+        transaction.on_commit(invalidate_content_cache, robust=True)
+
+    def _transition_selected(self, request, queryset, *, pending, updates, description):
+        from .cache_utils import invalidate_content_cache, invalidate_home_cache
+
+        with transaction.atomic():
+            posts = list(queryset.filter(is_published=False, review_submitted_at__isnull=not pending)
+                         .order_by('pk').select_for_update())
+            if posts:
+                BlogPost.objects.filter(pk__in=[post.pk for post in posts]).update(
+                    **updates, updated_at=timezone.now()
+                )
+                for post in posts:
+                    self.log_change(request, post, description)
+                if updates.get('is_published'):
+                    transaction.on_commit(invalidate_home_cache, robust=True)
+                    transaction.on_commit(invalidate_content_cache, robust=True)
+        self.message_user(request, f'{len(posts)} article(s). {description}')
+
+    @admin.action(permissions=['change'], description='Submit drafts for review')
+    def submit_for_review(self, request, queryset):
+        self._transition_selected(request, queryset, pending=False,
+                                  updates={'review_submitted_at': timezone.now()}, description='Submitted for review')
+
+    @admin.action(permissions=['change'], description='Return to draft for edits')
+    def return_to_draft(self, request, queryset):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        self._transition_selected(request, queryset, pending=True,
+                                  updates={'review_submitted_at': None}, description='Returned to draft')
+
+    @admin.action(permissions=['change'], description='Publish reviewed articles')
+    def publish_reviewed(self, request, queryset):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        self._transition_selected(request, queryset, pending=True,
+                                  updates={'is_published': True, 'review_submitted_at': None}, description='Published')
 
     def delete_queryset(self, request, queryset):
         """
@@ -192,40 +370,32 @@ class BlogPostAdmin(ImageCroppingMixin, ModelAdmin):
         description="Published",
         ordering="is_published",
         label={
-            True: "Published",
-            False: "Draft",
+            "Published": "success",
+            "Awaiting review": "warning",
+            "Draft": "info",
         }
     )
     def display_published(self, obj):
-        return obj.is_published
+        return "Published" if obj.is_published else ("Awaiting review" if obj.review_submitted_at else "Draft")
 
     list_display = ('title', 'category', 'author', 'is_featured', 'display_published', 'views', 'created_at')
-    list_filter = ('category', 'is_featured', 'is_published', 'created_at')
+    list_filter = (EditorialStateFilter, 'category', 'created_at')
     search_fields = ('title', 'excerpt', 'content')
     prepopulated_fields = {'slug': ('title',)}
-    list_editable = ('is_featured',)
     ordering = ['-created_at']
     
     fieldsets = (
-        (None, {
-            'fields': ('title', 'slug', 'category', 'author')
-        }),
-        ('Content', {
-            'fields': ('excerpt', 'content', 'image', 'cropping', 'video_url', 'video_file')
-        }),
-        ('Publishing', {
-            'fields': ('is_featured', 'is_published')
-        }),
+        ("Article", {"fields": ("title", "excerpt", "content")}),
+        ("Cover image", {"fields": ("image", "cropping")}),
+        ("Video", {"fields": ("video_url", "video_file"), "classes": ("collapse",)}),
+        ("Post details", {"fields": ("category", "author", "slug"), "classes": ("post-side",)}),
+        ("Publishing", {"fields": ("is_published", "is_featured", "review_submitted_at"), "classes": ("post-side",)}),
     )
-    
-    # Custom cropping removed to use django-image-cropping non-destructive flow
-    # formfield_for_dbfield removed
-    # save_model removed (except for cache invalidation which is now in model)
 
-    class Media:
-        pass
-        # image_cropping automatically adds necessary assets via the widget
-        # We remove the custom admin_image_crop.js as it conflicts with the library
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        initial.setdefault("is_published", False)
+        return initial
 
 
 @admin.register(County)
@@ -273,36 +443,67 @@ class NewsletterSubscriberAdmin(ModelAdmin):
     search_fields = ('email',)
 
 @admin.register(CarouselImage)
-class CarouselImageAdmin(ImageCroppingMixin, ModelAdmin):
-    list_display = ('title', 'order', 'is_active', 'created_at')
+class CarouselImageAdmin(ModelAdmin):
+    form = CarouselImageForm
+    list_before_template = 'admin/core/carouselimage/playback.html'
+    list_display = ('slide', 'order', 'is_active', 'created_at')
     list_filter = ('is_active', 'created_at')
     list_editable = ('order', 'is_active')
     search_fields = ('title',)
     ordering = ['order', '-created_at']
+
+    @admin.display(description="Slide", ordering="title")
+    def slide(self, obj):
+        try:
+            src = cropped_thumbnail({}, obj, "cropping", width=240) if obj.image else None
+        except (OSError, TypeError, ValueError):
+            src = None
+        preview = format_html('<img src="{}" alt="" loading="lazy">', src) if src else "No preview"
+        return format_html('<span class="carousel-entry">{}<strong>{}</strong></span>', preview, obj.title)
+
+    def get_changelist_formset(self, request, **kwargs):
+        class SlideFormSet(CarouselListFormSet):
+            timing = getattr(request, "carousel_timing", None)
+
+        return super().get_changelist_formset(request, formset=SlideFormSet, **kwargs)
+
+    def changelist_view(self, request, extra_context=None):
+        if not self.has_change_permission(request) or "_popup" in request.GET:
+            return super().changelist_view(request, extra_context)
+
+        current = SiteSettings.get_settings()
+        saving = request.method == "POST" and "_save" in request.POST and "seconds" in request.POST
+        timer = CarouselTimingForm(
+            request.POST if saving else None,
+            initial={"seconds": Decimal(current.carousel_duration) / 1000,
+                     "original_ms": current.carousel_duration},
+        )
+        context = {**(extra_context or {}), "timer": timer}
+        if not saving:
+            return super().changelist_view(request, context)
+
+        # The timer and inline slide edits share the same Save button and transaction.
+        request.carousel_timing = timer
+        with transaction.atomic():
+            response = super().changelist_view(request, context)
+            if (response.status_code == 302 and response.url == request.get_full_path()
+                    and timer.is_valid()):
+                duration = int(timer.cleaned_data["seconds"] * 1000)
+                if duration != timer.cleaned_data["original_ms"]:
+                    current.carousel_duration = duration
+                    current.save(update_fields=["carousel_duration", "updated_at"])
+                    self.log_change(request, current, f"Changed carousel interval to {duration} ms.")
+                    self.message_user(request, f"Carousel updated to {duration / 1000:g} seconds per slide.")
+            return response
     
     fieldsets = (
-        (None, {
-            'fields': ('title', 'image', 'cropping', 'order', 'is_active')
+        ('Homepage slide', {
+            'fields': ('title', 'image', 'cropping'),
+        }),
+        ('Display settings', {
+            'fields': (('order', 'is_active'),),
         }),
     )
-    
-    def formfield_for_dbfield(self, db_field, request, **kwargs):
-        """Ensure ImageCropWidget is used for cropping fields"""
-        from image_cropping.fields import ImageRatioField
-        from image_cropping.widgets import ImageCropWidget
-        
-        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
-        
-        if isinstance(db_field, ImageRatioField):
-            formfield.widget = ImageCropWidget()
-        
-        return formfield
-
-    class Media:
-        js = ('js/admin_crop_preview.js',)
-        css = {
-            'all': ('image_cropping/css/jquery.Jcrop.min.css',)
-        }
 
 @admin.register(Constituency)
 class ConstituencyAdmin(ModelAdmin):
@@ -324,6 +525,24 @@ class SiteSettingsAdmin(ImageCroppingMixin, ModelAdmin):
     Admin interface for site-wide settings including logo upload.
     This is a singleton - only one instance exists.
     """
+    def get_urls(self):
+        return [
+            path("copy/", self.admin_site.admin_view(self.public_site_copy),
+                 name="core_sitesettings_copy"),
+        ] + super().get_urls()
+
+    def public_site_copy(self, request):
+        from .site_copy_admin import edit_site_copy
+
+        return edit_site_copy(self, request)
+
+    @admin.display(description="Website content")
+    def public_site_copy_link(self, obj):
+        return format_html('<a href="{}">Open website text editor</a>',
+                           reverse("admin:core_sitesettings_copy"))
+
+    readonly_fields = ("public_site_copy_link",)
+
     def has_add_permission(self, request):
         # Only allow one instance
         return not SiteSettings.objects.exists()
@@ -349,8 +568,16 @@ class SiteSettingsAdmin(ImageCroppingMixin, ModelAdmin):
         
         return formfield
     
-    list_display = ('site_name', 'site_tagline', 'updated_at')
+    list_display = ('site_name', 'site_tagline', 'theme', 'font_family', 'updated_at')
     fieldsets = (
+        ("Edit the website", {
+            "fields": ("public_site_copy_link",),
+            "description": "Write homepage messages, update announcements, and edit wording by page.",
+        }),
+        ('Appearance (Theme & Typography)', {
+            'fields': ('theme', 'font_family'),
+            'description': 'Switch the visual theme (11 themes including Civic Brutalist) and typography across the entire website instantly.'
+        }),
         ('Logo Settings', {
             'fields': ('logo', 'logo_cropping', 'logo_square'),
             'description': 'Upload the main party logo. The logo will be displayed on the homepage and throughout the site. If no logo is uploaded, the default static logo will be used.'

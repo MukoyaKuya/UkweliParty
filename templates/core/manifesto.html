@@ -1,376 +1,91 @@
 {% extends 'base.html' %}
+{% load static %}
 
+{% block title %}Manifesto - Ukweli Party{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/manifesto-overview.css' %}?v=5-people-tint">
+{% endblock %}
 
 {% block content %}
-<div class="rp-manifesto-page mt-8 mb-24 space-y-16">
-    <style>
-        .rp-manifesto-page {
-            max-width: 100%;
-            overflow-x: clip;
-        }
-        @media (max-width: 767px) {
-            .rp-manifesto-hero-title {
-                font-size: clamp(2.6rem, 13vw, 4.25rem) !important;
-            }
-            .rp-manifesto-hero-pill {
-                padding: 6px 16px !important;
-                max-width: 100%;
-            }
-            .rp-manifesto-agenda-text {
-                font-size: 1.15rem !important;
-                padding: 6px 18px !important;
-            }
-            .rp-manifesto-grid-wrap {
-                padding-left: 2px !important;
-                padding-right: 2px !important;
-            }
-            .rp-manifesto-card {
-                padding: 28px 18px 20px !important;
-            }
-            .rp-manifesto-card-title {
-                font-size: 1.75rem !important;
-            }
-            .rp-manifesto-num {
-                top: -16px !important;
-                left: 12px !important;
-                width: 44px !important;
-                height: 44px !important;
-            }
-            .rp-manifesto-num span {
-                font-size: 1.35rem !important;
-            }
-            .rp-manifesto-rev {
-                flex-direction: column !important;
-                align-items: flex-start !important;
-                gap: 4px !important;
-            }
-            #hemp-earnings {
-                font-size: clamp(1.75rem, 8vw, 3rem) !important;
-                word-break: break-word;
-            }
-        }
-    </style>
-
-    <header class="text-center relative py-8 border-b-8 border-roots-black">
-        <!-- Decorative bg noise/pattern could go here -->
-        <h1 class="rp-manifesto-hero-title text-7xl md:text-9xl font-black uppercase tracking-tighter leading-none mb-5 relative z-10">
-            ROOTS<br>
-            <span class="rp-manifesto-hero-pill text-white bg-roots-red px-6 py-2 transform -rotate-2 inline-block rounded-lg shadow-[3px_3px_0px_0px_#1a1a1a] border-4 border-roots-black">Manifesto</span>
-        </h1>
-        <div class="flex flex-col items-center gap-5 mt-4">
-            <div class="inline-block bg-white border-4 border-roots-black p-2 transform rotate-1 rounded-lg max-w-full">
-                <p class="rp-manifesto-agenda-text text-2xl font-bold uppercase tracking-widest px-8 py-2 border-2 border-roots-black border-dashed rounded-md">
-                    Our 10-Point Agenda
-                </p>
+<div class="rp-manifesto-page manifesto-overview">
+    <header class="manifesto-cover">
+        <div class="manifesto-container manifesto-cover-inner">
+            <div class="manifesto-cover-copy">
+                <span class="manifesto-rule" aria-hidden="true"></span>
+                <h1 class="rp-manifesto-hero-title"><span>UKWELI</span> <span>Manifesto</span></h1>
+                <p class="rp-manifesto-agenda-text">Our People's Governance Agenda</p>
+                <div class="manifesto-actions">
+                    <a class="manifesto-button manifesto-button-primary" href="#policy-priorities">Explore policy priorities <span aria-hidden="true">↓</span></a>
+                    <a class="manifesto-button manifesto-button-join" href="{% url 'join' %}">Join the Movement</a>
+                </div>
             </div>
-            <a href="/join/"
-                class="inline-flex items-center justify-center gap-3 bg-roots-black text-white hover:bg-roots-red px-8 py-3.5 font-black text-lg md:text-xl uppercase tracking-wider border-4 border-roots-black rounded-lg shadow-[4px_4px_0px_0px_#E60000] hover:shadow-[4px_4px_0px_0px_#1a1a1a] hover:-translate-y-0.5 transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
-                </svg>
-                Join the Movement
-            </a>
+            <img class="manifesto-emblem" src="{% static 'images/emblem-320.webp' %}" alt="" width="240" height="240" decoding="async">
         </div>
     </header>
 
-
-
-    <!-- The 10 Points Grid -->
-    <div class="rp-manifesto-grid-wrap max-w-7xl mx-auto px-4">
-        <div class="grid md:grid-cols-2 gap-8 md:gap-12">
+    <section id="policy-priorities" class="manifesto-container manifesto-priorities" aria-labelledby="policy-priorities-title">
+        <header class="manifesto-section-header">
+            <h2 id="policy-priorities-title">Policy priorities</h2>
+        </header>
+        <div class="manifesto-grid">
             {% for item in items %}
-            <a href="/manifesto/{{ item.slug }}/" class="block group relative min-w-0">
-                <!-- Connector Line for visual flow (optional, maybe too much clutter) -->
-                
-                <article class="rp-manifesto-card h-full border-4 border-roots-black bg-white p-8 relative rounded-lg shadow-[3px_3px_0px_0px_#1a1a1a] transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:shadow-[3px_3px_0px_0px_#E60000]">
-                    
-                    <!-- Number Badge -->
-                    <div class="rp-manifesto-num absolute -top-6 -left-6 w-16 h-16 bg-roots-black text-white border-4 border-white flex items-center justify-center transform -rotate-6 rounded-lg shadow-md z-10 group-hover:bg-roots-red group-hover:rotate-0 transition-all">
-                        <span class="font-black text-3xl">{{ forloop.counter }}</span>
-                    </div>
-
-                    <h2 class="rp-manifesto-card-title text-4xl font-black uppercase mb-6 leading-tight group-hover:underline decoration-4 underline-offset-4 decoration-roots-red">
-                        {{ item.title }}
-                    </h2>
-                    
-                    <p class="font-bold text-lg mb-6 leading-relaxed border-l-4 border-gray-200 pl-4 text-gray-800">
-                        {{ item.summary }}
-                    </p>
-                    
-                    {% if item.target_revenue %}
-                    <div class="rp-manifesto-rev mt-auto bg-gray-100 border-2 border-roots-black p-3 flex justify-between items-center gap-3 rounded-md group-hover:bg-roots-black group-hover:text-roots-green transition-colors">
-                        <span class="text-xs font-black uppercase text-gray-500 group-hover:text-gray-400 shrink-0">Projected Revenue:</span>
-                        <span class="font-mono font-black text-base md:text-lg">{{ item.target_revenue }}</span>
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Pulsating Rasta Circle -->
-                    <div class="absolute top-4 right-4 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                         <div class="relative w-8 h-8 flex items-center justify-center">
-                             <!-- Pulse Animation -->
-                             <span class="absolute w-8 h-8 rounded-full bg-roots-red opacity-75 animate-ping"></span>
-                             <!-- Circles -->
-                             <div class="relative w-8 h-8 rounded-full bg-roots-red flex items-center justify-center shadow-md">
-                                 <div class="w-5 h-5 rounded-full bg-yellow-400 flex items-center justify-center">
-                                     <div class="w-2 h-2 rounded-full bg-roots-green"></div>
-                                 </div>
-                             </div>
-                         </div>
-                    </div>
-                </article>
-            </a>
+            <article class="rp-manifesto-card">
+                <div class="manifesto-card-heading">
+                    <span class="manifesto-card-number" aria-label="Policy {{ forloop.counter }}">{{ forloop.counter|stringformat:"02d" }}</span>
+                    <h3 class="rp-manifesto-card-title"><a href="{% url 'manifesto_detail' item.slug %}">{{ item.title }}</a></h3>
+                </div>
+                <p class="manifesto-summary">{{ item.summary }}</p>
+                {% if item.target_revenue %}
+                <div class="rp-manifesto-rev">
+                    <span>Target Impact:</span>
+                    <p>{{ item.target_revenue }}</p>
+                </div>
+                {% endif %}
+                <span class="manifesto-card-action" aria-hidden="true">Read this policy <span>↗</span></span>
+            </article>
             {% empty %}
-            <div class="col-span-full p-24 text-center border-4 border-dashed border-roots-black rounded-lg opacity-50">
-                <h2 class="text-3xl font-black uppercase mb-4">Manifesto Loading...</h2>
-                <p class="font-bold">The revolution is being digitized.</p>
+            <div class="manifesto-empty">
+                <h3>The manifesto is being updated</h3>
+                <p>The people's governance charter is being updated.</p>
             </div>
             {% endfor %}
         </div>
-    </div>
+    </section>
 
-    </div>
-
-    <!-- The Roots Hemp Engine Section -->
-    <section class="border-y-4 border-roots-black bg-roots-red text-white py-12 px-4 relative overflow-hidden mt-16 mb-16">
-        <!-- Background Texture -->
-        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: repeating-linear-gradient(45deg, #000 0, #000 1px, transparent 0, transparent 50%); background-size: 20px 20px;"></div>
-        
-        <div class="max-w-6xl mx-auto relative z-10">
-            <h2 class="text-4xl md:text-6xl font-black uppercase text-center mb-2 animate-pulse">The Hemp Engine</h2>
-            <p class="text-center font-bold text-xl uppercase tracking-widest mb-10 opacity-90">Simulate Your Wealth</p>
-
-            <div class="grid lg:grid-cols-3 gap-6">
-                <!-- Scenario 1: The Debt Killer -->
-                <div class="group relative cursor-pointer" onclick="activateEngine('debt')">
-                    <div class="absolute inset-0 bg-black translate-x-2 translate-y-2 transition-transform group-hover:translate-x-4 group-hover:translate-y-4"></div>
-                    <div class="relative bg-white text-roots-black border-4 border-roots-black p-6 h-full flex flex-col justify-between rounded-lg transition-transform group-hover:-translate-y-1">
-                        <div>
-                            <div class="bg-roots-black text-white px-3 py-1 inline-block font-black uppercase text-sm mb-4 rounded-md">Macro Impact</div>
-                            <h3 class="font-black text-3xl uppercase mb-2 leading-none">The Debt Killer</h3>
-                            <p class="font-bold text-gray-600 text-sm uppercase">Kenya's Debt: <span class="text-roots-red line-through">KES 12.3 Trillion</span></p>
-                        </div>
-                        <div class="mt-6 border-t-4 border-roots-black pt-4">
-                            <p class="font-black text-lg uppercase mb-2">The Solution:</p>
-                            <p class="text-sm font-bold">Export <span class="bg-roots-green text-white px-1">70M Tonnes</span> of Green Gold.</p>
-                            <div id="res-debt" class="hidden mt-4 bg-roots-black text-roots-green p-3 font-mono font-black text-center text-xl animate-bounce rounded-md">
-                                DEBT FREE IN 10 YEARS
-                            </div>
-                            <button class="mt-4 w-full bg-roots-red text-white font-black uppercase py-2 rounded-lg hover:bg-roots-black transition-colors" id="btn-debt">Actuate</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Scenario 2: The Wealthy Farmer -->
-                <div class="group relative cursor-pointer" onclick="activateEngine('farmer')">
-                    <div class="absolute inset-0 bg-black translate-x-2 translate-y-2 transition-transform group-hover:translate-x-4 group-hover:translate-y-4"></div>
-                    <div class="relative bg-white text-roots-black border-4 border-roots-black p-6 h-full flex flex-col justify-between rounded-lg transition-transform group-hover:-translate-y-1">
-                        <div>
-                            <div class="bg-roots-green text-roots-black px-3 py-1 inline-block font-black uppercase text-sm mb-4 rounded-md">Farmer Wealth</div>
-                            <h3 class="font-black text-3xl uppercase mb-2 leading-none">Maize vs Hemp</h3>
-                            <p class="font-bold text-gray-600 text-sm uppercase">Why stay poor?</p>
-                        </div>
-                        <div class="mt-6 border-t-4 border-roots-black pt-4">
-                            <div class="flex justify-between items-end mb-2 text-sm font-bold opacity-50">
-                                <span>Maize (1 Acre)</span>
-                                <span>KES 40,000</span>
-                            </div>
-                            <div class="flex justify-between items-end mb-4 font-black uppercase text-xl">
-                                <span>Hemp (1 Acre)</span>
-                                <span class="text-roots-red">KES 696,000</span>
-                            </div>
-                            <div id="res-farmer" class="hidden mt-2 bg-roots-black text-white p-3 font-mono font-bold text-center text-sm rounded-md">
-                                17X MORE INCOME
-                            </div>
-                            <button class="mt-4 w-full bg-roots-green text-roots-black font-black uppercase py-2 rounded-lg hover:bg-roots-black hover:text-white transition-colors" id="btn-farmer">Compare</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Scenario 3: The Job Creator -->
-                <div class="group relative cursor-pointer" onclick="activateEngine('jobs')">
-                    <div class="absolute inset-0 bg-black translate-x-2 translate-y-2 transition-transform group-hover:translate-x-4 group-hover:translate-y-4"></div>
-                    <div class="relative bg-white text-roots-black border-4 border-roots-black p-6 h-full flex flex-col justify-between rounded-lg transition-transform group-hover:-translate-y-1">
-                        <div>
-                            <div class="bg-blue-600 text-white px-3 py-1 inline-block font-black uppercase text-sm mb-4 rounded-md">Social Impact</div>
-                            <h3 class="font-black text-3xl uppercase mb-2 leading-none">Mass Employment</h3>
-                            <p class="font-bold text-gray-600 text-sm uppercase">Youth Unemployment: <span class="text-roots-red">CRITICAL</span></p>
-                        </div>
-                        <div class="mt-6 border-t-4 border-roots-black pt-4">
-                            <p class="font-black text-lg uppercase mb-2">The Engine:</p>
-                            <p class="text-sm font-bold">Factories, Logistics, Farming, Medicine.</p>
-                            <div id="res-jobs" class="hidden mt-4 bg-roots-black text-white p-3 font-mono font-black text-center text-xl rounded-md">
-                                +170,000 NEW JOBS
-                                <span class="block text-[10px] text-gray-400 font-normal">Per 1.7M Acres</span>
-                            </div>
-                            <button class="mt-4 w-full bg-blue-600 text-white font-black uppercase py-2 rounded-lg hover:bg-roots-black transition-colors" id="btn-jobs">Ignite</button>
-                        </div>
-                    </div>
-                </div>
+    <section class="manifesto-principles" aria-labelledby="manifesto-principles-title">
+        <div class="manifesto-container">
+            <header class="manifesto-section-header">
+                <h2 id="manifesto-principles-title">Power to the People</h2>
+                <p>Nguvu kwa Mwananchi • Ukweli, Uwazi na Haki</p>
+            </header>
+            <div class="manifesto-principles-grid">
+                <article>
+                    <h3>Integrity</h3>
+                    <p>Open public procurement, asset recovery, and leadership as patriotic public service—not self-enrichment.</p>
+                </article>
+                <article>
+                    <h3>Social Justice</h3>
+                    <p>Universal, affordable, high-quality healthcare, public education, clean water, housing, and electricity for every Kenyan.</p>
+                </article>
+                <article>
+                    <h3>Rule of Law</h3>
+                    <p>Protecting civil liberties, strengthening county devolution, and guaranteeing the right to work and earn a living wage.</p>
+                </article>
             </div>
-            
-            <p class="text-center text-white/60 text-xs font-bold uppercase mt-8 font-mono">
-                *Estimates based on $1350/Tonne Market Price & 4 Tonnes/Acre Yield.
-            </p>
-            </p>
-
-            <!-- My Farm Calculator Section -->
-            <div id="calculator-section" class="mt-16 bg-white text-roots-black border-4 border-roots-black p-8 rounded-xl shadow-[3px_3px_0px_0px_#1a1a1a] relative overflow-hidden">
-                <div class="absolute -right-8 -top-8 opacity-5 pointer-events-none">
-                    {% include 'partials/core/manifesto_icon.html' with slug='marijuana' svg_class='w-44 h-44 text-roots-black' %}
-                </div>
-                
-                <h3 class="text-3xl md:text-4xl font-black uppercase text-center mb-8">
-                    The "My Farm" Calculator
-                    <span class="block text-lg text-roots-red font-bold mt-2">Stop Losing Money. Start Growing Gold.</span>
-                </h3>
-
-                <div class="grid md:grid-cols-2 gap-12 items-center">
-                    
-                    <!-- Input Area -->
-                    <div class="space-y-8">
-                        <div>
-                            <label class="block font-black uppercase text-lg mb-2">Land Size (Acres)</label>
-                            <div class="flex items-center gap-4">
-                                <input type="range" id="land-size" min="0.5" max="50" step="0.5" value="1" 
-                                    class="w-full h-4 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-roots-red"
-                                    oninput="calculateWealth()">
-                                <input type="number" id="land-input" value="1" 
-                                    class="w-24 border-4 border-roots-black p-2 font-black text-xl text-center rounded-lg"
-                                    oninput="syncSlider()">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block font-black uppercase text-lg mb-2">Comparing Against:</label>
-                            <select id="current-crop" class="w-full border-4 border-roots-black p-3 font-bold text-lg bg-gray-50 rounded-lg focus:outline-none focus:border-roots-red transition-colors"
-                                onchange="calculateWealth()">
-                                <option value="40000">Maize (KES 40k/acre)</option>
-                                <option value="25000">Beans (KES 25k/acre)</option>
-                                <option value="80000">Sugarcane (KES 80k/acre - 18mo)</option>
-                                <option value="0">Nothing (I have idle land)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Result Area -->
-                    <div class="bg-roots-black text-white p-6 border-4 border-white/20 relative rounded-lg">
-                        <div class="absolute -top-4 -right-4 bg-roots-red text-white font-black px-4 py-2 uppercase text-sm transform rotate-3 rounded-lg">
-                            Projected Annual Profit
-                        </div>
-                        
-                        <div class="space-y-6">
-                            <div class="flex justify-between items-center opacity-70">
-                                <span class="font-bold uppercase">Current Earnings:</span>
-                                <span class="font-mono text-xl" id="current-earnings">KES 40,000</span>
-                            </div>
-                            
-                            <div class="border-t border-white/20 pt-4">
-                                <p class="font-black uppercase text-roots-green mb-1 text-lg">Hemp Earnings (2 Seasons):</p>
-                                <p class="font-black text-5xl md:text-6xl text-roots-green leading-none tracking-tight" id="hemp-earnings">
-                                    KES 696,000
-                                </p>
-                            </div>
-
-                            <div class="bg-white/10 p-4 rounded-lg mt-4">
-                                <p class="text-center font-bold uppercase text-sm mb-1">Your Potential Gain</p>
-                                <p class="text-center font-black text-3xl text-yellow-400" id="potential-gain">
-                                    + KES 656,000
-                                </p>
-                            </div>
-                            
-                            <p class="text-[10px] text-center opacity-50 uppercase tracking-widest">
-                                *Estimates based on KES 150/kg stalk price & seed revenue. Excluding input costs.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-8 text-center">
-                    <button onclick="shareResult()" class="inline-flex items-center gap-2 bg-roots-red text-white px-8 py-3 font-black uppercase border-4 border-transparent rounded-lg hover:bg-white hover:text-roots-red hover:border-roots-red transition-all">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                        </svg>
-                        Share My Projection
-                    </button>
-                    <p id="share-msg" class="text-roots-green font-bold text-sm mt-2 hidden">Copied to clipboard!</p>
-                </div>
-            </div>
-
         </div>
     </section>
 
-    <div class="text-center py-12 bg-roots-black text-white mt-12">
-        <h3 class="text-3xl font-black uppercase mb-8">Ready to be part of the change?</h3>
-        <a href="/join/" class="inline-block bg-roots-red text-white font-black uppercase text-2xl px-12 py-4 border-4 border-white rounded-lg hover:bg-white hover:text-roots-black hover:border-roots-red transition-all shadow-[3px_3px_0px_0px_#fff] hover:shadow-none hover:translate-x-1 hover:translate-y-1">
-            Join The Movement
-        </a>
-    </div>
-
+    <section class="manifesto-container manifesto-membership" aria-labelledby="manifesto-membership-title">
+        <div>
+            <h2 id="manifesto-membership-title">Verify or Register Your Membership</h2>
+            <p>Dial <a href="tel:*509%23">*509#</a> on your phone, register via the ORPP portal, or join directly on our civic platform.</p>
+        </div>
+        <div class="manifesto-actions">
+            <a class="manifesto-button manifesto-button-primary" href="{% url 'join' %}">Join Ukweli Party Online</a>
+            <a class="manifesto-button manifesto-button-outline" href="{% url 'resources' %}">Party Constitution &amp; Documents</a>
+        </div>
+    </section>
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    function activateEngine(type) {
-        if(type === 'debt') {
-            document.getElementById('res-debt').classList.remove('hidden');
-            document.getElementById('btn-debt').innerText = "ACTIVATED";
-            document.getElementById('btn-debt').classList.add('bg-roots-black', 'text-white');
-        } else if (type === 'farmer') {
-            document.getElementById('res-farmer').classList.remove('hidden');
-            document.getElementById('btn-farmer').innerText = "WEALTH UNLOCKED";
-            // Scroll to calculator
-            document.getElementById('calculator-section').scrollIntoView({behavior: 'smooth'});
-        } else if (type === 'jobs') {
-            document.getElementById('res-jobs').classList.remove('hidden');
-            document.getElementById('btn-jobs').innerText = "IGNITED";
-        }
-    }
-
-    // Calculator Logic
-    const HEMP_REVENUE_PER_ACRE = 696000; // Base estimate
-
-    function calculateWealth() {
-        const acres = parseFloat(document.getElementById('land-size').value);
-        const cropValue = parseInt(document.getElementById('current-crop').value);
-        
-        // Update number input
-        document.getElementById('land-input').value = acres;
-
-        // Calculations
-        const currentTotal = acres * cropValue;
-        const hempTotal = acres * HEMP_REVENUE_PER_ACRE;
-        const gain = hempTotal - currentTotal;
-
-        // Animation / Formatting
-        animateValue("current-earnings", currentTotal);
-        animateValue("hemp-earnings", hempTotal);
-        animateValue("potential-gain", gain, true);
-    }
-
-    function syncSlider() {
-        const val = document.getElementById('land-input').value;
-        document.getElementById('land-size').value = val;
-        calculateWealth();
-    }
-
-    function animateValue(id, value, showPlus=false) {
-        const el = document.getElementById(id);
-        const formatted = "KES " + value.toLocaleString();
-        el.innerText = (showPlus && value > 0 ? "+ " : "") + formatted;
-    }
-
-    function shareResult() {
-        const gain = document.getElementById('potential-gain').innerText;
-        const text = `I just calculated my potential Green Gold wealth. I could be earning ${gain} more with Roots Party! #TingizaMti #RootsParty`;
-        
-        navigator.clipboard.writeText(text).then(() => {
-            const msg = document.getElementById('share-msg');
-            msg.classList.remove('hidden');
-            setTimeout(() => msg.classList.add('hidden'), 3000);
-        });
-    }
-</script>
 {% endblock %}

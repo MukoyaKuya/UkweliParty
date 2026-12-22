@@ -9,11 +9,19 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        roots: {
-          black: '#000000',
-          red: '#E60000',
-          white: '#FFFFFF',
-          green: '#22c55e',
+        brand: {
+          black: '#0A2218',
+          red: '#11B24B',
+          white: '#F8FBF9',
+          green: '#0B7A33',
+          gold: '#B77B23',
+        },
+        ukweli: {
+          ink: '#0A2218',
+          green: '#11B24B',
+          forest: '#0B7A33',
+          gold: '#B77B23',
+          white: '#F8FBF9',
         }
       },
       fontFamily: {

@@ -1,20 +1,30 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ item.title }} | Ukweli Manifesto{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/manifesto-overview.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/manifesto-detail.css' %}?v=6">
+{% endblock %}
 
 {% block content %}
-<div class="cb-page-wrap mt-8 mb-24 max-w-7xl mx-auto px-4">
-
-    <!-- Navigation -->
-    {% include 'partials/core/manifesto_nav_back.html' %}
-
-    {% if item.slug == 'marijuana' or item.slug == 'hemp' or item.slug == 'legalize-marijuana' %}
-        {% include 'partials/core/manifesto_marijuana.html' %}
-    {% elif item.slug == 'hemp-industry' %}
-        {% include 'partials/core/manifesto_hemp_industry.html' %}
-    {% elif item.slug == 'snake-farming' %}
-        {% include 'partials/core/manifesto_snake_farming.html' %}
-    {% else %}
-        {% include 'partials/core/manifesto_detail_standard.html' %}
-    {% endif %}
-
-</div>
+<article class="manifesto-overview manifesto-detail">
+    <header class="manifesto-cover manifesto-detail-cover">
+        <div class="manifesto-container manifesto-detail-heading">
+            <a class="manifesto-detail-back" href="{% url 'manifesto' %}#policy-priorities"><span aria-hidden="true">←</span> Back to policy priorities</a>
+            <div class="manifesto-detail-title-stack">
+                <div>
+                    <h1 class="rp-manifesto-hero-title">{{ item.title }}</h1>
+                    {% if item.summary %}<p class="rp-manifesto-agenda-text">{{ item.summary }}</p>{% endif %}
+                </div>
+                <span class="manifesto-detail-symbol" aria-hidden="true">
+                    {% include 'partials/core/manifesto_icon.html' with slug=item.slug svg_class='manifesto-detail-svg' %}
+                </span>
+            </div>
+        </div>
+    </header>
+    {% include 'partials/core/manifesto_detail_standard.html' %}
+</article>
 {% endblock %}

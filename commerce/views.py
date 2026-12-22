@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib import messages
-from django.db.models import Prefetch
+from django.db.models import Count, Q
 from django.shortcuts import render, get_object_or_404, redirect
 from django_ratelimit.decorators import ratelimit
 from core.utils.request import ratelimit_client_ip
@@ -11,9 +11,8 @@ from .forms import VendorReportForm, VendorApplicationForm
 
 
 def shop(request):
-    available_products = Product.objects.filter(is_available=True).order_by('id')
-    vendors = Vendor.objects.filter(is_active=True).prefetch_related(
-        Prefetch('products', queryset=available_products)
+    vendors = Vendor.objects.filter(is_active=True).annotate(
+        available_count=Count('products', filter=Q(products__is_available=True))
     )
     return render(request, 'core/shop_list.html', {'vendors': vendors})
 

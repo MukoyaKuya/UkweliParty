@@ -125,6 +125,17 @@ class DashboardAuthorizationTest(TestCase):
             is_staff=True
         )
     
+        from django.contrib.auth.models import Permission
+        self.staff_user.user_permissions.add(*Permission.objects.filter(
+            codename__in=['view_member', 'view_donation', 'view_aspirantregistration']
+        ))
+
+    def test_staff_without_permissions_cannot_see_personal_data(self):
+        self.staff_user.user_permissions.clear()
+        self.client.force_login(self.staff_user)
+        for name in ('dashboard', 'mastercheck_dashboard'):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 403)
+
     def test_dashboard_requires_login(self):
         """Test that dashboard redirects unauthenticated users."""
         response = self.client.get(self.dashboard_url)
@@ -138,11 +149,46 @@ class DashboardAuthorizationTest(TestCase):
         response = self.client.get(self.dashboard_url)
         self.assertNotEqual(response.status_code, 200)
     
-    def test_dashboard_accessible_to_staff(self):
-        """Test that staff users can access dashboard."""
+    def test_dashboard_requires_superuser_even_with_permissions(self):
         self.client.login(username='staffuser', password='testpass123')
         response = self.client.get(self.dashboard_url)
+        self.assertEqual(response.status_code, 403)
+        self.client.force_login(User.objects.create_superuser(username='analytics-admin'))
+        response = self.client.get(self.dashboard_url)
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'analytics-chart-data')
+        self.assertContains(response, 'Growth &amp; Recruitment Momentum')
+
+    def test_dashboard_analytics_ranges_and_csv_export(self):
+        """Verify range switching, chart payload, and CSV export on /analytics/."""
+        from core.models import County
+        from users.models import Member
+        from finance.models import Donation
+
+        county = County.objects.create(name='Kakamega', slug='kakamega', code='037', presence_status='active')
+        Member.objects.create(
+            full_name='Mbugua Maina',
+            id_number='11223344',
+            phone_number='0712345678',
+            county=county,
+            sex='Male',
+            special_interest='Youth',
+        )
+        Donation.objects.create(phone_number='0712345678', amount='500.00', status='COMPLETED')
+
+        self.client.force_login(User.objects.create_superuser(username='analytics-export-admin'))
+        resp_7d = self.client.get(f"{self.dashboard_url}?range=7")
+        self.assertEqual(resp_7d.status_code, 200)
+        self.assertEqual(resp_7d.context['range_days'], 7)
+        self.assertEqual(len(resp_7d.context['chart_payload']['timeseries']['labels']), 7)
+        self.assertEqual(resp_7d.context['donation_health']['completed_count'], 1)
+        self.assertContains(resp_7d, 'Kakamega')
+
+        csv_resp = self.client.get(f"{self.dashboard_url}?range=30&export=csv")
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertEqual(csv_resp['Content-Type'], 'text/csv; charset=utf-8')
+        self.assertIn('ukweli-county-analytics-30d.csv', csv_resp['Content-Disposition'])
+        self.assertIn('Kakamega', csv_resp.content.decode('utf-8'))
 
 
 class NewsletterSubscribeTest(TestCase):

@@ -1,0 +1,935 @@
+.aspirants-directory-page {
+    --asp-bg: #FFFFFF;
+    --asp-surface: #FFFFFF;
+    --asp-surface-alt: #EDF5EF;
+    --asp-hero-top: #FFFFFF;
+    --asp-hero-mid: #F5FAF6;
+    --asp-ink: #10271D;
+    --asp-muted: #4B5E53;
+    --asp-accent: #085C2E;
+    --asp-accent-dark: #064323;
+    --asp-accent-soft: #E4F3E6;
+    --asp-crimson: #C81E25;
+    --asp-crimson-dark: #A6171D;
+    --asp-border: #D9E9DE;
+    --asp-shadow: 0 12px 32px rgba(10, 54, 30, 0.08);
+    background: var(--asp-bg);
+    color: var(--asp-ink);
+}
+
+html[data-theme="midnight"] .aspirants-directory-page {
+    --asp-bg: #111A16;
+    --asp-surface: #18251E;
+    --asp-surface-alt: #131E18;
+    --asp-hero-top: #15211B;
+    --asp-hero-mid: #101A15;
+    --asp-ink: #ECF6EE;
+    --asp-muted: #B6CBC0;
+    --asp-accent: #22A85B;
+    --asp-accent-dark: #1A8849;
+    --asp-accent-soft: rgba(34, 168, 91, 0.16);
+    --asp-border: #2D4235;
+    --asp-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.aspirants-directory-shell,
+.aspirants-directory-container {
+    width: min(100% - 2rem, 78rem);
+    margin-inline: auto;
+}
+
+/* ==========================================================================
+   HERO HEADER
+   ========================================================================== */
+.aspirants-directory-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(2rem, 4.2vw, 3.25rem) 0 clamp(2rem, 3.6vw, 2.75rem);
+    border-bottom: 1px solid var(--asp-border);
+    background:
+        radial-gradient(ellipse at 12% 96%, rgba(196, 226, 202, 0.55), transparent 42%),
+        radial-gradient(ellipse at 90% 18%, rgba(200, 30, 37, 0.06), transparent 36%),
+        linear-gradient(155deg, var(--asp-hero-top) 0%, var(--asp-hero-mid) 60%, var(--asp-hero-top) 100%);
+}
+
+html[data-theme="midnight"] .aspirants-directory-hero {
+    background:
+        radial-gradient(ellipse at 12% 96%, rgba(34, 168, 91, 0.14), transparent 45%),
+        linear-gradient(155deg, var(--asp-hero-top) 0%, var(--asp-hero-mid) 65%, var(--asp-hero-top) 100%);
+}
+
+/* Soft landscape ridge along bottom of hero */
+.aspirants-directory-hero::before {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 36%;
+    background: linear-gradient(180deg, rgba(207, 231, 212, 0.08), rgba(186, 219, 194, 0.32));
+    clip-path: polygon(0 52%, 11% 30%, 20% 45%, 31% 10%, 42% 42%, 55% 20%, 68% 48%, 80% 26%, 91% 45%, 100% 18%, 100% 100%, 0 100%);
+    content: "";
+    pointer-events: none;
+}
+
+html[data-theme="midnight"] .aspirants-directory-hero::before {
+    background: linear-gradient(180deg, rgba(34, 168, 91, 0.03), rgba(34, 168, 91, 0.12));
+}
+
+/* Tucked corner Kenyan tricolor ribbon — never overlaps hero copy */
+.aspirants-directory-ribbon {
+    position: absolute;
+    z-index: -1;
+    top: 1.25rem;
+    right: -3.25rem;
+    width: clamp(10rem, 18vw, 16rem);
+    height: 3.4rem;
+    background: linear-gradient(180deg, #18221D 0 26%, #FFFFFF 26% 33%, #C81E25 33% 67%, #FFFFFF 67% 74%, #085C2E 74% 100%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 999px 0 0 999px;
+    box-shadow: 0 8px 20px rgba(12, 68, 36, 0.12);
+    opacity: 0.28;
+    transform: rotate(-14deg);
+    pointer-events: none;
+}
+
+.aspirants-directory-intro {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.aspirants-tricolor-bar {
+    display: inline-flex;
+    width: 5.5rem;
+    height: 4px;
+    margin-bottom: 0.9rem;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.aspirants-tricolor-bar .is-green { flex: 1; background: #085C2E; }
+.aspirants-tricolor-bar .is-red { flex: 1; background: #C81E25; }
+.aspirants-tricolor-bar .is-black { flex: 1; background: #111827; }
+
+.aspirants-directory-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+    padding: 0.44rem 1rem;
+    border: 1px solid rgba(8, 92, 46, 0.16);
+    border-radius: 999px;
+    background: var(--asp-accent-soft);
+    color: var(--asp-accent);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.aspirants-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--asp-crimson);
+    flex: 0 0 auto;
+}
+
+.aspirants-directory-title {
+    margin: 0 0 0.65rem;
+    color: var(--asp-ink);
+    font-family: var(--theme-font-heading, system-ui, sans-serif);
+    font-size: clamp(2.25rem, 4.7vw, 3.75rem);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+}
+
+.aspirants-title-accent {
+    color: var(--asp-accent);
+}
+
+.aspirants-directory-summary {
+    max-width: 40rem;
+    margin: 0 auto;
+    color: var(--asp-muted);
+    font-size: clamp(0.96rem, 1.45vw, 1.1rem);
+    font-weight: 500;
+    line-height: 1.55;
+}
+
+.aspirants-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+}
+
+.aspirants-hero-cta,
+.aspirants-hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.62rem 1.25rem;
+    border-radius: 0.7rem;
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.aspirants-hero-cta svg,
+.aspirants-hero-secondary svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: 0 0 auto;
+}
+
+.aspirants-hero-cta {
+    border: 1px solid var(--asp-crimson);
+    background: var(--asp-crimson);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(200, 30, 37, 0.18);
+}
+
+.aspirants-hero-cta:hover {
+    transform: translateY(-1px);
+    border-color: var(--asp-crimson-dark);
+    background: var(--asp-crimson-dark);
+    box-shadow: 0 10px 24px rgba(166, 23, 29, 0.24);
+}
+
+.aspirants-hero-secondary {
+    border: 1px solid var(--asp-border);
+    background: var(--asp-surface);
+    color: var(--asp-accent);
+    box-shadow: 0 4px 12px rgba(8, 92, 46, 0.06);
+}
+
+.aspirants-hero-secondary:hover {
+    transform: translateY(-1px);
+    border-color: var(--asp-accent);
+    background: var(--asp-accent-soft);
+}
+
+/* ==========================================================================
+   ROLE FILTER SEGMENTED BAR
+   ========================================================================== */
+.aspirants-role-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1.75rem auto 0;
+    padding: 0.38rem;
+    border: 1px solid var(--asp-border);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 10px 26px rgba(16, 55, 31, 0.08);
+}
+
+html[data-theme="midnight"] .aspirants-role-filters {
+    background: rgba(24, 37, 30, 0.96);
+}
+
+.aspirant-role-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.72rem;
+    background: transparent;
+    color: var(--asp-ink);
+    font-size: 0.83rem;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.aspirant-role-filter svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: 0 0 auto;
+    opacity: 0.85;
+}
+
+.aspirant-role-filter:hover {
+    background: var(--asp-accent-soft);
+    color: var(--asp-accent);
+}
+
+.aspirant-role-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    height: 1.35rem;
+    padding: 0 0.38rem;
+    border-radius: 999px;
+    background: rgba(16, 39, 29, 0.08);
+    color: var(--asp-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+html[data-theme="midnight"] .aspirant-role-count {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.aspirant-role-filter.is-active,
+.aspirant-role-filter.is-active:hover {
+    border-color: var(--asp-accent);
+    background: var(--asp-accent);
+    box-shadow: 0 4px 12px rgba(8, 92, 46, 0.22);
+    color: #FFFFFF;
+}
+
+.aspirant-role-filter.is-active svg {
+    opacity: 1;
+}
+
+.aspirant-role-filter.is-active .aspirant-role-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   RESULTS SECTION & SEARCH / COUNTY TOOLBAR
+   ========================================================================== */
+.aspirants-directory-results {
+    min-height: 30rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 4vw, 3.5rem);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.35) 45%, transparent 78%),
+        var(--asp-surface-alt);
+}
+
+html[data-theme="midnight"] .aspirants-directory-results {
+    background: var(--asp-surface-alt);
+}
+
+.aspirants-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--asp-border);
+    border-radius: 1rem;
+    background: var(--asp-surface);
+    box-shadow: 0 6px 18px rgba(10, 54, 30, 0.05);
+}
+
+.aspirants-toolbar-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
+}
+
+.aspirants-results-count {
+    color: var(--asp-muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.aspirants-results-count strong {
+    color: var(--asp-ink);
+    font-weight: 800;
+}
+
+.aspirants-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    background: var(--asp-accent-soft);
+    color: var(--asp-accent);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.aspirants-clear-link {
+    color: var(--asp-crimson);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.aspirants-clear-link:hover {
+    color: var(--asp-crimson-dark);
+}
+
+.aspirants-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 1 1 26rem;
+    justify-content: flex-end;
+}
+
+.aspirants-search-field {
+    position: relative;
+    flex: 1 1 15rem;
+    max-width: 22rem;
+    min-width: 0;
+}
+
+.aspirants-search-field svg {
+    position: absolute;
+    top: 50%;
+    left: 0.85rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--asp-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.aspirants-search-field input,
+.aspirants-county-field select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--asp-border);
+    border-radius: 0.68rem;
+    background: var(--asp-surface);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.aspirants-search-field input {
+    padding: 0.55rem 0.85rem 0.55rem 2.35rem;
+}
+
+.aspirants-search-field input::placeholder {
+    color: var(--asp-muted);
+    opacity: 0.8;
+}
+
+.aspirants-county-field {
+    flex: 0 1 13rem;
+    min-width: 10.5rem;
+}
+
+.aspirants-county-field select {
+    padding: 0.55rem 0.85rem;
+    cursor: pointer;
+}
+
+.aspirants-search-field input:focus,
+.aspirants-county-field select:focus {
+    outline: none;
+    border-color: var(--asp-accent);
+    box-shadow: 0 0 0 3px rgba(8, 92, 46, 0.14);
+}
+
+.aspirants-filter-submit {
+    min-height: 44px;
+    padding: 0.55rem 1.15rem;
+    border: 1px solid var(--asp-accent);
+    border-radius: 0.68rem;
+    background: var(--asp-accent);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.aspirants-filter-submit:hover {
+    background: var(--asp-accent-dark);
+}
+
+/* ==========================================================================
+   ASPIRANT CARD GRID
+   ========================================================================== */
+.aspirant-card-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: stretch;
+}
+
+@media (min-width: 640px) {
+    .aspirant-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .aspirant-card-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .aspirant-card-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.aspirant-profile-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--asp-border);
+    border-radius: 1rem;
+    background: var(--asp-surface);
+    box-shadow: 0 6px 20px rgba(10, 34, 24, 0.06);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aspirant-profile-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--asp-accent);
+    box-shadow: 0 14px 30px rgba(10, 74, 42, 0.13);
+}
+
+.aspirant-profile-photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #E6F0EA;
+}
+
+.aspirant-profile-photo > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.35s ease;
+}
+
+.aspirant-profile-card:hover .aspirant-profile-photo > img {
+    transform: scale(1.03);
+}
+
+.aspirant-profile-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #9EB5A7;
+}
+
+.aspirant-profile-placeholder svg {
+    width: 4.5rem;
+    height: 4.5rem;
+}
+
+.aspirant-profile-role {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    border-left: 4px solid var(--asp-crimson);
+    background: rgba(6, 67, 35, 0.92);
+    backdrop-filter: blur(4px);
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.aspirant-verified-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.16rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #CFF7DC;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    flex: 0 0 auto;
+}
+
+.aspirant-verified-pill svg {
+    width: 0.85rem;
+    height: 0.85rem;
+}
+
+.aspirant-profile-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding: 1.15rem;
+}
+
+.aspirant-profile-content h3 {
+    margin: 0 0 0.45rem;
+    overflow-wrap: anywhere;
+    color: var(--asp-ink);
+    font-size: 1.14rem;
+    font-weight: 800;
+    line-height: 1.28;
+}
+
+.aspirant-profile-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin: 0 0 0.75rem;
+    color: var(--asp-muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    text-transform: uppercase;
+}
+
+.aspirant-profile-location svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-top: 1px;
+    color: var(--asp-accent);
+    flex: 0 0 auto;
+}
+
+.aspirant-profile-bio {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0 0 1rem;
+    color: var(--asp-muted);
+    font-size: 0.86rem;
+    line-height: 1.48;
+}
+
+.aspirant-profile-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: 44px;
+    margin-top: auto;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--asp-crimson);
+    border-radius: 0.65rem;
+    background: var(--asp-crimson);
+    color: #FFFFFF;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.aspirant-profile-link svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.aspirant-profile-link:hover {
+    transform: translateY(-1px);
+    border-color: var(--asp-crimson-dark);
+    background: var(--asp-crimson-dark);
+    box-shadow: 0 6px 14px rgba(166, 23, 29, 0.2);
+}
+
+/* ==========================================================================
+   EMPTY STATE
+   ========================================================================== */
+.aspirant-empty-wrap {
+    grid-column: 1 / -1;
+    width: min(100%, 56rem);
+    margin: 0.35rem auto 0;
+}
+
+.aspirant-empty-state {
+    padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.25rem, 3.5vw, 2.5rem);
+    border: 1px solid var(--asp-border);
+    border-radius: 1.35rem;
+    background: var(--asp-surface);
+    box-shadow: var(--asp-shadow);
+    text-align: center;
+}
+
+.aspirant-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 5rem;
+    height: 5rem;
+    margin: 0 auto 1.2rem;
+    border: 1px solid var(--asp-border);
+    border-radius: 999px;
+    background: var(--asp-accent-soft);
+    color: var(--asp-accent);
+    box-shadow: 0 0 0 8px rgba(8, 92, 46, 0.05);
+}
+
+.aspirant-empty-icon svg {
+    width: 2.3rem;
+    height: 2.3rem;
+}
+
+.aspirant-empty-title {
+    margin: 0 0 0.55rem;
+    color: var(--asp-ink);
+    font-family: var(--theme-font-heading, system-ui, sans-serif);
+    font-size: clamp(1.65rem, 3vw, 2.15rem);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+}
+
+.aspirant-empty-copy {
+    max-width: 34rem;
+    margin: 0 auto;
+    color: var(--asp-muted);
+    font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+    font-weight: 500;
+    line-height: 1.58;
+}
+
+.aspirant-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.65rem;
+}
+
+.aspirant-empty-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 46px;
+    padding: 0.68rem 1.45rem;
+    border: 1.5px solid var(--asp-accent);
+    border-radius: 999px;
+    background: var(--asp-surface);
+    color: var(--asp-accent);
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.aspirant-empty-action svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: 0 0 auto;
+}
+
+.aspirant-empty-action:hover {
+    transform: translateY(-1px);
+    border-color: var(--asp-accent);
+    background: var(--asp-accent);
+    color: #FFFFFF;
+    box-shadow: 0 8px 18px rgba(8, 92, 46, 0.18);
+}
+
+.aspirant-empty-action.is-crimson {
+    border-color: var(--asp-crimson);
+    background: var(--asp-crimson);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(200, 30, 37, 0.18);
+}
+
+.aspirant-empty-action.is-crimson:hover {
+    border-color: var(--asp-crimson-dark);
+    background: var(--asp-crimson-dark);
+    box-shadow: 0 10px 24px rgba(166, 23, 29, 0.24);
+}
+
+.aspirant-empty-action.is-secondary {
+    border-color: var(--asp-border);
+    color: var(--asp-muted);
+}
+
+.aspirant-empty-action.is-secondary:hover {
+    border-color: var(--asp-accent);
+    background: var(--asp-accent-soft);
+    color: var(--asp-accent);
+    box-shadow: none;
+}
+
+.aspirant-empty-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--asp-border);
+    text-align: left;
+}
+
+.aspirant-highlight-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--asp-border);
+    border-radius: 0.85rem;
+    background: var(--asp-surface-alt);
+}
+
+.aspirant-highlight-badge {
+    color: var(--asp-accent);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.aspirant-highlight-text {
+    color: var(--asp-muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.aspirant-highlight-text a {
+    color: var(--asp-crimson);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Focus visibility */
+.aspirants-hero-cta:focus-visible,
+.aspirants-hero-secondary:focus-visible,
+.aspirant-role-filter:focus-visible,
+.aspirants-clear-link:focus-visible,
+.aspirants-filter-submit:focus-visible,
+.aspirant-profile-link:focus-visible,
+.aspirant-empty-action:focus-visible,
+.aspirant-highlight-text a:focus-visible {
+    outline: 3px solid #EE2624;
+    outline-offset: 3px;
+}
+
+/* ==========================================================================
+   BRUTALIST THEME COMPATIBILITY
+   ========================================================================== */
+html[data-theme="brutalist"] .aspirants-role-filters,
+html[data-theme="brutalist"] .aspirants-toolbar,
+html[data-theme="brutalist"] .aspirant-profile-card,
+html[data-theme="brutalist"] .aspirant-empty-state {
+    border: 3px solid #0A2218;
+    border-radius: 0;
+    box-shadow: 6px 6px 0 #0A2218;
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================================== */
+@media (max-width: 768px) {
+    .aspirants-directory-ribbon {
+        display: none;
+    }
+
+    .aspirants-filter-form {
+        justify-content: stretch;
+        flex: 1 1 100%;
+    }
+
+    .aspirants-search-field {
+        max-width: none;
+        flex: 1 1 100%;
+    }
+
+    .aspirants-county-field {
+        flex: 1 1 auto;
+    }
+
+    .aspirant-empty-highlights {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .aspirants-directory-hero {
+        padding-block: 1.65rem 1.5rem;
+    }
+
+    .aspirants-role-filters {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+        width: 100%;
+        margin-top: 1.35rem;
+    }
+
+    .aspirants-role-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .aspirant-role-filter {
+        min-height: 42px;
+        padding: 0.45rem 0.72rem;
+        font-size: 0.78rem;
+    }
+
+    .aspirant-card-grid {
+        gap: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aspirants-hero-cta,
+    .aspirants-hero-secondary,
+    .aspirant-role-filter,
+    .aspirants-filter-submit,
+    .aspirant-profile-card,
+    .aspirant-profile-photo > img,
+    .aspirant-profile-link,
+    .aspirant-empty-action {
+        transition-duration: 0.01ms !important;
+    }
+
+    .aspirants-hero-cta:hover,
+    .aspirants-hero-secondary:hover,
+    .aspirant-profile-card:hover,
+    .aspirant-profile-link:hover,
+    .aspirant-empty-action:hover {
+        transform: none;
+    }
+}

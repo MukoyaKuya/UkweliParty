@@ -3,16 +3,16 @@
 # Dev/test tooling lives in requirements-dev.txt.
 
 # Core
-Django==5.2.10
+Django==5.2.20
 gunicorn==23.0.0
 whitenoise==6.11.0
-python-dotenv==1.2.1
+python-dotenv==1.2.2
 dj-database-url==3.0.1
 psycopg2-binary==2.9.11
 
 # Django apps
 django-unfold==0.76.0
-djangorestframework==3.15.2
+djangorestframework==3.18.2
 drf-spectacular==0.28.0
 django-filter==24.3
 django-htmx==1.27.0
@@ -24,7 +24,7 @@ django-image-cropping==1.7
 easy-thumbnails==2.10.1
 
 # Cache / background tasks
-redis==5.2.1
+redis==6.4.0
 hiredis==3.3.0
 django-redis==5.4.0
 celery==5.4.0
@@ -32,14 +32,14 @@ celery==5.4.0
 # Storage / Google Cloud
 django-storages[google]==1.14.6
 google-cloud-storage==3.7.0
-google-cloud-logging==3.11.4
 
 # Content, PDFs, images
-bleach==6.3.0
+bleach==6.4.0
 pillow>=11.0.0
+pypdfium2==5.13.0
 reportlab==4.4.7
 qrcode==8.2
 
 # Misc
-requests==2.32.5
+requests==2.34.2
 sentry-sdk==2.50.0

@@ -1,0 +1,51 @@
+{
+  "lighthouseVersion": "13.8.0",
+  "fetchTime": "2026-12-12T10:05:01.109Z",
+  "requestedUrl": "http://127.0.0.1:18932/",
+  "runWarnings": [],
+  "score": 0.99,
+  "audits": {
+    "first-contentful-paint": {
+      "numericValue": 349.7889,
+      "numericUnit": "millisecond",
+      "displayValue": "0.3\u00a0s",
+      "score": 1
+    },
+    "largest-contentful-paint": {
+      "numericValue": 597.236125,
+      "numericUnit": "millisecond",
+      "displayValue": "0.6\u00a0s",
+      "score": 0.99
+    },
+    "speed-index": {
+      "numericValue": 969.8735916472632,
+      "numericUnit": "millisecond",
+      "displayValue": "1.0\u00a0s",
+      "score": 0.97
+    },
+    "cumulative-layout-shift": {
+      "numericValue": 0.02967357368006304,
+      "numericUnit": "unitless",
+      "displayValue": "0.03",
+      "score": 1
+    },
+    "total-blocking-time": {
+      "numericValue": 0,
+      "numericUnit": "millisecond",
+      "displayValue": "0\u00a0ms",
+      "score": 1
+    },
+    "total-byte-weight": {
+      "numericValue": 384424,
+      "numericUnit": "byte",
+      "displayValue": "Total size was 375\u00a0KiB",
+      "score": 1
+    },
+    "server-response-time": {
+      "numericValue": 13,
+      "numericUnit": "millisecond",
+      "displayValue": "Root document took 10\u00a0ms",
+      "score": 1
+    }
+  }
+}

@@ -1,4 +1,5 @@
 -r requirements.txt
+-r requirements-quality.txt
 
 # Local debugging
 django-debug-toolbar==4.4.6

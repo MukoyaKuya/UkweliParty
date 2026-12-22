@@ -1,5 +1,5 @@
 """
-MasterCheck — Self-hosted, Sentry-like error & health monitoring engine for RootsParty.
+MasterCheck — Self-hosted, Sentry-like error & health monitoring engine for UkweliParty.
 
 Provides:
 - capture_exception(exc, request=None, level='error', status_code=500, extra=None)
@@ -45,14 +45,11 @@ SENSITIVE_KEYWORDS = (
 
 SAFE_HEADER_ALLOWLIST = {
     "HTTP_HOST",
-    "HTTP_REFERER",
     "HTTP_USER_AGENT",
     "HTTP_ACCEPT",
     "HTTP_ACCEPT_LANGUAGE",
     "HTTP_X_REQUESTED_WITH",
     "HTTP_HX_REQUEST",
-    "HTTP_HX_CURRENT_URL",
-    "HTTP_X_FORWARDED_FOR",
     "HTTP_X_FORWARDED_PROTO",
     "CONTENT_TYPE",
     "CONTENT_LENGTH",
@@ -126,18 +123,8 @@ def _extract_request_context(request):
         if k in SAFE_HEADER_ALLOWLIST:
             headers[k] = "[REDACTED]" if _is_sensitive_key(k) else str(v)[:300]
 
-    req_data = {}
-    try:
-        if request.GET:
-            req_data["GET"] = scrub_data(dict(request.GET.lists()))
-        if request.method in ("POST", "PUT", "PATCH") and request.POST:
-            req_data["POST"] = scrub_data(dict(request.POST.lists()))
-    except Exception:
-        pass
-
-    ip = meta.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or meta.get("REMOTE_ADDR") or None
-    if ip and len(ip) > 45:
-        ip = None
+    # Never parse a request body on the error path. Even field names may be user input.
+    route = getattr(getattr(request, "resolver_match", None), "route", None)
 
     user = getattr(request, "user", None)
     if user is not None and not getattr(user, "is_authenticated", False):
@@ -145,12 +132,12 @@ def _extract_request_context(request):
 
     return {
         "method": (getattr(request, "method", "") or "")[:16],
-        "path": (getattr(request, "path", "") or "")[:500],
-        "query_string": (meta.get("QUERY_STRING", "") or "")[:1000],
+        "path": ("/" + route.lstrip("/"))[:500] if route is not None else "[unresolved]",
+        "query_string": "",
         "headers": headers,
-        "data": req_data,
+        "data": {},
         "user": user,
-        "ip_address": ip,
+        "ip_address": None,
         "user_agent": (meta.get("HTTP_USER_AGENT", "") or "")[:300],
     }
 
@@ -213,9 +200,9 @@ def capture_exception(exc, request=None, level="error", status_code=500, extra=N
         from core.models_monitoring import ErrorEvent, ErrorIssue
 
         exc_type = type(exc).__name__
-        message = str(exc) or exc_type
+        message = exc_type
         frames, culprit = _extract_frames_and_culprit(exc)
-        formatted_tb = "".join(tb_module.format_exception(type(exc), exc, exc.__traceback__))
+        formatted_tb = "".join(tb_module.format_tb(exc.__traceback__))
         fingerprint = _compute_fingerprint(exc_type, culprit, message)
         ctx = _extract_request_context(request)
         now = timezone.now()
@@ -269,7 +256,7 @@ def capture_exception(exc, request=None, level="error", status_code=500, extra=N
         return event
     except Exception as internal_exc:
         # Fail-safe: monitoring must never crash application requests
-        logger.error("MasterCheck capture_exception failed: %s", internal_exc, file=None)
+        logger.error("MasterCheck capture_exception failed: %s", type(internal_exc).__name__)
         return None
 
 
@@ -329,7 +316,7 @@ def capture_message(message, level="warning", request=None, extra=None, culprit=
         _prune_issue_events(issue)
         return event
     except Exception as internal_exc:
-        logger.error("MasterCheck capture_message failed: %s", internal_exc)
+        logger.error("MasterCheck capture_message failed: %s", type(internal_exc).__name__)
         return None
 
 

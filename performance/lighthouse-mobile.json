@@ -1,0 +1,53 @@
+{
+  "lighthouseVersion": "13.8.0",
+  "fetchTime": "2026-12-12T10:04:32.405Z",
+  "requestedUrl": "http://127.0.0.1:18932/",
+  "runWarnings": [
+    "The tested device appears to have a slower CPU than  Lighthouse expects. This can negatively affect your performance score. Learn more about [calibrating an appropriate CPU slowdown multiplier](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md#cpu-throttling)."
+  ],
+  "score": 0.91,
+  "audits": {
+    "first-contentful-paint": {
+      "numericValue": 1572.3228,
+      "numericUnit": "millisecond",
+      "displayValue": "1.6\u00a0s",
+      "score": 0.94
+    },
+    "largest-contentful-paint": {
+      "numericValue": 2533.6456,
+      "numericUnit": "millisecond",
+      "displayValue": "2.5\u00a0s",
+      "score": 0.89
+    },
+    "speed-index": {
+      "numericValue": 3892.459482542214,
+      "numericUnit": "millisecond",
+      "displayValue": "3.9\u00a0s",
+      "score": 0.82
+    },
+    "cumulative-layout-shift": {
+      "numericValue": 0,
+      "numericUnit": "unitless",
+      "displayValue": "0",
+      "score": 1
+    },
+    "total-blocking-time": {
+      "numericValue": 222.99999999999977,
+      "numericUnit": "millisecond",
+      "displayValue": "220\u00a0ms",
+      "score": 0.87
+    },
+    "total-byte-weight": {
+      "numericValue": 397789,
+      "numericUnit": "byte",
+      "displayValue": "Total size was 388\u00a0KiB",
+      "score": 1
+    },
+    "server-response-time": {
+      "numericValue": 36,
+      "numericUnit": "millisecond",
+      "displayValue": "Root document took 40\u00a0ms",
+      "score": 1
+    }
+  }
+}

@@ -97,9 +97,9 @@ class GetCachedLeadersTest(TestCase):
     def test_returns_leaders_with_role_field(self):
         """Leaders include role (not position) to match Leader model."""
         Leader.objects.create(
-            name="George Wajackoyah",
+            name="Alex Kamau",
             role="Party Leader",
-            slug="george-wajackoyah",
+            slug="alex-kamau",
         )
         Leader.objects.create(
             name="Deputy Leader",

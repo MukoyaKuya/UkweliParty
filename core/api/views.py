@@ -30,7 +30,7 @@ class LeaderViewSet(viewsets.ReadOnlyModelViewSet):
     Provides read-only access to leader information including
     name, role, biography, and social media handles.
     """
-    queryset = Leader.objects.all()
+    queryset = Leader.objects.order_by('-order', 'pk')
     serializer_class = LeaderSerializer
     permission_classes = [AllowAny]
     pagination_class = StandardResultsSetPagination
@@ -61,7 +61,7 @@ class EventViewSet(viewsets.ReadOnlyModelViewSet):
     Provides read-only access to event information including
     title, location, date, description, and gate pass downloads.
     """
-    queryset = Event.objects.all().order_by('-date')
+    queryset = Event.objects.all().order_by('-date', 'pk')
     serializer_class = EventSerializer
     filterset_fields = ['is_completed']
     permission_classes = [AllowAny]
@@ -93,7 +93,7 @@ class ManifestoItemViewSet(viewsets.ReadOnlyModelViewSet):
     Provides read-only access to manifesto information including
     title, summary, description, and local impact details.
     """
-    queryset = ManifestoItem.objects.all().order_by('order')
+    queryset = ManifestoItem.objects.all().order_by('order', 'pk')
     serializer_class = ManifestoItemSerializer
     permission_classes = [AllowAny]
     pagination_class = StandardResultsSetPagination

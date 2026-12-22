@@ -3,9 +3,9 @@
         <p class="text-green-800 font-bold uppercase italic">Profile Generated Successfully!</p>
     </div>
     
-    <a href="{{ aspirant.profile_pdf.url }}" 
+    <a href="{% url 'aspirants:download_aspirant_pdf' aspirant.uuid %}" 
        download 
-       class="block w-full bg-roots-black text-white text-center py-4 text-2xl font-black uppercase hover:bg-roots-red transition-all shadow-[6px_6px_0px_0px_rgba(230,0,0,1)] border-2 border-roots-red">
+       class="block w-full bg-brand-black text-white text-center py-4 text-2xl font-black uppercase hover:bg-brand-red transition-all shadow-[6px_6px_0px_0px_rgba(17,178,75,1)] border-2 border-brand-red">
         Download Profile PDF
     </a>
 </div>

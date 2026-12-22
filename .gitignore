@@ -19,3 +19,7 @@ secrets/
 *.cert
 service-account*.json
 
+
+private_media/
+
+downloads/

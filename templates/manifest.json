@@ -1,10 +1,10 @@
 {
-  "name": "Roots Party - TINGIZA MTI",
-  "short_name": "Roots Party",
+  "name": "Ukweli Party - Kazi na Haki",
+  "short_name": "Ukweli Party",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#F8FBF9",
+  "theme_color": "#11B24B",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -19,5 +19,5 @@
     }
   ],
   "scope": "/",
-  "description": "Official Progressive Web App for the Roots Party of Kenya."
+  "description": "Official Progressive Web App and Civic Platform for the Ukweli Party of Kenya."
 }

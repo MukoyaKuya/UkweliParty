@@ -1,138 +1,551 @@
 {% extends 'base.html' %}
+{% load static %}
 
+{% block title %}War Room Analytics - Ukweli Party{% endblock %}
 
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/analytics-dashboard.css' %}?v=20261214-warroom">
+{% endblock %}
 
 {% block content %}
-<div class="mt-8 mb-24 max-w-7xl mx-auto">
-    
-    <header class="flex justify-between items-center mb-12 border-b-8 border-roots-black pb-4">
+<div class="analytics-dashboard">
+
+    <!-- Executive Header -->
+    <header class="analytics-header">
         <div>
-            <h1 class="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-none">
-                War Room <span class="bg-roots-red text-white px-2">Analytics</span>
-            </h1>
-            <p class="font-bold text-lg uppercase opacity-70">Internal Only // Confidential</p>
+            <p class="analytics-eyebrow">Ukweli Party &middot; Operations Intelligence</p>
+            <h1>War Room <span>Analytics</span></h1>
+            <p class="analytics-confidential">
+                <span class="analytics-live-dot" aria-hidden="true"></span>
+                Internal Executive Dashboard &middot; Confidential &middot; {{ range_days }}-Day Window
+            </p>
         </div>
-        <div class="flex gap-4">
-            <a href="/admin/" class="brutal-btn bg-roots-black text-white hover:bg-white hover:text-roots-black">
-                Manage Content
-            </a>
-            <a href="/admin/logout/" class="brutal-btn bg-white text-roots-black">
-                Logout
-            </a>
+
+        <div class="analytics-header-controls">
+            <nav class="analytics-range-group" aria-label="Analytics time range">
+                {% for opt in allowed_ranges %}
+                <a href="?range={{ opt }}"
+                   class="analytics-range-pill {% if range_days == opt %}is-active{% endif %}"
+                   {% if range_days == opt %}aria-current="page"{% endif %}>
+                    {{ opt }}D
+                </a>
+                {% endfor %}
+            </nav>
+
+            <div class="analytics-header-actions">
+                <a href="?range={{ range_days }}&amp;export=csv" class="analytics-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                    Export CSV
+                </a>
+                <a href="/admin/" class="analytics-btn is-primary">
+                    Manage Content <span aria-hidden="true">&nearr;</span>
+                </a>
+                <a href="/admin/logout/" class="analytics-btn">Log out</a>
+            </div>
         </div>
     </header>
 
-    <!-- KPI Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
-        <!-- Members -->
-        <div class="border-4 border-roots-black bg-white p-6 shadow-[8px_8px_0px_0px_#1a1a1a] hover:translate-x-1 hover:-translate-y-1 transition-transform">
-            <h3 class="text-xl font-black uppercase mb-2">Comrades</h3>
-            <p class="text-5xl font-black text-roots-red">{{ total_members }}</p>
-            <div class="flex gap-2 mt-4 text-xs font-bold uppercase">
-                <span class="bg-green-100 text-green-800 px-2 py-1">+{{ new_members_today }} Today</span>
-                <span class="bg-gray-100 text-gray-800 px-2 py-1">+{{ new_members_week }} Week</span>
+    <!-- KPI Overview Row -->
+    <section class="analytics-kpis" aria-label="Key metrics">
+        <!-- 1. Comrades -->
+        <article class="analytics-kpi">
+            <div class="analytics-kpi-head">
+                <h3 class="analytics-kpi-label">Comrades</h3>
+                <span class="analytics-kpi-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Z" />
+                    </svg>
+                </span>
             </div>
-        </div>
-
-        <!-- Coordinators -->
-        <div class="border-4 border-roots-black bg-roots-black text-white p-6 shadow-[8px_8px_0px_0px_#E60000] hover:translate-x-1 hover:-translate-y-1 transition-transform">
-            <h3 class="text-xl font-black uppercase mb-2">Leaders</h3>
-            <p class="text-5xl font-black text-roots-red">{{ total_coordinators }}</p>
-            <p class="font-bold text-xs uppercase mt-2 opacity-70">Coordinator Applicants</p>
-        </div>
-
-        <!-- Aspirants -->
-        <div class="border-4 border-roots-black bg-roots-green text-white p-6 shadow-[8px_8px_0px_0px_#1a1a1a] hover:translate-x-1 hover:-translate-y-1 transition-transform">
-            <h3 class="text-xl font-black uppercase mb-2">Aspirants</h3>
-            <p class="text-5xl font-black text-white">{{ total_aspirants }}</p>
-            <div class="flex gap-2 mt-4 text-xs font-bold uppercase">
-                <span class="bg-white/20 px-2 py-1">+{{ new_aspirants_today }} Today</span>
-                <span class="bg-white/10 px-2 py-1">+{{ new_aspirants_week }} Week</span>
+            <p class="analytics-kpi-value">{{ total_members }}</p>
+            <p class="analytics-kpi-sub">Registered regular members</p>
+            <div class="analytics-kpi-badges">
+                <span class="analytics-pill is-green">+{{ new_members_today }} Today</span>
+                <span class="analytics-pill">+{{ new_members_week }} Week</span>
             </div>
-        </div>
+        </article>
 
-        <!-- Funds -->
-        <div class="border-4 border-roots-black bg-white p-6 shadow-[8px_8px_0px_0px_#1a1a1a] hover:translate-x-1 hover:-translate-y-1 transition-transform">
-             <h3 class="text-xl font-black uppercase mb-2">War Chest</h3>
-            <p class="text-4xl font-black text-roots-black">KES {{ total_donations_amount|floatformat:0 }}</p>
-            <p class="font-bold text-xs uppercase mt-2 opacity-70">Total Raised (Pending)</p>
-        </div>
+        <!-- 2. Leaders / Coordinators (Highlighted Emerald Card with crisp white contrast) -->
+        <article class="analytics-kpi is-accent">
+            <div class="analytics-kpi-head">
+                <h3 class="analytics-kpi-label">Coordinators</h3>
+                <span class="analytics-kpi-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
+                    </svg>
+                </span>
+            </div>
+            <p class="analytics-kpi-value">{{ total_coordinators }}</p>
+            <p class="analytics-kpi-sub">Grassroots coordinator applicants</p>
+            <div class="analytics-kpi-badges">
+                <span class="analytics-pill">+{{ chart_payload.timeseries.totals.coordinators }} in {{ range_days }}d</span>
+            </div>
+        </article>
 
-        <!-- Events -->
-        <div class="border-4 border-roots-black bg-white p-6 shadow-[8px_8px_0px_0px_#1a1a1a] hover:translate-x-1 hover:-translate-y-1 transition-transform">
-             <h3 class="text-xl font-black uppercase mb-2">Rallies</h3>
-            <p class="text-5xl font-black text-roots-black">{{ upcoming_events_count }}</p>
-            <p class="font-bold text-xs uppercase mt-2 opacity-70">Upcoming Events</p>
-        </div>
-    </div>
+        <!-- 3. Aspirants -->
+        <article class="analytics-kpi is-crimson">
+            <div class="analytics-kpi-head">
+                <h3 class="analytics-kpi-label">Aspirants</h3>
+                <span class="analytics-kpi-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
+                    </svg>
+                </span>
+            </div>
+            <p class="analytics-kpi-value">{{ total_aspirants }}</p>
+            <p class="analytics-kpi-sub">{{ engagement.verified_aspirants }} verified &middot; {{ engagement.paid_aspirants }} fee settled</p>
+            <div class="analytics-kpi-badges">
+                <span class="analytics-pill is-green">+{{ new_aspirants_today }} Today</span>
+                <span class="analytics-pill">+{{ new_aspirants_week }} Week</span>
+            </div>
+        </article>
 
-    <!-- Recent Activity Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        
-        <!-- Recent Members -->
-        <div class="border-4 border-roots-black bg-white p-6">
-            <h3 class="text-2xl font-black uppercase mb-6 border-b-4 border-roots-black inline-block">Fresh Recruits</h3>
-            {% if recent_members %}
-            <div class="space-y-4">
-                {% for member in recent_members %}
-                <div class="flex justify-between items-center border-b-2 border-gray-200 pb-2">
+        <!-- 4. War Chest -->
+        <article class="analytics-kpi is-amber">
+            <div class="analytics-kpi-head">
+                <h3 class="analytics-kpi-label">War Chest</h3>
+                <span class="analytics-kpi-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
+                    </svg>
+                </span>
+            </div>
+            <p class="analytics-kpi-value">KES {{ total_donations_amount|floatformat:0 }}</p>
+            <p class="analytics-kpi-sub">{{ donation_health.completed_count }} confirmed &middot; KES {{ donation_health.pending_amount|floatformat:0 }} pending</p>
+            <div class="analytics-kpi-badges">
+                <span class="analytics-pill is-amber">{{ donation_health.completion_rate }}% Completion</span>
+            </div>
+        </article>
+
+        <!-- 5. National Footprint & Rallies -->
+        <article class="analytics-kpi is-sky">
+            <div class="analytics-kpi-head">
+                <h3 class="analytics-kpi-label">Footprint &amp; Rallies</h3>
+                <span class="analytics-kpi-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                    </svg>
+                </span>
+            </div>
+            <p class="analytics-kpi-value">{{ engagement.covered_counties }}/{{ engagement.total_counties }}</p>
+            <p class="analytics-kpi-sub">{{ upcoming_events_count }} upcoming rallies &middot; {{ engagement.newsletter_subscribers }} subscribers</p>
+            <div class="analytics-kpi-badges">
+                <span class="analytics-pill">{{ engagement.coverage_pct }}% County Reach</span>
+            </div>
+        </article>
+    </section>
+
+    <!-- Primary Analytics Graphs -->
+    <section class="analytics-grid" aria-label="Visual analytics and trends">
+
+        <!-- Growth & Momentum Time-Series Chart -->
+        <article class="analytics-card analytics-span-8">
+            <div class="analytics-card-head">
+                <div>
+                    <h2 class="analytics-card-title">Growth &amp; Recruitment Momentum</h2>
+                    <p class="analytics-card-sub">Daily onboarding &amp; contribution trend over the last {{ range_days }} days</p>
+                </div>
+                <div class="analytics-series-toggles" role="group" aria-label="Toggle chart series">
+                    <button type="button" class="analytics-toggle-btn is-active" data-series="members">
+                        <span class="analytics-swatch" style="background:#085C2E;"></span>Comrades
+                    </button>
+                    <button type="button" class="analytics-toggle-btn is-active" data-series="coordinators">
+                        <span class="analytics-swatch" style="background:#0284C7;"></span>Coordinators
+                    </button>
+                    <button type="button" class="analytics-toggle-btn is-active" data-series="aspirants">
+                        <span class="analytics-swatch" style="background:#C81E25;"></span>Aspirants
+                    </button>
+                    <button type="button" class="analytics-toggle-btn" data-series="donations">
+                        <span class="analytics-swatch" style="background:#D97706;"></span>Donations (KES)
+                    </button>
+                </div>
+            </div>
+
+            <div class="analytics-chart-wrap">
+                <svg id="analytics-timeseries-svg" class="analytics-chart-svg" viewBox="0 0 760 245" role="img" aria-label="Time-series growth chart"></svg>
+                <div id="analytics-timeseries-tooltip" class="analytics-chart-tooltip is-hidden"></div>
+            </div>
+
+            <div class="analytics-chart-summary">
+                <div class="analytics-mini-stat">
+                    <span>{{ range_days }}d Comrades</span>
+                    <strong>+{{ chart_payload.timeseries.totals.members }}</strong>
+                </div>
+                <div class="analytics-mini-stat">
+                    <span>{{ range_days }}d Coordinators</span>
+                    <strong>+{{ chart_payload.timeseries.totals.coordinators }}</strong>
+                </div>
+                <div class="analytics-mini-stat">
+                    <span>{{ range_days }}d Aspirants</span>
+                    <strong>+{{ chart_payload.timeseries.totals.aspirants }}</strong>
+                </div>
+                <div class="analytics-mini-stat">
+                    <span>{{ range_days }}d Confirmed</span>
+                    <strong>KES {{ chart_payload.timeseries.totals.donations|floatformat:0 }}</strong>
+                </div>
+            </div>
+        </article>
+
+        <!-- National County Presence Donut & Top Counties -->
+        <article class="analytics-card analytics-span-4">
+            <div class="analytics-card-head">
+                <div>
+                    <h2 class="analytics-card-title">National Presence</h2>
+                    <p class="analytics-card-sub">Operational status across {{ engagement.total_counties }} counties</p>
+                </div>
+            </div>
+
+            <div class="analytics-donut-layout">
+                <div class="analytics-donut-wrap">
+                    <svg id="analytics-county-donut" class="analytics-donut-svg" viewBox="0 0 156 156" role="img" aria-label="County presence donut chart"></svg>
+                    <div class="analytics-donut-center">
+                        <strong>{{ engagement.total_counties }}</strong>
+                        <span>Counties</span>
+                    </div>
+                </div>
+                <div class="analytics-legend">
+                    {% for item in county_status_breakdown %}
+                    <div class="analytics-legend-item">
+                        <span class="analytics-legend-left">
+                            <span class="analytics-swatch" style="background: {{ item.color }};"></span>
+                            {{ item.label }}
+                        </span>
+                        <span class="analytics-legend-val">{{ item.count }} ({{ item.pct }}%)</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--an-border);">
+                <p class="analytics-section-subtitle">Top Active Counties</p>
+                {% if top_counties %}
+                <div class="analytics-bars">
+                    {% for c in top_counties|slice:":4" %}
+                    <div class="analytics-bar-row">
+                        <div class="analytics-bar-meta">
+                            <span class="analytics-bar-name">{{ c.name }}</span>
+                            <span class="analytics-bar-val">{{ c.total_activity }} total</span>
+                        </div>
+                        <div class="analytics-bar-track">
+                            <div class="analytics-bar-fill" style="width: {% widthratio c.total_activity top_counties.0.total_activity 100 %}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="analytics-empty-note">No county member or aspirant activity recorded yet.</p>
+                {% endif %}
+            </div>
+        </article>
+
+        <!-- Aspirant Nominations & Pipeline Funnel -->
+        <article class="analytics-card analytics-span-6">
+            <div class="analytics-card-head">
+                <div>
+                    <h2 class="analytics-card-title">Aspirant Pipeline &amp; Seats</h2>
+                    <p class="analytics-card-sub">Vetting funnel &amp; distribution across elective seats</p>
+                </div>
+            </div>
+
+            <div class="analytics-split-cols">
+                <div>
+                    <p class="analytics-section-subtitle">Application Status Funnel</p>
+                    <div class="analytics-bars">
+                        {% for st in aspirant_funnel %}
+                        <div class="analytics-bar-row">
+                            <div class="analytics-bar-meta">
+                                <span class="analytics-bar-name">{{ st.label }}</span>
+                                <span class="analytics-bar-val">{{ st.count }} ({{ st.pct }}%)</span>
+                            </div>
+                            <div class="analytics-bar-track">
+                                <div class="analytics-bar-fill" style="width: {{ st.pct }}%; background: {{ st.color }};"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div>
+                    <p class="analytics-section-subtitle">By Elective Seat</p>
+                    <div class="analytics-bars">
+                        {% for seat in position_breakdown %}
+                        <div class="analytics-bar-row">
+                            <div class="analytics-bar-meta">
+                                <span class="analytics-bar-name">{{ seat.label }}</span>
+                                <span class="analytics-bar-val">{{ seat.count }} ({{ seat.pct }}%)</span>
+                            </div>
+                            <div class="analytics-bar-track">
+                                <div class="analytics-bar-fill" style="width: {{ seat.pct }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Tabbed Demographics & War Chest Health -->
+        <article class="analytics-card analytics-span-6">
+            <div class="analytics-card-head">
+                <div>
+                    <h2 class="analytics-card-title">Membership &amp; War Chest Insights</h2>
+                    <p class="analytics-card-sub">Demographic composition &amp; transaction conversion health</p>
+                </div>
+                <div class="analytics-card-tabs" role="tablist" aria-label="Insights view">
+                    <button type="button" role="tab" aria-selected="true" class="analytics-tab-btn is-active" data-tab-target="tab-demographics">Demographics</button>
+                    <button type="button" role="tab" aria-selected="false" class="analytics-tab-btn" data-tab-target="tab-warchest">War Chest</button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Member Demographics -->
+            <div id="tab-demographics" class="analytics-tab-panel is-active" role="tabpanel">
+                <div class="analytics-split-cols">
                     <div>
-                        <p class="font-bold uppercase">{{ member.full_name }}</p>
-                        <p class="text-xs font-mono text-gray-500">{{ member.created_at|date:"d M Y H:i" }}</p>
+                        <p class="analytics-section-subtitle">Gender Breakdown</p>
+                        <div class="analytics-donut-layout" style="grid-template-columns: 120px minmax(0,1fr);">
+                            <div class="analytics-donut-wrap" style="width:120px;height:120px;">
+                                <svg id="analytics-gender-donut" class="analytics-donut-svg" viewBox="0 0 156 156" role="img" aria-label="Gender distribution donut"></svg>
+                                <div class="analytics-donut-center">
+                                    <strong>{{ total_members }}</strong>
+                                    <span>Members</span>
+                                </div>
+                            </div>
+                            <div class="analytics-legend">
+                                {% for g in gender_breakdown %}
+                                <div class="analytics-legend-item">
+                                    <span class="analytics-legend-left">
+                                        <span class="analytics-swatch" style="background: {{ g.color }};"></span>
+                                        {{ g.label }}
+                                    </span>
+                                    <span class="analytics-legend-val">{{ g.count }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="analytics-section-subtitle">Age Brackets (Known DOB)</p>
+                        <div class="analytics-bars">
+                            {% for age in age_breakdown %}
+                            <div class="analytics-bar-row">
+                                <div class="analytics-bar-meta">
+                                    <span class="analytics-bar-name">{{ age.label }} yrs</span>
+                                    <span class="analytics-bar-val">{{ age.count }} ({{ age.pct }}%)</span>
+                                </div>
+                                <div class="analytics-bar-track">
+                                    <div class="analytics-bar-fill" style="width: {{ age.pct }}%; background: #0284C7;"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-interest-grid">
+                    {% for sig in special_interest_breakdown %}
+                    <span class="analytics-interest-chip">{{ sig.label }} <strong>{{ sig.count }}</strong> ({{ sig.pct }}%)</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Tab 2: War Chest Health -->
+            <div id="tab-warchest" class="analytics-tab-panel" role="tabpanel">
+                <div class="analytics-chart-summary" style="margin-top:0; padding-top:0; border-top:0; grid-template-columns: repeat(2, minmax(0, 1fr));">
+                    <div class="analytics-mini-stat">
+                        <span>Confirmed Raised</span>
+                        <strong>KES {{ donation_health.completed_amount|floatformat:0 }} ({{ donation_health.completed_count }})</strong>
+                    </div>
+                    <div class="analytics-mini-stat">
+                        <span>Average Gift</span>
+                        <strong>KES {{ donation_health.avg_amount|floatformat:0 }}</strong>
+                    </div>
+                    <div class="analytics-mini-stat">
+                        <span>Pending STK</span>
+                        <strong>KES {{ donation_health.pending_amount|floatformat:0 }} ({{ donation_health.pending_count }})</strong>
+                    </div>
+                    <div class="analytics-mini-stat">
+                        <span>Failed Attempts</span>
+                        <strong>KES {{ donation_health.failed_amount|floatformat:0 }} ({{ donation_health.failed_count }})</strong>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1rem;">
+                    <div class="analytics-bar-row">
+                        <div class="analytics-bar-meta">
+                            <span class="analytics-bar-name">STK Push Completion Rate ({{ donation_health.completed_count }} of {{ donation_health.total_attempts }})</span>
+                            <span class="analytics-bar-val">{{ donation_health.completion_rate }}%</span>
+                        </div>
+                        <div class="analytics-bar-track" style="height: 11px;">
+                            <div class="analytics-bar-fill" style="width: {{ donation_health.completion_rate }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-interest-grid">
+                    <span class="analytics-interest-chip">Gate Passes Downloaded <strong>{{ engagement.gate_pass_downloads }}</strong></span>
+                    <span class="analytics-interest-chip">Total Events <strong>{{ engagement.total_events }}</strong></span>
+                    <span class="analytics-interest-chip">Newsletter Reach <strong>{{ engagement.newsletter_subscribers }}</strong></span>
+                </div>
+            </div>
+        </article>
+
+        <!-- Searchable & Sortable County Intelligence Table -->
+        <article class="analytics-card analytics-span-12">
+            <div class="analytics-card-head">
+                <div>
+                    <h2 class="analytics-card-title">County Intelligence Matrix</h2>
+                    <p class="analytics-card-sub">Search, sort, and compare grassroots strength across all {{ engagement.total_counties }} counties</p>
+                </div>
+                <div class="analytics-table-controls">
+                    <input type="search" id="analytics-county-search" class="analytics-table-search" placeholder="Search county or code..." aria-label="Search county table">
+                    <select id="analytics-county-status-filter" class="analytics-table-select" aria-label="Filter by presence status">
+                        <option value="all">All Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="growing">Growing</option>
+                        <option value="starting">Starting</option>
+                        <option value="planned">Planned</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="analytics-table-scroll">
+                <table class="analytics-table">
+                    <thead>
+                        <tr>
+                            <th><button type="button" class="analytics-sort-btn" data-sort="code">Code &varr;</button></th>
+                            <th><button type="button" class="analytics-sort-btn" data-sort="name">County &varr;</button></th>
+                            <th><button type="button" class="analytics-sort-btn" data-sort="status">Status &varr;</button></th>
+                            <th class="is-num"><button type="button" class="analytics-sort-btn" data-sort="members">Comrades &varr;</button></th>
+                            <th class="is-num"><button type="button" class="analytics-sort-btn" data-sort="coordinators">Coordinators &varr;</button></th>
+                            <th class="is-num"><button type="button" class="analytics-sort-btn" data-sort="aspirants">Aspirants &varr;</button></th>
+                            <th class="is-num"><button type="button" class="analytics-sort-btn" data-sort="verified">Verified &varr;</button></th>
+                        </tr>
+                    </thead>
+                    <tbody id="analytics-county-tbody">
+                        {% for row in county_rows %}
+                        <tr data-code="{{ row.code }}"
+                            data-name="{{ row.name }}"
+                            data-status="{{ row.presence_status }}"
+                            data-members="{{ row.members_count }}"
+                            data-coordinators="{{ row.coordinators_count }}"
+                            data-aspirants="{{ row.aspirants_count }}"
+                            data-verified="{{ row.verified_aspirants_count }}">
+                            <td>{{ row.code }}</td>
+                            <td>{{ row.name }}</td>
+                            <td>
+                                <span class="analytics-pill {% if row.presence_status == 'active' %}is-green{% elif row.presence_status == 'growing' %}is-green{% elif row.presence_status == 'starting' %}is-amber{% endif %}">
+                                    {{ row.presence_label }}
+                                </span>
+                            </td>
+                            <td class="is-num">{{ row.members_count }}</td>
+                            <td class="is-num">{{ row.coordinators_count }}</td>
+                            <td class="is-num">{{ row.aspirants_count }}</td>
+                            <td class="is-num">{{ row.verified_aspirants_count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">No county records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="analytics-table-foot">
+                <span id="analytics-county-showing"></span>
+                <button type="button" id="analytics-county-toggle-all" class="analytics-btn" style="min-height:32px;padding:0.25rem 0.75rem;"></button>
+            </div>
+        </article>
+    </section>
+
+    <!-- Recent Operations Activity Grid -->
+    <section class="analytics-activity" aria-label="Recent activity">
+
+        <!-- Recent Members -->
+        <div class="analytics-panel">
+            <div class="analytics-panel-head">
+                <h3>Fresh Recruits</h3>
+                <a href="/admin/users/member/" class="analytics-panel-link">View all &rarr;</a>
+            </div>
+            {% if recent_members %}
+            <div class="analytics-feed">
+                {% for member in recent_members %}
+                <div class="analytics-feed-row">
+                    <div>
+                        <p class="analytics-feed-title">{{ member.full_name }}</p>
+                        <p class="analytics-feed-meta">{{ member.created_at|date:"d M Y H:i" }}</p>
                     </div>
                     {% if member.county %}
-                    <span class="text-xs font-bold uppercase text-gray-400">{{ member.county.name }}</span>
+                    <span class="analytics-pill">{{ member.county.name }}</span>
                     {% endif %}
                 </div>
                 {% endfor %}
             </div>
             {% else %}
-            <p>No recruits yet.</p>
+            <p class="analytics-empty-note">No recruits yet.</p>
             {% endif %}
         </div>
 
         <!-- Recent Donations -->
-        <div class="border-4 border-roots-black bg-white p-6">
-            <h3 class="text-2xl font-black uppercase mb-6 border-b-4 border-roots-black inline-block">Recent Funding</h3>
+        <div class="analytics-panel">
+            <div class="analytics-panel-head">
+                <h3>Recent Funding</h3>
+                <a href="/admin/finance/donation/" class="analytics-panel-link">View all &rarr;</a>
+            </div>
             {% if recent_donations %}
-            <div class="space-y-4">
+            <div class="analytics-feed">
                 {% for donation in recent_donations %}
-                <div class="flex justify-between items-center border-b-2 border-gray-200 pb-2">
+                <div class="analytics-feed-row">
                     <div>
-                        <p class="font-bold text-roots-red">KES {{ donation.amount|floatformat:0 }}</p>
-                        <p class="text-xs font-mono text-gray-500">{{ donation.created_at|date:"d M Y H:i" }}</p>
-                        <p class="text-xs text-gray-400">{{ donation.phone_number }}</p>
+                        <p class="analytics-feed-title">KES {{ donation.amount|floatformat:0 }}</p>
+                        <p class="analytics-feed-meta">{{ donation.created_at|date:"d M Y H:i" }} &middot; {{ donation.phone_number }}</p>
                     </div>
-                    <span class="bg-gray-100 text-gray-800 text-xs font-black uppercase px-2 py-1 border border-gray-800">{{ donation.status }}</span>
+                    <span class="analytics-pill {% if donation.status == 'COMPLETED' %}is-green{% elif donation.status == 'PENDING' %}is-amber{% else %}is-red{% endif %}">
+                        {{ donation.status }}
+                    </span>
                 </div>
                 {% endfor %}
             </div>
             {% else %}
-            <p>No donations yet.</p>
+            <p class="analytics-empty-note">No donations yet.</p>
             {% endif %}
         </div>
 
         <!-- Recent Aspirants -->
-        <div class="border-4 border-roots-black bg-white p-6">
-            <h3 class="text-2xl font-black uppercase mb-6 border-b-4 border-roots-green inline-block">Recent Aspirants</h3>
+        <div class="analytics-panel">
+            <div class="analytics-panel-head">
+                <h3>Recent Aspirants</h3>
+                <a href="/admin/aspirants/aspirantregistration/" class="analytics-panel-link">View all &rarr;</a>
+            </div>
             {% if recent_aspirants %}
-            <div class="space-y-4">
+            <div class="analytics-feed">
                 {% for aspirant in recent_aspirants %}
-                <div class="flex justify-between items-center border-b-2 border-gray-200 pb-2">
+                <div class="analytics-feed-row">
                     <div>
-                        <p class="font-bold uppercase">{{ aspirant.surname }} {{ aspirant.other_names }}</p>
-                        <p class="text-xs font-mono text-gray-500">{{ aspirant.created_at|date:"d M Y H:i" }}</p>
+                        <p class="analytics-feed-title">{{ aspirant.surname }} {{ aspirant.other_names }}</p>
+                        <p class="analytics-feed-meta">
+                            {{ aspirant.created_at|date:"d M Y H:i" }}
+                            {% if aspirant.county %} &middot; {{ aspirant.county.name }}{% endif %}
+                        </p>
                     </div>
-                    <span class="bg-roots-green/10 text-roots-green text-xs font-black uppercase px-2 py-1 border border-roots-green">{{ aspirant.get_position_display }}</span>
+                    <span class="analytics-pill is-green">{{ aspirant.get_position_display|default:"Unassigned" }}</span>
                 </div>
                 {% endfor %}
             </div>
             {% else %}
-            <p>No aspirant applications yet.</p>
+            <p class="analytics-empty-note">No aspirant applications yet.</p>
             {% endif %}
         </div>
 
-    </div>
+    </section>
 
 </div>
+
+{{ chart_payload|json_script:"analytics-chart-data" }}
+<script defer src="{% static 'js/analytics-dashboard.js' %}?v=20261214-warroom"></script>
 {% endblock %}

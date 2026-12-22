@@ -1,0 +1,43 @@
+<div class="slide-editor" data-source="{{ widget.attrs.source }}" data-saved="{{ widget.attrs.saved }}">
+    <input type="hidden" name="{{ widget.name }}" id="{{ widget.attrs.id }}" value="{% if not widget.attrs.replacement %}{{ widget.value|default_if_none:'' }}{% endif %}">
+    {% if widget.attrs.replacement %}<p role="alert">Choose your new image again before saving.</p>{% endif %}
+    <div class="slide-header">
+        <strong>{{ widget.attrs.preview }}</strong>
+        {% if widget.attrs.source %}<a href="{{ widget.attrs.source }}" target="_blank" rel="noopener">View original ↗</a>{% endif %}
+    </div>
+    {% if widget.attrs.free %}
+    <div class="crop-aspects" hidden>
+        <label for="{{ widget.attrs.id }}_aspect">Aspect ratio</label>
+        <select id="{{ widget.attrs.id }}_aspect">
+            <option value="original">Original image</option>
+            <option value="1:1">Square · 1:1</option>
+            <option value="4:5">Portrait · 4:5</option>
+            <option value="2:3">Portrait · 2:3</option>
+            <option value="9:16">Vertical · 9:16</option>
+            <option value="4:3">Landscape · 4:3</option>
+            <option value="3:2">Landscape · 3:2</option>
+            <option value="16:9">Wide · 16:9</option>
+            <option value="custom">Custom ratio</option>
+        </select>
+        <span hidden>
+            <input type="number" min="1" step="1" aria-label="Ratio width"> ×
+            <input type="number" min="1" step="1" aria-label="Ratio height">
+        </span>
+        <output></output>
+    </div>
+    {% endif %}
+    <div class="slide-frame">
+        <canvas width="{{ widget.attrs.width }}" height="{{ widget.attrs.height }}" tabindex="0" hidden
+                aria-label="Image crop. Drag or use arrow keys to move the photo. Hold Shift for larger steps."></canvas>
+        <p role="status">Choose a photo above to start cropping.</p>
+    </div>
+    <div class="slide-tools" hidden>
+        <label for="{{ widget.attrs.id }}_zoom">Zoom</label>
+        <input type="range" id="{{ widget.attrs.id }}_zoom" min="100" max="400" step="1" value="100">
+        <output for="{{ widget.attrs.id }}_zoom">100%</output>
+        <button type="button" data-center>Center crop</button>
+        <button type="button" data-revert hidden>Undo changes</button>
+    </div>
+    <p class="slide-hint">{% if widget.attrs.free %}Choose Original image at 100% zoom to show the entire photo. {% endif %}Drag the photo or use the arrow keys to position it. Save to apply the crop.</p>
+    <noscript>Enable JavaScript to adjust the crop.</noscript>
+</div>

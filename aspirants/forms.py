@@ -58,20 +58,16 @@ class AspirantRegistrationForm(forms.ModelForm):
         ]
         widgets = {
             'id_number': forms.TextInput(attrs={
-                'class': 'w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors',
+                'class': 'ukweli-input',
                 'placeholder': '12345678',
                 'maxlength': '8',
                 'minlength': '7',
                 'pattern': '[0-9]{7,8}',
                 'title': 'Enter a valid 7-8 digit ID number',
                 'autocomplete': 'off',
-                'hx-get': '/aspirants/check-id/',
-                'hx-trigger': 'keyup changed delay:500ms',
-                'hx-target': '#id-error-ajax',
-                'hx-swap': 'innerHTML'
             }),
             'surname': forms.TextInput(attrs={
-                'class': 'w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors',
+                'class': 'ukweli-input',
                 'placeholder': 'Enter your last name',
                 'maxlength': '50',
                 'pattern': '[A-Za-z\\s\\-\']{2,50}',
@@ -79,7 +75,7 @@ class AspirantRegistrationForm(forms.ModelForm):
                 'autocomplete': 'family-name'
             }),
             'other_names': forms.TextInput(attrs={
-                'class': 'w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors',
+                'class': 'ukweli-input',
                 'placeholder': 'Enter your other names',
                 'maxlength': '100',
                 'pattern': '[A-Za-z\\s\\-\']{2,100}',
@@ -87,7 +83,7 @@ class AspirantRegistrationForm(forms.ModelForm):
                 'autocomplete': 'given-name'
             }),
             'phone_number': forms.TextInput(attrs={
-                'class': 'w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors',
+                'class': 'ukweli-input',
                 'placeholder': '0712345678',
                 'maxlength': '15',
                 'pattern': '[0-9\\+]{10,15}',
@@ -95,19 +91,19 @@ class AspirantRegistrationForm(forms.ModelForm):
                 'autocomplete': 'tel'
             }),
             'date_of_birth': forms.DateInput(attrs={
-                'class': 'w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors',
+                'class': 'ukweli-input',
                 'type': 'date',
                 'min': (datetime.date.today() - datetime.timedelta(days=110*365)).isoformat(),
                 'max': (datetime.date.today() - datetime.timedelta(days=18*365)).isoformat()
             }),
             'email': forms.EmailInput(attrs={
-                'class': 'w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors',
+                'class': 'ukweli-input',
                 'placeholder': 'your.email@example.com',
                 'maxlength': '254',
                 'autocomplete': 'email'
             }),
             'position': forms.Select(attrs={
-                'class': 'w-full p-3 border-4 border-roots-black font-bold focus:outline-none focus:border-roots-red transition-colors bg-white cursor-pointer'
+                'class': 'ukweli-input ukweli-select'
             }),
             'membership_status': forms.RadioSelect(attrs={
                 'class': 'hidden peer'
@@ -137,20 +133,16 @@ class AspirantRegistrationForm(forms.ModelForm):
         if id_number in test_patterns:
             raise forms.ValidationError('Please enter a valid ID number.')
         
-        if AspirantRegistration.objects.filter(id_number=id_number).exclude(status='draft').exists():
+        if self.other_submissions().filter(id_number=id_number).exists():
             raise forms.ValidationError('This ID number has already been registered.')
         
         return id_number
 
+    def other_submissions(self):
+        return AspirantRegistration.objects.exclude(status='draft').exclude(pk=self.instance.pk)
+
     def clean_photo(self):
-        photo = self.cleaned_data.get('photo')
-        if photo:
-            if photo.size > 2 * 1024 * 1024:
-                raise forms.ValidationError('Photo must be less than 2MB.')
-            allowed_types = ['image/jpeg', 'image/png', 'image/jpg']
-            if hasattr(photo, 'content_type') and photo.content_type not in allowed_types:
-                raise forms.ValidationError('Only JPG and PNG images are allowed.')
-        return photo
+        return validate_application_photo(self.cleaned_data.get('photo'))
 
     def clean_surname(self):
         surname = self.cleaned_data.get('surname', '').strip()
@@ -197,7 +189,7 @@ class AspirantRegistrationForm(forms.ModelForm):
         phone = re.sub(r'[\s\-]', '', phone)
         if not re.match(r'^[\+]?[0-9]{10,15}$', phone):
             raise forms.ValidationError('Enter a valid phone number (10-15 digits).')
-        if AspirantRegistration.objects.filter(phone_number=phone).exists():
+        if self.other_submissions().filter(phone_number=phone).exists():
             raise forms.ValidationError('This phone number has already been registered.')
         return phone
 
@@ -205,7 +197,7 @@ class AspirantRegistrationForm(forms.ModelForm):
         email = self.cleaned_data.get('email', '')
         if email:
             email = email.strip().lower()
-            if AspirantRegistration.objects.filter(email__iexact=email).exists():
+            if self.other_submissions().filter(email__iexact=email).exists():
                 raise forms.ValidationError('This email address has already been registered.')
         return email
 
@@ -219,3 +211,27 @@ class AspirantRegistrationForm(forms.ModelForm):
             if age > 110:
                 raise forms.ValidationError('Please enter a valid date of birth.')
         return dob
+
+
+def validate_application_photo(photo):
+    if photo and hasattr(photo, 'image'):
+        if photo.size > 2 * 1024 * 1024:
+            raise forms.ValidationError('Photo must be less than 2MB.')
+        if photo.image.format not in {'JPEG', 'PNG'}:
+            raise forms.ValidationError('Only JPG and PNG images are allowed.')
+    return photo
+
+
+class AspirantDraftForm(forms.ModelForm):
+    class Meta(AspirantRegistrationForm.Meta):
+        pass
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.required = False
+            if name not in self.data and name not in self.files:
+                field.disabled = True
+
+    def clean_photo(self):
+        return validate_application_photo(self.cleaned_data.get('photo'))

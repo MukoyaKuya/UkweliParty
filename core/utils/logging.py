@@ -1,5 +1,5 @@
 """
-Structured logging utilities for the Roots Party platform.
+Structured logging utilities for the Ukweli Party civic platform.
 Provides consistent logging across the application with context and metadata.
 """
 import logging
@@ -8,7 +8,7 @@ from functools import wraps
 from django.conf import settings
 
 # Configure root logger
-logger = logging.getLogger('rootsparty')
+logger = logging.getLogger('ukweliparty')
 logger.setLevel(logging.DEBUG if settings.DEBUG else logging.INFO)
 
 # Console handler for development
@@ -25,8 +25,9 @@ if settings.DEBUG:
 # Google Cloud Logging handler for production
 if not settings.DEBUG and hasattr(settings, 'GOOGLE_CLOUD_PROJECT'):
     try:
-        import google.cloud.logging
-        client = google.cloud.logging.Client()
+        import importlib
+        cloud_logging = importlib.import_module('google.cloud.logging')
+        client = cloud_logging.Client()
         client.setup_logging()
         # Google Cloud Logging is automatically configured
     except ImportError:
@@ -43,7 +44,7 @@ def get_logger(name):
     Returns:
         logging.Logger: Logger instance
     """
-    return logging.getLogger(f'rootsparty.{name}')
+    return logging.getLogger(f'ukweliparty.{name}')
 
 
 def log_request(view_func):

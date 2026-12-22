@@ -1,4 +1,4 @@
-from django.test import TestCase, Client
+from django.test import TestCase, Client, override_settings
 from django.urls import reverse
 from decimal import Decimal
 from .models import Donation
@@ -47,6 +47,19 @@ class DonationViewTest(TestCase):
         """Test that the donate page loads correctly."""
         response = self.client.get(self.donate_url)
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'ukweli-donate-page')
+        self.assertContains(response, 'ukweli-donate-card')
+
+    @override_settings(TESTING=False)
+    def test_donate_page_offline_payments_renders_styled_card(self):
+        """When online payments are unavailable, /donate/ still renders inside the styled card shell."""
+        response = self.client.get(self.donate_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'ukweli-donate-page')
+        self.assertContains(response, 'ukweli-donate-card')
+        self.assertContains(response, 'Online payments are currently unavailable.')
+        self.assertContains(response, '5010215')
+        self.assertContains(response, 'info@ukweliparty.org')
     
     def test_donate_post_creates_donation(self):
         """Test that POST to donate endpoint creates a donation record."""
@@ -81,7 +94,7 @@ class MpesaCallbackTest(TestCase):
         self.donation = Donation.objects.create(
             phone_number='0712345678',
             amount=Decimal('1000'),
-            transaction_reference='ROOTS-CALLBACK-001',
+            transaction_reference='UKWELI-CALLBACK-001',
             status='PENDING',
         )
 
@@ -89,7 +102,7 @@ class MpesaCallbackTest(TestCase):
         with self.settings(MPESA_CALLBACK_TOKEN=''):
             resp = self.client.post(
                 self.callback_url,
-                data='{"reference": "ROOTS-CALLBACK-001", "status": "COMPLETED"}',
+                data='{"reference": "UKWELI-CALLBACK-001", "status": "COMPLETED"}',
                 content_type='application/json',
             )
             self.assertEqual(resp.status_code, 503)
@@ -98,9 +111,9 @@ class MpesaCallbackTest(TestCase):
         with self.settings(MPESA_CALLBACK_TOKEN='secret-token-123'):
             resp = self.client.post(
                 self.callback_url,
-                data='{"reference": "ROOTS-CALLBACK-001", "status": "COMPLETED"}',
+                data='{"reference": "UKWELI-CALLBACK-001", "status": "COMPLETED"}',
                 content_type='application/json',
-                HTTP_X_ROOTS_CALLBACK_TOKEN='wrong-token',
+                HTTP_X_UKWELI_CALLBACK_TOKEN='wrong-token',
             )
             self.assertEqual(resp.status_code, 403)
 
@@ -111,9 +124,9 @@ class MpesaCallbackTest(TestCase):
         with self.settings(MPESA_CALLBACK_TOKEN='secret-token-123'):
             resp = self.client.post(
                 self.callback_url,
-                data='{"reference": "ROOTS-CALLBACK-001", "status": "COMPLETED"}',
+                data='{"reference": "UKWELI-CALLBACK-001", "status": "COMPLETED"}',
                 content_type='application/json',
-                HTTP_X_ROOTS_CALLBACK_TOKEN='secret-token-123',
+                HTTP_X_UKWELI_CALLBACK_TOKEN='secret-token-123',
             )
             self.assertEqual(resp.status_code, 200)
             self.donation.refresh_from_db()
@@ -123,9 +136,9 @@ class MpesaCallbackTest(TestCase):
             # Replaying FAILED against an already COMPLETED donation must not flip it
             replay = self.client.post(
                 self.callback_url,
-                data='{"reference": "ROOTS-CALLBACK-001", "status": "FAILED"}',
+                data='{"reference": "UKWELI-CALLBACK-001", "status": "FAILED"}',
                 content_type='application/json',
-                HTTP_X_ROOTS_CALLBACK_TOKEN='secret-token-123',
+                HTTP_X_UKWELI_CALLBACK_TOKEN='secret-token-123',
             )
             self.assertEqual(replay.status_code, 200)
             self.donation.refresh_from_db()

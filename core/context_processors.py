@@ -1,5 +1,5 @@
 """
-Context processors for Roots Party platform.
+Context processors for Ukweli Party platform.
 Makes site settings available to all templates.
 """
 from django.core.cache import cache
@@ -7,16 +7,20 @@ from .models_site_settings import SiteSettings
 from .models_splash import Splash
 
 
+def cached_site_settings():
+    settings = cache.get('ukweli_site_settings_v2')
+    if settings is None:
+        settings = SiteSettings.get_settings()
+        cache.set('ukweli_site_settings_v2', settings, 3600)
+    return settings
+
+
 def site_settings(request):
     """
     Add site settings to template context.
     Uses caching to improve startup performance.
     """
-    # Globally cached site settings
-    settings = cache.get('site_settings_singleton')
-    if settings is None:
-        settings = SiteSettings.get_settings()
-        cache.set('site_settings_singleton', settings, 3600)
+    settings = getattr(request, "home_settings", None) or cached_site_settings()
 
     # Only show splash screen on the homepage
     active_splash = None

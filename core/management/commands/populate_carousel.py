@@ -15,7 +15,7 @@ class Command(BaseCommand):
         # Create default carousel images
         carousel_data = [
             {
-                'title': 'Roots Party Movement',
+                'title': 'Ukweli Party Movement',
                 'image_path': 'carousel/carousel-1.jpg',
                 'order': 1
             },

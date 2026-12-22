@@ -1,0 +1,109 @@
+.role-profile .role-header { padding-block: clamp(.65rem, 1vw, .95rem); }
+
+.role-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    color: #def3e5;
+    font-size: .86rem;
+    font-weight: 750;
+    margin-bottom: .38rem;
+    text-underline-offset: .2em;
+}
+.role-back:hover { text-decoration: underline; }
+.role-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
+.role-header h1 {
+    color: #fff;
+    font-family: var(--theme-font-heading, system-ui);
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1;
+    overflow-wrap: anywhere;
+}
+.role-header .manifesto-actions { margin-top: .48rem; }
+.role-symbol {
+    display: grid;
+    place-items: center;
+    width: clamp(2.5rem, 4vw, 3.3rem);
+    aspect-ratio: 1;
+    color: #c9f3d5;
+    background: #ffffff12;
+    border: 1px solid #ffffff48;
+    border-radius: .95rem;
+}
+.role-symbol svg { width: 56%; height: auto; }
+
+.role-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(13rem, 1fr);
+    align-items: start;
+    gap: clamp(.9rem, 2.5vw, 1.6rem);
+    padding-block: clamp(1.05rem, 3.2vw, 2.45rem);
+}
+.role-layout-single { grid-template-columns: minmax(0, 1fr); }
+.role-main, .role-sidebar { display: grid; gap: 1rem; min-width: 0; }
+.role-panel {
+    min-width: 0;
+    padding: clamp(1rem, 2.5vw, 1.6rem);
+    background: var(--manifesto-paper);
+    border: 1px solid var(--manifesto-line);
+    border-radius: .85rem;
+    overflow-wrap: anywhere;
+}
+.role-panel h2 {
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+.role-prose, .role-list, .role-candidate-name { margin-top: .6rem; color: var(--manifesto-muted); line-height: 1.65; }
+.role-prose p + p { margin-top: .7em; }
+.role-prose + h2 { margin-top: 1.35rem; padding-top: 1.15rem; border-top: 1px solid var(--manifesto-line); }
+.role-list { list-style: disc; padding-inline-start: 1.15em; }
+.role-list li + li { margin-top: .4rem; }
+.role-list li::marker { color: #318455; }
+.role-candidate-name { font-weight: 740; }
+.role-video, .role-portrait {
+    display: block;
+    width: 100%;
+    margin-top: .75rem;
+    border: 1px solid var(--manifesto-line);
+    border-radius: .6rem;
+    background: var(--manifesto-tint);
+}
+.role-video { aspect-ratio: 16 / 9; }
+.role-portrait { max-height: 28rem; object-fit: contain; }
+.role-media-link { display: inline-block; margin-top: .65rem; font-size: .88rem; font-weight: 750; text-decoration: underline; }
+.role-mandate { color: #fff; background: var(--manifesto-deep); border-color: var(--manifesto-deep); }
+.role-mandate .role-prose { color: #e6f5e9; }
+.role-related ul { margin-top: .6rem; padding: 0; list-style: none; }
+.role-related li + li { border-top: 1px solid var(--manifesto-line); }
+.role-related a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    padding-block: .6rem;
+    min-height: 44px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--manifesto-ink);
+}
+.role-related a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+@media (min-width: 1000px) {
+    .role-header-row > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .55rem 1.25rem;
+    }
+    .role-header .manifesto-actions { margin-top: 0; }
+}
+
+@media (max-width: 760px) {
+    .role-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+    .role-header-row { grid-template-columns: minmax(0, 1fr); }
+    .role-symbol { display: none; }
+}
